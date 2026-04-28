@@ -1,0 +1,12 @@
+{
+  "coep": "require-corp",
+  "coop": "same-origin",
+  "npm": {
+    "registry": "https://registry.npmmirror.com",
+    "preferOffline": true,
+    "cacheMin": 86400
+  },
+  "spawn": {
+    "timeout": 300000
+  }
+}

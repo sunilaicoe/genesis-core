@@ -1,12 +1,41 @@
+# Dependencies
 node_modules/
+.pnpm-store/
+
+# Next.js
 .next/
+out/
+
+# Convex
 .convex/
+.convex/
+
+# Environment
 .env
 .env.local
-.env.production
+.env.*.local
+
+# Build
 dist/
 build/
-*.log
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# OS
 .DS_Store
+Thumbs.db
+
+# Debug
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+
+# Testing
 coverage/
-.turbo/
+
+# Vercel
+.vercel

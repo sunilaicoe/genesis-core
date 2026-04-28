@@ -1,0 +1,82 @@
+{
+  "_comment": "This is a BAD example - demonstrates what NOT to do (common anti-patterns)",
+  "_warning": "DO NOT USE THIS PATTERN - This will produce low-quality, unprofessional mockups",
+
+  "metadata": {
+    "domain": "Generic System",
+    "purpose": "Anti-pattern demonstration - shows what produces poor mockups"
+  },
+
+  "entities": [
+    {"id": 1, "name": "Entity 1"},
+    {"id": 2, "name": "Entity 2"},
+    {"id": 3, "name": "Entity 3"}
+  ],
+
+  "transactions": [
+    {"id": 1, "amount": 100},
+    {"id": 2, "amount": 200}
+  ],
+
+  "_problems_with_this_data": [
+    "❌ Only 3 master records (need 8-15 minimum)",
+    "❌ Only 2 transactions (need 15-30 minimum)",
+    "❌ Generic names (Entity 1, Entity 2) - not realistic",
+    "❌ Sequential IDs (1, 2, 3) - real systems use UUIDs or complex IDs",
+    "❌ No status field - can't demonstrate filtering",
+    "❌ No timestamps - can't show temporal data",
+    "❌ No type/category fields - can't demonstrate categorization",
+    "❌ No edge cases (long names, special characters, null values)",
+    "❌ No variety in any dimension",
+    "❌ Tables will look empty (only 2-3 rows)",
+    "❌ Dropdowns will be sparse (only 3 options)",
+    "❌ Charts can't be created (need 12+ data points)",
+    "❌ Timeline will be non-existent",
+    "❌ Search will return nothing interesting",
+    "❌ Mockup will look unprofessional and incomplete"
+  ],
+
+  "_why_this_fails_quality_standards": {
+    "volume": "FAILED - Only 5 total records (need 200+ for small projects)",
+    "richness": "FAILED - No status diversity, no edge cases, no temporal variety",
+    "realism": "FAILED - Generic names, sequential IDs, no realistic values",
+    "mockup_readiness": "FAILED - Tables empty, no dropdown options, charts impossible"
+  },
+
+  "_what_happens_when_you_use_this_data": {
+    "mockup_appearance": "Looks empty, incomplete, unprofessional",
+    "table_display": "Only 2-3 rows visible - table looks sparse",
+    "dropdown_selects": "Only 3 options - dropdown feels limited",
+    "chart_rendering": "Impossible - need 12+ data points for charts",
+    "timeline_view": "Empty - no events to show",
+    "search_functionality": "Useless - only 5 items to search",
+    "filter_demonstration": "Broken - no variety to filter by",
+    "user_perception": "This looks like a toy, not a real system"
+  },
+
+  "_fix_these_problems": {
+    "step_1": "See examples/good-data.json for correct approach",
+    "step_2": "Read quality-standards.md for all requirements",
+    "step_3": "Read volume-requirements.md for entity-specific minimums",
+    "step_4": "Generate 8-15 records for master data",
+    "step_5": "Generate 15-30 records for transactions",
+    "step_6": "Use realistic names and values",
+    "step_7": "Include 3+ different statuses",
+    "step_8": "Add edge cases (10-20% of records)",
+    "step_9": "Spread timestamps across 12 months",
+    "step_10": "Run quality checklist before saving"
+  },
+
+  "_comparison_to_good_data": {
+    "bad_data_volume": "5 total records",
+    "good_data_volume": "67 total records",
+    "bad_data_variety": "None (all same, generic)",
+    "good_data_variety": "4 statuses, 5 categories, 8 event types, edge cases",
+    "bad_data_realism": "Entity 1, Entity 2 (fake)",
+    "good_data_realism": "Acme Corporation, Global Solutions Group (realistic)",
+    "bad_data_mockup_quality": "Unprofessional, empty",
+    "good_data_mockup_quality": "Professional, production-ready"
+  },
+
+  "_bottom_line": "This data produces poor-quality mockups. Use examples/good-data.json as template instead."
+}
