@@ -56,9 +56,9 @@
  */
 
 import type { ContractDefinition } from "./types";
-import { visionStrategyContract } from "./definitions/vision-strategy";
-import { userPersonasContract } from "./definitions/user-personas";
-import { useCasesContract } from "./definitions/use-cases";
+import { visionStrategyContract } from "./definitions/vision_strategy";
+import { userPersonasContract } from "./definitions/user_personas";
+import { useCasesContract } from "./definitions/use_cases";
 
 // ============================================
 // CONTRACT REGISTRY

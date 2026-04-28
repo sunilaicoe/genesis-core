@@ -14,7 +14,7 @@ import {
   resetReqCounter,
   type ContractDefinition,
   type Requirement,
-} from "../src/contracts";
+} from "../convex/contracts";
 
 // ============================================
 // TEST DATA

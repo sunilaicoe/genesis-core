@@ -66,20 +66,20 @@ src/
 
 ## Adding a New Agent
 
-1. Create skill folder: `src/skills/aicoe-my-agent/`
+1. Create skill folder: `convex/skills/aicoe-my-agent/`
    - `SKILL.md` — Agent instructions
    - `template.md` — Output template
    - `references/` — Reference materials
 
-2. Create contract: `src/contracts/definitions/my-agent.ts`
+2. Create contract: `convex/contracts/definitions/my-agent.ts`
    - Define `mustAddress` checks
    - Define `structure` requirements
    - Define `crossReferences` to upstream agents
    - Define `styleChecks`
 
-3. Register contract in `src/contracts/index.ts`
+3. Register contract in `convex/contracts/index.ts`
 
-4. Add agent config to `src/agentConfigs.ts`
+4. Add agent config to `convex/agentConfigs.ts`
 
 ## Testing
 

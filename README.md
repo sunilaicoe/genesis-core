@@ -82,7 +82,7 @@ genesis-core/
 │   └── API_DOCUMENTATION.md
 ├── lib/                   # Frontend utilities
 ├── public/                # Static assets
-├── src/                   # Convex backend (server-side)
+├── convex/                # Convex backend (server-side)
 │   ├── contracts/         # Contract verification engine
 │   │   ├── verifier.ts    # Deterministic PASS/FAIL checks
 │   │   ├── extractor.ts   # Requirement extraction
