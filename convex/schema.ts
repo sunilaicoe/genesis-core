@@ -571,6 +571,52 @@ export default defineSchema({
     .index("by_active", ["isActive"]),
 
   // ============================================
+  // USER FEEDBACK
+  // ============================================
+
+  feedback: defineTable({
+    userId: v.id("users"),
+    userEmail: v.string(),
+    userName: v.optional(v.string()),
+    category: v.union(
+      v.literal("bug"),
+      v.literal("feature"),
+      v.literal("improvement"),
+      v.literal("ui_ux"),
+      v.literal("performance"),
+      v.literal("other"),
+    ),
+    rating: v.number(), // 1-5 stars
+    title: v.string(),
+    description: v.string(),
+    status: v.union(
+      v.literal("open"),
+      v.literal("reviewing"),
+      v.literal("planned"),
+      v.literal("in_progress"),
+      v.literal("resolved"),
+      v.literal("closed"),
+    ),
+    priority: v.optional(v.union(
+      v.literal("low"),
+      v.literal("medium"),
+      v.literal("high"),
+      v.literal("critical"),
+    )),
+    adminNotes: v.optional(v.string()),
+    reviewedBy: v.optional(v.string()),
+    reviewedAt: v.optional(v.number()),
+    resolvedAt: v.optional(v.number()),
+    createdAt: v.number(),
+    updatedAt: v.number(),
+  })
+    .index("by_user", ["userId"])
+    .index("by_status", ["status"])
+    .index("by_category", ["category"])
+    .index("by_created", ["createdAt"])
+    .index("by_rating", ["rating"]),
+
+  // ============================================
   // CONTRACT VERIFICATION (v2 — Contract-Gated Quality Protocol)
   // ============================================
 
