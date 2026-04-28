@@ -1662,7 +1662,7 @@ curl -X POST "https://jovial-marmot-891.convex.site/api/documents/generate" \
 ### Deploying to Production
 
 ```bash
-cd /Users/sunil/Desktop/Genesis-Voice-Agent
+cd /Users/sunil/Desktop/genesis-core
 
 # Deploy to production
 npx convex deploy
