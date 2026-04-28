@@ -1,4 +1,34 @@
 /**
+ * @module contracts/verifier
+ * @description Contract Verification Engine — Deterministic PASS/FAIL verification
+ * 
+ * The core of Genesis v2's quality protocol. Every agent output passes through
+ * four verification layers before being accepted:
+ * 
+ * 1. **Structural** — Required sections, section count, word count
+ * 2. **Content** — Keyword matching per REQ-ID
+ * 3. **Cross-Reference** — Upstream agent output references
+ * 4. **Style** — No placeholders, markdown structure, format
+ * 
+ * No LLM is involved — all checks are deterministic and reproducible.
+ * 
+ * @example
+ * ```typescript
+ * import { verifyContract, getContract, extractRequirements } from "./contracts";
+ * 
+ * const contract = getContract("agent-01")!;
+ * const requirements = extractRequirements(transcript);
+ * const result = verifyContract(contract, output, requirements);
+ * 
+ * if (result.status === "PASS") {
+ *   // Proceed to next agent
+ * } else {
+ *   // Retry with feedback: result.failures
+ * }
+ * ```
+ */
+
+/**
  * Contract Verification Engine
  * Genesis Core — Contract-Gated Quality Protocol
  *

@@ -14,7 +14,7 @@ Genesis is an AI-powered product discovery platform that transforms real-time vo
 - **Deployment**: Vercel
 
 ## Repository
-- **Origin**: `https://github.com/BollineniRohith123/Genesis-Voice-Agent`
+- **Origin**: `https://github.com/AI-Centre-of-Excellence/genesis-core`
 - **Dev port**: `3012` (configured in package.json)
 
 ## Directory Structure

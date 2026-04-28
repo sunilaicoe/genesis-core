@@ -1,4 +1,53 @@
 /**
+ * @module contracts
+ * @description Contract Verification System — Public API
+ * 
+ * The contract system provides deterministic quality verification for all
+ * Genesis agent outputs. It's the core of the Contract-Gated Quality Protocol.
+ * 
+ * ## Quick Start
+ * 
+ * ```typescript
+ * import {
+ *   getContract,
+ *   verifyContract,
+ *   extractRequirements,
+ *   mergeRequirements,
+ *   registerContract,
+ * } from "./contracts";
+ * 
+ * // Get a contract
+ * const contract = getContract("agent-01");
+ * 
+ * // Verify an output
+ * const result = verifyContract(contract, output, requirements);
+ * 
+ * // Register a new contract
+ * registerContract(myNewContract);
+ * ```
+ * 
+ * ## Contract Definitions
+ * 
+ * Each agent has a contract definition in `contracts/definitions/`. Contracts
+ * define what the agent output MUST contain:
+ * 
+ * - **mustAddress** — Content areas with keyword matching
+ * - **structure** — Required sections, word count limits
+ * - **crossReferences** — Upstream agent references
+ * - **styleChecks** — Format and style validation
+ * 
+ * ## Adding a New Contract
+ * 
+ * 1. Create `src/contracts/definitions/my-agent.ts`
+ * 2. Define `ContractDefinition` with all checks
+ * 3. Register in `src/contracts/index.ts`
+ * 
+ * @see {@link ./types} for TypeScript types
+ * @see {@link ./verifier} for verification logic
+ * @see {@link ./extractor} for requirement extraction
+ */
+
+/**
  * Contract Registry
  * Genesis Core — Contract-Gated Quality Protocol
  *

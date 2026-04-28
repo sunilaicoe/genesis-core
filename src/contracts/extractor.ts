@@ -1,4 +1,26 @@
 /**
+ * @module contracts/extractor
+ * @description Requirement Extractor — Deterministic requirement extraction
+ * 
+ * Extracts structured REQ-IDs from voice transcripts, problem statements,
+ * and upstream agent outputs. Uses keyword-based pattern matching — no LLM.
+ * 
+ * @example
+ * ```typescript
+ * import { extractRequirements, mergeRequirements } from "./contracts";
+ * 
+ * // From transcript
+ * const transcriptReqs = extractRequirements(voiceTranscript, "transcript");
+ * 
+ * // From contract definition
+ * const contractReqs = extractFromContract(contract.mustAddress);
+ * 
+ * // Merge all sources
+ * const allReqs = mergeRequirements(transcriptReqs, contractReqs);
+ * ```
+ */
+
+/**
  * Requirement Extractor
  * Genesis Core — Contract-Gated Quality Protocol
  *
