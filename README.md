@@ -41,8 +41,8 @@ Genesis transforms from a 16-agent pipeline into a self-improving autonomous age
 
 ```bash
 # Clone
-git clone https://github.com/rohithbollineni-aicoe/genesis-v2-platform.git
-cd genesis-v2-platform
+git clone https://github.com/AI-Centre-of-Excellence/genesis-core.git
+cd genesis-core
 
 # Install dependencies
 npm install
