@@ -1,0 +1,349 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Genesis Queue Debugger</title>
+    <style>
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+            background: #000;
+            color: #fff;
+            padding: 20px;
+            line-height: 1.6;
+        }
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+        h1 {
+            font-size: 32px;
+            margin-bottom: 10px;
+            font-weight: 700;
+        }
+        .subtitle {
+            color: #888;
+            margin-bottom: 30px;
+        }
+        .section {
+            background: #111;
+            border: 1px solid #333;
+            border-radius: 8px;
+            padding: 20px;
+            margin-bottom: 20px;
+        }
+        h2 {
+            font-size: 20px;
+            margin-bottom: 15px;
+            color: #0066FF;
+        }
+        .btn {
+            background: #0066FF;
+            color: #fff;
+            border: none;
+            padding: 12px 24px;
+            border-radius: 6px;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            margin-right: 10px;
+            margin-bottom: 10px;
+        }
+        .btn:hover {
+            background: #0052CC;
+        }
+        .btn-secondary {
+            background: #333;
+        }
+        .btn-secondary:hover {
+            background: #444;
+        }
+        #output {
+            background: #000;
+            border: 1px solid #333;
+            border-radius: 6px;
+            padding: 15px;
+            font-family: 'Monaco', 'Courier New', monospace;
+            font-size: 13px;
+            white-space: pre-wrap;
+            max-height: 400px;
+            overflow-y: auto;
+            margin-top: 15px;
+        }
+        .status-badge {
+            display: inline-block;
+            padding: 4px 12px;
+            border-radius: 12px;
+            font-size: 12px;
+            font-weight: 600;
+            margin: 2px;
+        }
+        .status-completed {
+            background: #00CC66;
+            color: #000;
+        }
+        .status-running {
+            background: #FFD700;
+            color: #000;
+        }
+        .status-pending {
+            background: #888;
+            color: #fff;
+        }
+        .status-failed {
+            background: #FF0000;
+            color: #fff;
+        }
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 15px;
+            margin-top: 15px;
+        }
+        .stat-card {
+            background: #000;
+            border: 1px solid #333;
+            border-radius: 6px;
+            padding: 15px;
+            text-align: center;
+        }
+        .stat-value {
+            font-size: 32px;
+            font-weight: 700;
+            color: #0066FF;
+        }
+        .stat-label {
+            font-size: 12px;
+            color: #888;
+            margin-top: 5px;
+        }
+        .error {
+            color: #FF0000;
+        }
+        .success {
+            color: #00CC66;
+        }
+        .warning {
+            color: #FF8800;
+        }
+        .agent-list {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 5px;
+            margin-top: 10px;
+        }
+        .instructions {
+            background: #0066FF;
+            color: #fff;
+            padding: 15px;
+            border-radius: 6px;
+            margin-bottom: 20px;
+        }
+        .instructions h3 {
+            margin-bottom: 10px;
+        }
+        .instructions ol {
+            margin-left: 20px;
+        }
+        .instructions li {
+            margin: 5px 0;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🔧 Genesis Queue Debugger</h1>
+        <p class="subtitle">Diagnose and fix stuck pipeline processing</p>
+
+        <div class="instructions">
+            <h3>📋 Instructions</h3>
+            <ol>
+                <li>Click "<strong>Check Queue Status</strong>" to see current state</li>
+                <li>If agents are stuck in "Pending" with no "Running" agents, click "<strong>Trigger Queue</strong>"</li>
+                <li>Refresh the main Genesis page to see new artifacts</li>
+                <li>Repeat if needed until all 16 agents complete</li>
+            </ol>
+        </div>
+
+        <div class="section">
+            <h2>🎛️ Controls</h2>
+            <button class="btn" onclick="checkStatus()">Check Queue Status</button>
+            <button class="btn btn-secondary" onclick="triggerQueue()">Trigger Queue</button>
+            <button class="btn btn-secondary" onclick="clearOutput()">Clear Output</button>
+        </div>
+
+        <div class="section">
+            <h2>📊 Status</h2>
+            <div id="stats"></div>
+        </div>
+
+        <div class="section">
+            <h2>📝 Output</h2>
+            <div id="output">Click "Check Queue Status" to begin...</div>
+        </div>
+    </div>
+
+    <script>
+        const CONVEX_URL = "https://charming-koala-394.convex.cloud"; // Update this if needed
+        
+        let convexClient;
+
+        function log(message, type = 'info') {
+            const output = document.getElementById('output');
+            const timestamp = new Date().toLocaleTimeString();
+            let prefix = '→';
+            if (type === 'error') prefix = '❌';
+            if (type === 'success') prefix = '✅';
+            if (type === 'warning') prefix = '⚠️';
+            
+            const line = `[${timestamp}] ${prefix} ${message}\n`;
+            output.innerHTML += line;
+            output.scrollTop = output.scrollHeight;
+        }
+
+        function clearOutput() {
+            document.getElementById('output').innerHTML = '';
+            document.getElementById('stats').innerHTML = '';
+        }
+
+        async function initConvex() {
+            if (convexClient) return convexClient;
+            
+            try {
+                // Try to use the same Convex client as the main app
+                if (window.opener && window.opener.__CONVEX_CLIENT__) {
+                    log('Using Convex client from main window', 'success');
+                    return window.opener.__CONVEX_CLIENT__;
+                }
+                
+                // Otherwise, create a new client
+                log('Initializing Convex client...', 'info');
+                const { ConvexHttpClient } = await import('https://esm.sh/convex@1.31.7/browser');
+                convexClient = new ConvexHttpClient(CONVEX_URL);
+                log('Convex client initialized', 'success');
+                return convexClient;
+            } catch (error) {
+                log(`Error initializing Convex: ${error.message}`, 'error');
+                log('Try opening this page from the Genesis Platform (as a popup)', 'warning');
+                throw error;
+            }
+        }
+
+        async function checkStatus() {
+            log('Checking queue status...', 'info');
+            
+            try {
+                const client = await initConvex();
+                const result = await client.query('debug:manualTriggerQueue', {});
+                
+                if (result.error) {
+                    log(`Error: ${result.error}`, 'error');
+                    return;
+                }
+                
+                log('Status retrieved successfully', 'success');
+                log(`Workflow ID: ${result.stats.workflowId}`, 'info');
+                log(`Workflow Status: ${result.stats.workflowStatus}`, 'info');
+                log('', 'info');
+                
+                // Display stats
+                const statsDiv = document.getElementById('stats');
+                statsDiv.innerHTML = `
+                    <div class="stats-grid">
+                        <div class="stat-card">
+                            <div class="stat-value">${result.stats.completed}</div>
+                            <div class="stat-label">✅ Completed</div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="stat-value">${result.stats.running}</div>
+                            <div class="stat-label">🏃 Running</div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="stat-value">${result.stats.pending}</div>
+                            <div class="stat-label">⏳ Pending</div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="stat-value">${result.stats.failed}</div>
+                            <div class="stat-label">❌ Failed</div>
+                        </div>
+                    </div>
+                `;
+                
+                // Show agents by status
+                if (result.byStatus.completed.length > 0) {
+                    log(`✅ Completed (${result.byStatus.completed.length}):`, 'success');
+                    result.byStatus.completed.forEach(agent => log(`   ${agent}`));
+                    log('', 'info');
+                }
+                
+                if (result.byStatus.running.length > 0) {
+                    log(`🏃 Running (${result.byStatus.running.length}):`, 'warning');
+                    result.byStatus.running.forEach(agent => log(`   ${agent}`));
+                    log('', 'info');
+                }
+                
+                if (result.byStatus.pending.length > 0) {
+                    log(`⏳ Pending (${result.byStatus.pending.length}):`, 'warning');
+                    result.byStatus.pending.forEach(agent => log(`   ${agent}`));
+                    log('', 'info');
+                }
+                
+                if (result.byStatus.failed.length > 0) {
+                    log(`❌ Failed (${result.byStatus.failed.length}):`, 'error');
+                    result.byStatus.failed.forEach(agent => log(`   ${agent}`));
+                    log('', 'info');
+                }
+                
+                // Diagnosis
+                if (result.stats.pending > 0 && result.stats.running === 0) {
+                    log('⚠️ DIAGNOSIS: Queue appears to be stuck!', 'warning');
+                    log('   Pending agents exist but nothing is running.', 'warning');
+                    log('   Click "Trigger Queue" to resume processing.', 'warning');
+                } else if (result.stats.running > 0) {
+                    log('✅ Queue is processing normally', 'success');
+                    log('   Agents are currently running. Check back in a moment.', 'success');
+                } else if (result.stats.pending === 0 && result.stats.running === 0) {
+                    if (result.stats.completed === 16) {
+                        log('🎉 All agents completed successfully!', 'success');
+                    } else {
+                        log('⚠️ Workflow complete but not all agents finished', 'warning');
+                        log(`   Completed: ${result.stats.completed}/16`, 'warning');
+                        if (result.stats.failed > 0) {
+                            log('   Some agents failed - check the failed list above', 'error');
+                        }
+                    }
+                }
+                
+            } catch (error) {
+                log(`Error: ${error.message}`, 'error');
+                console.error(error);
+            }
+        }
+
+        async function triggerQueue() {
+            log('Manually triggering queue...', 'info');
+            
+            try {
+                const client = await initConvex();
+                const result = await client.mutation('debug:triggerQueueForLatestWorkflow', {});
+                
+                if (result.error) {
+                    log(`Error: ${result.error}`, 'error');
+                    return;
+                }
+                
+                log('✅ Queue processing triggered successfully!', 'success');
+                log(`   Workflow ID: ${result.workflowId}`, 'info');
+                log('', 'info');
+                log('Wait a few seconds, then click "Check Queue Status" to see progress.', 'info');
+                log('Refresh the main Genesis page to see new artifacts.', 'info');
+                
+            } catch (error) {
+                log(`Error: ${error.message}`, 'error');
+                console.error(error);
+            }
+        }
+    </script>
+</body>
+</html>

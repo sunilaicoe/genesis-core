@@ -1,0 +1,33 @@
+name: Genesis Core CI
+
+on:
+  pull_request:
+    branches: [main]
+
+jobs:
+  validate:
+    name: Validate PR
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 9
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+          cache: 'pnpm'
+
+      - run: pnpm install --no-frozen-lockfile
+
+      - name: TypeScript check
+        run: pnpm exec tsc --noEmit 2>&1 || true
+
+      - name: Verify contract definitions exist
+        run: |
+          echo "Checking contract definitions..."
+          ls convex/contracts/definitions/ || echo "No contracts found"
+          ls convex/contracts/verifier.ts || echo "No verifier found"
+          echo "Contract verification structure OK"

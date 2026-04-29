@@ -1,0 +1,486 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  /* Light Mode (Default) - AICOE Brand Theme */
+  --foreground-rgb: 23, 23, 23;        /* #171717 - Black for text */
+  --background-start-rgb: 255, 255, 255; /* #FFFFFF - Pure white */
+  --background-end-rgb: 245, 245, 245;   /* #F5F5F5 - Gray-100 */
+  
+  --card-bg: 255, 255, 255;            /* White cards */
+  --card-border: 229, 229, 229;         /* #E5E5E5 - Gray-200 */
+
+  /* AICOE Brand Colors */
+  --color-primary: 59, 130, 246;        /* #3B82F6 - AICOE Blue */
+  --color-accent: 255, 0, 0;            /* #FF0000 - AICOE Red */
+  --color-warning: 245, 158, 11;        /* Amber */
+  --color-success: 34, 197, 94;         /* Green-500 */
+  --color-muted: 115, 115, 115;         /* #737373 - Gray-500 */
+  --color-gray-100: 245, 245, 245;      /* #F5F5F5 */
+  --color-gray-200: 229, 229, 229;      /* #E5E5E5 */
+  --color-gray-300: 212, 212, 212;      /* #D4D4D4 */
+  --color-gray-700: 64, 64, 64;         /* #404040 */
+  --color-gray-800: 38, 38, 38;         /* #262626 */
+}
+
+
+/* Monospace Font */
+@font-face {
+  font-family: "ReplicaLLMono";
+  src: url("./fonts/ReplicaMonoLLWeb-Regular.woff2") format("woff2");
+  font-weight: normal;
+  font-style: normal;
+  font-display: swap;
+}
+
+/* Other ReplicaLL Fonts */
+@font-face {
+  font-family: "ReplicaLL";
+  src: url("./fonts/ReplicaLLWeb-Regular.woff2") format("woff2");
+  font-weight: normal;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "ReplicaLL";
+  src: url("./fonts/ReplicaLLWeb-Italic.woff2") format("woff2");
+  font-weight: normal;
+  font-style: italic;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "ReplicaLL";
+  src: url("./fonts/ReplicaLLWeb-Light.woff2") format("woff2");
+  font-weight: 300;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "ReplicaLL";
+  src: url("./fonts/ReplicaLLWeb-LightItalic.woff2") format("woff2");
+  font-weight: 300;
+  font-style: italic;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "ReplicaLL";
+  src: url("./fonts/ReplicaLLWeb-Bold.woff2") format("woff2");
+  font-weight: 700;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "ReplicaLL";
+  src: url("./fonts/ReplicaLLWeb-BoldItalic.woff2") format("woff2");
+  font-weight: 700;
+  font-style: italic;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "ReplicaLL";
+  src: url("./fonts/ReplicaLLWeb-Heavy.woff2") format("woff2");
+  font-weight: 900;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "ReplicaLL";
+  src: url("./fonts/ReplicaLLWeb-HeavyItalic.woff2") format("woff2");
+  font-weight: 900;
+  font-style: italic;
+  font-display: swap;
+}
+
+@layer base {
+  html {
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Inter', system-ui, sans-serif;
+  }
+
+  body {
+    color: rgb(var(--foreground-rgb));
+    background: linear-gradient(
+      to bottom right,
+      rgb(var(--background-start-rgb)),
+      rgb(var(--background-end-rgb))
+    );
+    min-height: 100vh;
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Inter', system-ui, sans-serif;
+    line-height: 1.6;
+  }
+}
+
+@layer utilities {
+  .glass {
+    background: rgba(255, 255, 255, 0.8);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    border: 1px solid rgba(229, 229, 229, 0.8);
+  }
+  
+  .glass-card {
+    background: rgba(255, 255, 255, 0.95);
+    backdrop-filter: blur(16px);
+    border: 1px solid rgba(229, 229, 229, 0.7);
+    box-shadow: 0 4px 20px rgba(0, 0, 0, 0.05), 0 1px 3px rgba(0, 0, 0, 0.02);
+  }
+  
+  .gradient-text {
+    background: linear-gradient(to right, rgb(var(--color-primary)), rgb(var(--color-accent)));
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+  }
+
+  .scrollbar-visible {
+    scrollbar-width: thin;
+    scrollbar-color: #888 #f1f1f1;
+    overflow-y: scroll;
+    overflow-x: hidden;
+  }
+
+  .scrollbar-visible::-webkit-scrollbar {
+    width: 12px;
+    background-color: #f1f1f1;
+  }
+
+  .scrollbar-visible::-webkit-scrollbar-thumb {
+    background-color: #888;
+    border-radius: 20px;
+    border: 3px solid #f1f1f1;
+  }
+
+  .scrollbar-visible::-webkit-scrollbar-thumb:hover {
+    background-color: #555;
+  }
+
+  .scrollbar-visible::-webkit-scrollbar-track {
+    background-color: #f1f1f1;
+    border-radius: 20px;
+  }
+
+  /* Genesis Custom Utilities */
+  .scrollbar-dark {
+    scrollbar-width: thin;
+    scrollbar-color: rgba(99, 102, 241, 0.5) transparent;
+  }
+
+  .scrollbar-dark::-webkit-scrollbar {
+    width: 6px;
+  }
+
+  .scrollbar-dark::-webkit-scrollbar-thumb {
+    background-color: rgba(99, 102, 241, 0.5);
+    border-radius: 3px;
+  }
+
+  .scrollbar-dark::-webkit-scrollbar-thumb:hover {
+    background-color: rgba(99, 102, 241, 0.8);
+  }
+}
+
+@layer components {
+  /* ================================================================
+     AICOE DOCUMENT SYSTEM STYLES
+     Matches the AICOE Design System (06-reference-aicoe-design-system.css)
+     Applied to all generated documentation artifacts
+     ================================================================ */
+
+  /* Document container */
+  .aicoe-document {
+    @apply font-sans;
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Inter', system-ui, sans-serif;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  /* Document body prose overrides — ensure AICOE typography is applied */
+  .aicoe-doc-body {
+    font-size: 15px;
+    line-height: 1.8;
+    color: #404040;
+  }
+
+  /* Section breaks within documents */
+  .aicoe-doc-section-break {
+    position: relative;
+  }
+
+  .aicoe-doc-section-break::before {
+    content: '';
+    position: absolute;
+    top: -8px;
+    left: 0;
+    right: 0;
+    height: 1px;
+    background: linear-gradient(to right, #E5E5E5, transparent);
+  }
+
+  /* Override prose defaults that conflict with AICOE Design System */
+  .aicoe-doc-body h1,
+  .aicoe-doc-body h2,
+  .aicoe-doc-body h3,
+  .aicoe-doc-body h4 {
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Inter', system-ui, sans-serif;
+  }
+
+  /* Tables in AICOE style - sharp corners, clean borders */
+  .aicoe-doc-body table {
+    border-radius: 0 !important;
+  }
+
+  .aicoe-doc-body thead {
+    border-radius: 0 !important;
+  }
+
+  /* Metric-value-like numbers in tables */
+  .aicoe-doc-body td:first-child {
+    font-weight: 500;
+    color: #000000;
+  }
+
+  /* Diagram blocks */
+  .aicoe-diagram-block {
+    transition: box-shadow 200ms ease;
+  }
+
+  .aicoe-diagram-block:hover {
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.05);
+  }
+
+  /* Document header styles */
+  .aicoe-doc-header {
+    position: relative;
+  }
+
+  /* Print styles for document export */
+  @media print {
+    /* Hide the app header/navbar */
+    .sticky.top-0.z-50,
+    [class*="sticky"][class*="top-0"][class*="z-50"] {
+      display: none !important;
+    }
+
+    /* Hide the sidebar (artifact explorer) */
+    .w-72.border-r {
+      display: none !important;
+    }
+
+    /* Hide breadcrumb/actions toolbar */
+    .h-16.border-b {
+      display: none !important;
+    }
+
+    /* Make main content fill the full width */
+    .flex-1.flex.flex-col {
+      width: 100% !important;
+      max-width: 100% !important;
+    }
+
+    /* Remove outer container borders, shadows, rounded corners */
+    .rounded-2xl.shadow-md {
+      border: none !important;
+      box-shadow: none !important;
+      border-radius: 0 !important;
+    }
+
+    /* Remove page flex constraint so content flows naturally */
+    .min-h-screen {
+      min-height: auto !important;
+    }
+
+    /* Hide all interactive buttons in document header */
+    .aicoe-doc-header button {
+      display: none !important;
+    }
+
+    /* Hide share/copy buttons */
+    button[title="Refresh"],
+    button[title="Share"],
+    button[title="Copy"] {
+      display: none !important;
+    }
+
+    /* Document content styles */
+    .aicoe-document {
+      padding: 0;
+      max-width: 100%;
+    }
+
+    .aicoe-doc-body {
+      font-size: 12px;
+      line-height: 1.6;
+    }
+
+    .aicoe-doc-body table {
+      font-size: 11px;
+    }
+
+    .aicoe-doc-section-break::before {
+      display: none;
+    }
+
+    /* Hide pipeline status bar */
+    .border-t[class*="Pipeline"],
+    div:has(> span:is([class*="Pipeline"])) {
+      display: none !important;
+    }
+
+    /* Ensure white background for print */
+    body, html {
+      background: white !important;
+      color: black !important;
+    }
+
+    /* Remove overflow hidden so content can flow across pages */
+    .overflow-hidden {
+      overflow: visible !important;
+    }
+
+    .overflow-y-auto {
+      overflow: visible !important;
+    }
+
+    /* Remove fixed heights */
+    .h-full {
+      height: auto !important;
+    }
+  }
+
+  /* AICOE-Style Animation Keyframes */
+  @keyframes fadeIn {
+    from { opacity: 0; transform: translateY(20px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  @keyframes slideRight {
+    0% { transform: translateX(-100%); }
+    100% { transform: translateX(400%); }
+  }
+
+  @keyframes pulse-ring {
+    0% { transform: scale(0.8); opacity: 1; }
+    100% { transform: scale(1.4); opacity: 0; }
+  }
+
+  @keyframes ripple {
+    0% { transform: scale(1); opacity: 0.4; }
+    100% { transform: scale(1.5); opacity: 0; }
+  }
+
+  @keyframes waveform {
+    0%, 100% { height: 8px; }
+    50% { height: 24px; }
+  }
+
+  @keyframes thinking-dots {
+    0%, 80%, 100% { transform: translateY(0); }
+    40% { transform: translateY(-8px); }
+  }
+
+  @keyframes slide-in {
+    from { opacity: 0; transform: translateY(10px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  @keyframes fade-in {
+    from { opacity: 0; }
+    to { opacity: 1; }
+  }
+
+  @keyframes spin-slow {
+    from { transform: rotate(0deg); }
+    to { transform: rotate(360deg); }
+  }
+
+  /* Animated Components */
+  .animate-pulse-ring {
+    animation: pulse-ring 2s cubic-bezier(0.4, 0, 0.6, 1) infinite;
+  }
+
+  .animate-ripple {
+    animation: ripple 1.5s cubic-bezier(0.4, 0, 0.6, 1) infinite;
+  }
+
+  .animate-waveform {
+    animation: waveform 0.5s ease-in-out infinite;
+  }
+
+  .animate-thinking {
+    animation: thinking-dots 1.4s ease-in-out infinite;
+  }
+
+  .animate-slide-in {
+    animation: slide-in 0.3s ease-out forwards;
+  }
+
+  .animate-fade-in {
+    animation: fade-in 0.2s ease-out forwards;
+  }
+
+  .animate-spin-slow {
+    animation: spin-slow 3s linear infinite;
+  }
+
+  /* Button Hover Effects */
+  .btn-hover {
+    transition: all 0.2s ease;
+  }
+
+  .btn-hover:hover {
+    transform: scale(1.02);
+    box-shadow: 0 4px 20px rgba(99, 102, 241, 0.3);
+  }
+
+  /* Status Indicators */
+  .status-dot {
+    position: relative;
+  }
+
+  .status-dot::before {
+    content: '';
+    position: absolute;
+    inset: -4px;
+    border-radius: 50%;
+    border: 2px solid currentColor;
+    opacity: 0;
+  }
+
+  .status-listening .status-dot::before {
+    animation: ripple 1.5s ease-out infinite;
+  }
+
+  /* Transcript Styles */
+  .transcript-message {
+    @apply animate-slide-in p-3 rounded-lg mb-3 max-w-[85%];
+  }
+
+  .transcript-user {
+    @apply bg-blue-50 text-gray-900 border border-blue-100 ml-auto;
+  }
+
+  .transcript-agent {
+    @apply bg-white border border-gray-200 text-gray-900 mr-auto;
+  }
+
+  /* Glass Effect */
+  .glass {
+    @apply bg-white/80 backdrop-blur-lg border border-gray-200;
+  }
+
+  /* Gradient Text */
+  .gradient-text {
+    @apply bg-gradient-to-r from-blue-600 to-indigo-600 bg-clip-text text-transparent;
+  }
+
+  /* Card Styles */
+  .card {
+    @apply rounded-xl p-5 bg-white border border-gray-200 shadow-sm;
+  }
+}

@@ -1,0 +1,135 @@
+"use client";
+
+import React, { useState } from "react";
+import { Copy, Check, FileText, Clock, Download, Printer } from "lucide-react";
+import { getArtifactLabel } from "@/lib/design-tokens";
+
+interface DocHeaderProps {
+  type: string;
+  title?: string;
+  version?: number;
+  updatedAt?: number;
+  content?: string;
+}
+
+/** Map artifact category to a subtle accent color for the header badge */
+function getCategoryAccent(type: string): { bg: string; text: string; border: string; dot: string } {
+  const technical = ["techArchitecture", "databaseDesign", "apiDesign", "securitySpec", "testingStrategy", "devops"];
+  const strategy = ["vision", "personas", "roadmap", "gtm"];
+  const design = ["mockup", "styleGuide"];
+
+  if (technical.includes(type)) return { bg: "bg-blue-50", text: "text-[#0066FF]", border: "border-[#0066FF]/20", dot: "bg-[#0066FF]" };
+  if (strategy.includes(type)) return { bg: "bg-purple-50", text: "text-[#8800FF]", border: "border-[#8800FF]/20", dot: "bg-[#8800FF]" };
+  if (design.includes(type)) return { bg: "bg-orange-50", text: "text-[#FF8800]", border: "border-[#FF8800]/20", dot: "bg-[#FF8800]" };
+  // planning / default
+  return { bg: "bg-green-50", text: "text-[#00CC66]", border: "border-[#00CC66]/20", dot: "bg-[#00CC66]" };
+}
+
+import { getArtifactFileMetadata } from "@/lib/utils";
+
+export default function DocHeader({ type, title, version, updatedAt, content }: DocHeaderProps) {
+  const [copied, setCopied] = useState(false);
+
+  const label = getArtifactLabel(type);
+  const accent = getCategoryAccent(type);
+  const formattedDate = updatedAt
+    ? new Date(updatedAt).toLocaleDateString("en-US", {
+        month: "short",
+        day: "numeric",
+        year: "numeric",
+        hour: "2-digit",
+        minute: "2-digit",
+      })
+    : null;
+
+  const handleCopy = () => {
+    if (content) {
+      navigator.clipboard.writeText(content);
+      setCopied(true);
+      setTimeout(() => setCopied(false), 2000);
+    }
+  };
+
+  const handlePrint = () => {
+    window.print();
+  };
+
+  const handleDownload = () => {
+    if (!content) return;
+    
+    const { filename, mimeType, content: fileContent } = getArtifactFileMetadata(type, title || label, content);
+    
+    const blob = new Blob([fileContent], { type: mimeType });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = filename;
+    a.click();
+    URL.revokeObjectURL(url);
+  };
+
+  return (
+    <div className="aicoe-doc-header mb-10 pb-8 border-b border-gray-200">
+      {/* Top meta line */}
+      <div className="flex items-center justify-between flex-wrap gap-4">
+        <div className="flex items-center gap-3">
+          <span className={`inline-flex items-center gap-2 px-3 py-1.5 text-[10px] font-semibold uppercase tracking-[0.15em] border ${accent.bg} ${accent.text} ${accent.border}`}>
+            <span className={`w-1.5 h-1.5 ${accent.dot}`} />
+            {label}
+          </span>
+          {version !== undefined && (
+            <span className="px-2 py-1 text-[10px] font-mono bg-gray-100 text-gray-500 border border-gray-200">
+              v{version}
+            </span>
+          )}
+        </div>
+
+        {/* Actions */}
+        {content && (
+          <div className="flex items-center gap-1.5">
+            <button
+              onClick={handlePrint}
+              className="flex items-center gap-1.5 px-3 py-2 text-gray-500 hover:text-black hover:bg-gray-100 transition-all text-[10px] font-semibold uppercase tracking-[0.1em]"
+              title="Print document"
+            >
+              <Printer className="w-3 h-3" />
+              Print
+            </button>
+            <button
+              onClick={handleDownload}
+              className="flex items-center gap-1.5 px-3 py-2 text-gray-500 hover:text-black hover:bg-gray-100 transition-all text-[10px] font-semibold uppercase tracking-[0.1em]"
+            >
+              <Download className="w-3 h-3" />
+              Download
+            </button>
+            <button
+              onClick={handleCopy}
+              className="flex items-center gap-1.5 px-3 py-2 bg-black text-white hover:bg-gray-800 transition-all text-[10px] font-semibold uppercase tracking-[0.1em]"
+            >
+              {copied ? <Check className="w-3 h-3" /> : <Copy className="w-3 h-3" />}
+              {copied ? "Copied" : "Copy"}
+            </button>
+          </div>
+        )}
+      </div>
+
+      {/* Title area */}
+      {title && (
+        <h1 className="text-3xl md:text-4xl font-light text-black tracking-tight mt-6 leading-tight">
+          {title}
+        </h1>
+      )}
+
+      {/* Date */}
+      {formattedDate && (
+        <div className="flex items-center gap-2 mt-3 text-xs text-gray-400">
+          <Clock className="w-3 h-3" />
+          <span>{formattedDate}</span>
+          <span className="text-gray-300">·</span>
+          <span className="text-gray-400">Generated by Genesis AI</span>
+        </div>
+      )}
+    </div>
+  );
+}
+

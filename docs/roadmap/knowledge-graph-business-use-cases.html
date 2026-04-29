@@ -1,0 +1,1301 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Business Use Cases — Genesis Knowledge Graph</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    body { font-family: 'Inter', system-ui, sans-serif; background: #ffffff; color: #171717; font-size: 15px; line-height: 1.7; }
+
+    /* ── Layout ── */
+    .page-wrap { display: flex; min-height: 100vh; }
+
+    /* ── Sidebar ── */
+    .sidebar {
+      width: 260px; min-width: 260px; background: #fff; color: #171717;
+      position: fixed; top: 0; left: 0; height: 100vh;
+      overflow-y: auto; padding: 32px 0; z-index: 100;
+      border-right: 1px solid #e5e5e5;
+    }
+    .sidebar-logo { display: flex; align-items: center; gap: 10px; padding: 0 24px 28px; border-bottom: 1px solid #e5e5e5; }
+    .sidebar-logo .mark {
+      width: 36px; height: 36px; background: #000; border: 2px solid #000;
+      display: flex; align-items: center; justify-content: center;
+      font-weight: 700; font-size: 13px; color: #fff; letter-spacing: -0.5px; position: relative; flex-shrink: 0;
+    }
+    .sidebar-logo .mark::after {
+      content: ''; position: absolute; top: -4px; right: -4px;
+      width: 8px; height: 8px; background: #FF0000; border-radius: 50%;
+    }
+    .sidebar-logo .brand-text { font-size: 13px; font-weight: 600; color: #000; }
+    .sidebar-logo .brand-sub { font-size: 11px; color: #737373; font-weight: 400; }
+
+    .sidebar-section { padding: 20px 24px 8px; font-size: 10px; font-weight: 600; letter-spacing: 0.12em; text-transform: uppercase; color: #a3a3a3; }
+    .sidebar nav a {
+      display: flex; align-items: center; gap: 8px; padding: 8px 24px;
+      font-size: 13px; color: #525252; text-decoration: none; border-left: 2px solid transparent;
+      transition: all 0.15s;
+    }
+    .sidebar nav a:hover { color: #000; background: #f5f5f5; border-left-color: #000; }
+    .sidebar nav a.active { color: #000; background: #f5f5f5; border-left-color: #000; font-weight: 600; }
+    .sidebar nav a .ind-icon { font-size: 14px; flex-shrink: 0; width: 20px; text-align: center; }
+
+    /* ── Main ── */
+    .main { margin-left: 260px; flex: 1; }
+
+    /* ── Hero ── */
+    .hero {
+      background: #fff; color: #000; padding: 56px 64px 48px;
+      border-bottom: 1px solid #e5e5e5;
+    }
+    .hero-badge {
+      display: inline-flex; align-items: center; gap: 6px;
+      background: #f5f5f5; border: 1px solid #e5e5e5; padding: 4px 12px;
+      font-size: 11px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase;
+      color: #525252; margin-bottom: 20px;
+    }
+    .hero-badge .dot { width: 6px; height: 6px; background: #00CC66; border-radius: 50%; }
+    .hero h1 { font-size: 42px; font-weight: 300; line-height: 1.15; margin-bottom: 16px; color: #000; }
+    .hero h1 span { color: #FF0000; }
+    .hero p { font-size: 16px; color: #525252; max-width: 680px; line-height: 1.7; margin-bottom: 32px; }
+    .hero-meta { display: flex; gap: 32px; flex-wrap: wrap; }
+    .hero-meta-item .label { font-size: 10px; font-weight: 600; letter-spacing: 0.1em; text-transform: uppercase; color: #a3a3a3; margin-bottom: 4px; }
+    .hero-meta-item .value { font-size: 13px; color: #171717; font-weight: 500; }
+
+    /* ── Content ── */
+    .content { padding: 48px 64px; max-width: 1040px; background: #fff; }
+
+    /* ── Section headers ── */
+    .section-label {
+      font-size: 10px; font-weight: 700; letter-spacing: 0.15em; text-transform: uppercase;
+      color: #737373; margin-bottom: 8px; display: flex; align-items: center; gap: 8px;
+    }
+    .section-label::after { content: ''; flex: 1; height: 1px; background: #e5e5e5; }
+    h2 { font-size: 26px; font-weight: 500; margin-bottom: 16px; color: #000; }
+    h3 { font-size: 18px; font-weight: 600; margin: 32px 0 12px; color: #000; }
+    p { margin-bottom: 16px; color: #404040; }
+    section { margin-bottom: 72px; }
+
+    /* ── Callouts ── */
+    .callout {
+      padding: 16px 20px; margin: 16px 0; border-left: 3px solid;
+      font-size: 13px; line-height: 1.7;
+    }
+    .callout.info { background: #E5F0FF; border-color: #0066FF; color: #0052CC; }
+    .callout.warn { background: #FFF4E5; border-color: #FF8800; color: #CC6D00; }
+    .callout.success { background: #E5F9F0; border-color: #00CC66; color: #00A352; }
+    .callout strong { display: block; margin-bottom: 4px; font-size: 12px; text-transform: uppercase; letter-spacing: 0.08em; }
+
+    /* ── How it works — flow ── */
+    .how-flow { display: flex; align-items: stretch; gap: 0; margin: 28px 0; flex-wrap: wrap; }
+    .how-step {
+      flex: 1; min-width: 160px; background: #f8f9fa; border: 1px solid #e5e5e5;
+      padding: 20px; position: relative;
+    }
+    .how-step:not(:last-child)::after {
+      content: '→'; position: absolute; right: -14px; top: 50%;
+      transform: translateY(-50%); font-size: 18px; color: #a3a3a3; z-index: 1;
+      background: #fff; padding: 0 2px;
+    }
+    .how-step .how-num {
+      width: 28px; height: 28px; background: #000; color: #fff;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 12px; font-weight: 700; margin-bottom: 10px;
+    }
+    .how-step .how-label { font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.08em; color: #737373; margin-bottom: 4px; }
+    .how-step .how-value { font-size: 13px; font-weight: 500; color: #000; line-height: 1.5; }
+    .how-step .how-sub { font-size: 11px; color: #737373; margin-top: 4px; line-height: 1.5; }
+
+    /* ── Stats row ── */
+    .stats-row { display: flex; gap: 24px; flex-wrap: wrap; margin: 24px 0; }
+    .stat-box {
+      flex: 1; min-width: 140px; background: #f8f9fa;
+      border: 1px solid #e5e5e5; padding: 20px 24px;
+    }
+    .stat-box .stat-num { font-size: 36px; font-weight: 300; color: #000; line-height: 1; margin-bottom: 4px; }
+    .stat-box .stat-num span { font-size: 20px; }
+    .stat-box .stat-label { font-size: 12px; color: #737373; font-weight: 500; }
+
+    /* ── Industry cards ── */
+    .industry-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 2px; margin-top: 24px; }
+    .industry-card {
+      background: #fff; border: 1px solid #e5e5e5;
+      padding: 28px; transition: all 0.15s; position: relative;
+      border-top: 3px solid transparent;
+    }
+    .industry-card:hover { box-shadow: 0 2px 12px rgba(0,0,0,0.06); z-index: 1; }
+
+    /* Industry accent colours */
+    .ind-healthcare  { border-top-color: #0066FF; }
+    .ind-fintech     { border-top-color: #00CC66; }
+    .ind-government  { border-top-color: #8B5CF6; }
+    .ind-ecommerce   { border-top-color: #FF8800; }
+    .ind-edtech      { border-top-color: #06B6D4; }
+    .ind-legaltech   { border-top-color: #6B7280; }
+    .ind-manufacturing { border-top-color: #EF4444; }
+    .ind-hrtech      { border-top-color: #F59E0B; }
+    .ind-transport   { border-top-color: #10B981; }
+    .ind-cybersecurity { border-top-color: #1F2937; }
+
+    .ind-header { display: flex; align-items: flex-start; gap: 14px; margin-bottom: 18px; }
+    .ind-icon-box {
+      width: 44px; height: 44px; display: flex; align-items: center; justify-content: center;
+      font-size: 22px; flex-shrink: 0; background: #f5f5f5; border: 1px solid #e5e5e5;
+    }
+    .ind-title-block { flex: 1; }
+    .ind-name { font-size: 15px; font-weight: 700; color: #000; margin-bottom: 2px; }
+    .ind-tagline { font-size: 12px; color: #737373; line-height: 1.4; }
+
+    .ind-tags { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 16px; }
+    .tag {
+      font-size: 10px; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase;
+      padding: 3px 8px; border: 1px solid transparent;
+    }
+    .tag-compliance { background: #FFE5E5; border-color: #FFBFBF; color: #CC0000; }
+    .tag-cloud     { background: #E5F0FF; border-color: #BFD5FF; color: #0052CC; }
+    .tag-pattern   { background: #E5F9F0; border-color: #B3F0D4; color: #007A3D; }
+    .tag-domain    { background: #F5F5F5; border-color: #E5E5E5; color: #525252; }
+
+    .ind-section-label { font-size: 10px; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; color: #a3a3a3; margin: 12px 0 6px; }
+    .ind-voice-quote {
+      background: #f8f9fa; border-left: 3px solid #000; padding: 10px 14px;
+      font-size: 12px; color: #404040; font-style: italic; line-height: 1.6; margin-bottom: 14px;
+    }
+    .ind-voice-quote::before { content: '"'; font-style: normal; font-weight: 700; color: #000; margin-right: 2px; }
+    .ind-voice-quote::after  { content: '"'; font-style: normal; font-weight: 700; color: #000; margin-left: 2px; }
+
+    .signal-row { display: flex; gap: 8px; align-items: flex-start; margin-bottom: 6px; }
+    .signal-icon { font-size: 12px; flex-shrink: 0; margin-top: 2px; }
+    .signal-text { font-size: 12px; color: #404040; line-height: 1.5; }
+    .signal-text strong { color: #000; font-weight: 600; }
+
+    .guardrail-list { list-style: none; padding: 0; }
+    .guardrail-list li {
+      font-size: 11.5px; color: #404040; padding: 4px 0; border-bottom: 1px solid #f5f5f5;
+      display: flex; gap: 6px; align-items: flex-start;
+    }
+    .guardrail-list li:last-child { border-bottom: none; }
+    .guardrail-tag {
+      font-size: 9px; font-weight: 800; letter-spacing: 0.06em; text-transform: uppercase;
+      padding: 1px 5px; flex-shrink: 0; margin-top: 2px;
+    }
+    .gt-req  { background: #FFE5E5; color: #CC0000; }
+    .gt-forb { background: #1F2937; color: #fff; }
+    .gt-conf { background: #FFF4E5; color: #CC6D00; }
+    .gt-note { background: #E5F0FF; color: #0052CC; }
+
+    .artifact-chips { display: flex; flex-wrap: wrap; gap: 4px; }
+    .artifact-chip {
+      font-size: 10px; font-weight: 600; background: #f0f2f5;
+      border: 1px solid #d0d7de; padding: 2px 8px; color: #404040;
+    }
+
+    /* ── Full-width industry card (for standalone) ── */
+    .industry-card-wide {
+      background: #fff; border: 1px solid #e5e5e5; margin-bottom: 24px;
+      border-left: 4px solid #e5e5e5; padding: 28px 32px;
+    }
+
+    /* ── Compliance matrix ── */
+    .matrix-wrap { overflow-x: auto; margin: 16px 0; }
+    table { width: 100%; border-collapse: collapse; }
+    th { background: #f5f5f5; font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.08em; padding: 10px 14px; text-align: left; border-bottom: 2px solid #e5e5e5; color: #404040; white-space: nowrap; }
+    td { padding: 9px 14px; font-size: 12px; border-bottom: 1px solid #f5f5f5; color: #404040; vertical-align: middle; }
+    tr:hover td { background: #fafafa; }
+    .cell-check { color: #00A352; font-weight: 700; font-size: 14px; text-align: center; }
+    .cell-dash  { color: #d4d4d4; text-align: center; }
+    .cell-maybe { color: #FF8800; font-weight: 700; text-align: center; }
+    .matrix-industry { font-weight: 600; color: #000; font-size: 13px; }
+    .matrix-icon { margin-right: 6px; }
+
+    /* ── Voice-to-output journey ── */
+    .journey-wrap { margin: 24px 0; }
+    .journey-step {
+      display: flex; gap: 20px; align-items: flex-start; padding: 16px 0;
+      border-bottom: 1px solid #f5f5f5; position: relative;
+    }
+    .journey-step:last-child { border-bottom: none; }
+    .journey-left { width: 120px; flex-shrink: 0; text-align: right; }
+    .journey-left .j-phase { font-size: 10px; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; color: #a3a3a3; }
+    .journey-left .j-icon { font-size: 24px; margin-top: 4px; }
+    .journey-line { width: 2px; background: #e5e5e5; position: absolute; left: 136px; top: 36px; bottom: -1px; }
+    .journey-dot {
+      width: 12px; height: 12px; border-radius: 50%; background: #000;
+      flex-shrink: 0; margin-top: 6px; position: relative; z-index: 1;
+    }
+    .journey-right { flex: 1; }
+    .journey-right .j-title { font-size: 14px; font-weight: 600; color: #000; margin-bottom: 4px; }
+    .journey-right .j-desc { font-size: 13px; color: #525252; line-height: 1.6; }
+    .journey-right .j-example {
+      margin-top: 8px; background: #f8f9fa; border: 1px solid #e5e5e5;
+      padding: 10px 14px; font-size: 12px; color: #404040; font-family: 'SF Mono', monospace; line-height: 1.7;
+    }
+
+    /* ── ROI table ── */
+    .roi-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; margin: 24px 0; }
+    .roi-card { background: #f8f9fa; border: 1px solid #e5e5e5; padding: 20px; }
+    .roi-card .roi-num { font-size: 32px; font-weight: 300; color: #000; line-height: 1; margin-bottom: 6px; }
+    .roi-card .roi-num em { font-size: 18px; font-style: normal; color: #FF0000; }
+    .roi-card .roi-label { font-size: 12px; font-weight: 600; color: #000; margin-bottom: 4px; }
+    .roi-card .roi-desc { font-size: 11px; color: #737373; line-height: 1.5; }
+
+    /* ── Tables ── */
+    .table-wrap { overflow-x: auto; margin: 16px 0; }
+
+    /* ── Code ── */
+    code { font-family: 'SF Mono', 'Fira Code', monospace; font-size: 12px; background: #f0f2f5; padding: 2px 6px; color: #0066FF; border: 1px solid #d0d7de; }
+
+    /* ── Responsive / Print ── */
+    @media (max-width: 900px) {
+      .sidebar { display: none; }
+      .main { margin-left: 0; }
+      .hero { padding: 32px 24px; }
+      .content { padding: 32px 24px; }
+      .industry-grid { grid-template-columns: 1fr; }
+      .roi-grid { grid-template-columns: 1fr 1fr; }
+      .how-flow { flex-direction: column; }
+      .how-step:not(:last-child)::after { content: '↓'; right: auto; left: 50%; top: auto; bottom: -14px; transform: translateX(-50%); }
+    }
+    @media print {
+      .sidebar { display: none; }
+      .main { margin-left: 0; }
+      .hero { padding: 32px; }
+      .content { padding: 32px; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- ── Sidebar ── -->
+<aside class="sidebar">
+  <div class="sidebar-logo">
+    <div class="mark">ai</div>
+    <div>
+      <div class="brand-text">Genesis</div>
+      <div class="brand-sub">Business Use Cases</div>
+    </div>
+  </div>
+
+  <div class="sidebar-section">Overview</div>
+  <nav>
+    <a href="#how-it-works">How It Works</a>
+    <a href="#coverage">Coverage at a Glance</a>
+  </nav>
+
+  <div class="sidebar-section">Industries</div>
+  <nav>
+    <a href="#healthcare"><span class="ind-icon">🏥</span>Healthcare</a>
+    <a href="#fintech"><span class="ind-icon">💳</span>Financial Services</a>
+    <a href="#government"><span class="ind-icon">🏛️</span>Government</a>
+    <a href="#ecommerce"><span class="ind-icon">🛒</span>E-commerce & Retail</a>
+    <a href="#edtech"><span class="ind-icon">🎓</span>Education & EdTech</a>
+    <a href="#legaltech"><span class="ind-icon">⚖️</span>Legal Tech</a>
+    <a href="#manufacturing"><span class="ind-icon">🏭</span>Manufacturing & IoT</a>
+    <a href="#hrtech"><span class="ind-icon">👥</span>HR Tech</a>
+    <a href="#transport"><span class="ind-icon">🚚</span>Transport & Logistics</a>
+    <a href="#cybersecurity"><span class="ind-icon">🔐</span>Cybersecurity SaaS</a>
+  </nav>
+
+  <div class="sidebar-section">Analysis</div>
+  <nav>
+    <a href="#matrix">Compliance Matrix</a>
+    <a href="#journey">Voice → Output Journey</a>
+    <a href="#roi">Business Value</a>
+  </nav>
+</aside>
+
+<!-- ── Main ── -->
+<div class="main">
+
+  <!-- Hero -->
+  <div class="hero">
+    <div class="hero-badge"><span class="dot"></span>Knowledge Graph — Business Use Cases</div>
+    <h1>Every Industry Has Its Own<br><span>Knowledge Fingerprint</span></h1>
+    <p>Genesis listens to a 5-minute voice conversation and automatically identifies the business domain, regulatory compliance requirements, cloud preferences, and architecture patterns — then generates a full suite of SDLC documents tailored to that exact context. This document maps the 10 core industry verticals the Knowledge Graph covers today.</p>
+    <div class="hero-meta">
+      <div class="hero-meta-item">
+        <div class="label">Date</div>
+        <div class="value">2026-03-04</div>
+      </div>
+      <div class="hero-meta-item">
+        <div class="label">Author</div>
+        <div class="value">Srinivas Karri</div>
+      </div>
+      <div class="hero-meta-item">
+        <div class="label">Industries Covered</div>
+        <div class="value">10 verticals</div>
+      </div>
+      <div class="hero-meta-item">
+        <div class="label">Compliance Frameworks</div>
+        <div class="value">12 standards</div>
+      </div>
+      <div class="hero-meta-item">
+        <div class="label">Cloud Providers</div>
+        <div class="value">AWS · GCP · Azure · Oracle</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="content">
+
+    <!-- How it works -->
+    <section id="how-it-works">
+      <div class="section-label">Core Mechanism</div>
+      <h2>From Voice to Industry-Precise Architecture</h2>
+      <p>The Knowledge Graph transforms what someone <em>says</em> in a voice interview into a fully resolved technical context — domain signals, compliance guardrails, preferred cloud services, and architectural patterns — without the user needing to understand any of these concepts themselves.</p>
+
+      <div class="how-flow">
+        <div class="how-step">
+          <div class="how-num">1</div>
+          <div class="how-label">Voice Input</div>
+          <div class="how-value">User describes their product idea in plain language</div>
+          <div class="how-sub">No technical jargon required</div>
+        </div>
+        <div class="how-step">
+          <div class="how-num">2</div>
+          <div class="how-label">Domain Detection</div>
+          <div class="how-value">KG identifies industry vertical from signals</div>
+          <div class="how-sub">"patients", "claims", "EHR" → healthcare</div>
+        </div>
+        <div class="how-step">
+          <div class="how-num">3</div>
+          <div class="how-label">Compliance Trigger</div>
+          <div class="how-value">Domain maps to applicable regulatory frameworks</div>
+          <div class="how-sub">healthcare → HIPAA auto-applied</div>
+        </div>
+        <div class="how-step">
+          <div class="how-num">4</div>
+          <div class="how-label">Guardrail Fetch</div>
+          <div class="how-value">~35 specific rules queried from database</div>
+          <div class="how-sub">Provider-specific service names + constraints</div>
+        </div>
+        <div class="how-step">
+          <div class="how-num">5</div>
+          <div class="how-label">20 Documents</div>
+          <div class="how-value">Full SDLC suite generated with industry context baked in</div>
+          <div class="how-sub">PRD · BRD · Architecture · Security · BOM</div>
+        </div>
+      </div>
+
+      <div class="callout info">
+        <strong>The Core Insight</strong>
+        Non-technical founders and product managers don't know what HIPAA requires on AWS. They shouldn't need to. Genesis extracts the domain from how they describe the problem — and the Knowledge Graph silently ensures every generated document is compliant, provider-specific, and architecturally sound.
+      </div>
+    </section>
+
+    <!-- Coverage stats -->
+    <section id="coverage">
+      <div class="section-label">Coverage at a Glance</div>
+      <h2>What the Knowledge Graph Covers Today</h2>
+      <div class="stats-row">
+        <div class="stat-box">
+          <div class="stat-num">10</div>
+          <div class="stat-label">Industry Verticals</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-num">12</div>
+          <div class="stat-label">Compliance Frameworks</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-num">240<span>+</span></div>
+          <div class="stat-label">Guardrail Rules Seeded</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-num">4</div>
+          <div class="stat-label">Cloud Providers</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-num">~35</div>
+          <div class="stat-label">Rules Per Product (avg)</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-num">20</div>
+          <div class="stat-label">Documents Generated</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ═══════════════════════════════════════════════════════════════ -->
+    <!-- INDUSTRY CARDS -->
+    <!-- ═══════════════════════════════════════════════════════════════ -->
+
+    <!-- Healthcare -->
+    <section id="healthcare">
+      <div class="section-label">Industry 01</div>
+      <h2>🏥 Healthcare & Digital Health</h2>
+      <p>The highest-compliance vertical Genesis supports. Any product touching patient data, medical records, clinical workflows, or telehealth immediately triggers HIPAA guardrails. The Knowledge Graph knows to enforce PHI data isolation, audit logging, and mandatory BAAs without the user mentioning any of these terms.</p>
+
+      <div class="industry-card ind-healthcare">
+        <div class="ind-header">
+          <div class="ind-icon-box">🏥</div>
+          <div class="ind-title-block">
+            <div class="ind-name">Healthcare & Digital Health</div>
+            <div class="ind-tagline">Telemedicine · EHR/EMR · Patient portals · Clinical decision support · Medical devices · Health insurance</div>
+          </div>
+        </div>
+
+        <div class="ind-tags">
+          <span class="tag tag-compliance">HIPAA</span>
+          <span class="tag tag-compliance">HITECH</span>
+          <span class="tag tag-compliance">HL7/FHIR</span>
+          <span class="tag tag-cloud">AWS / Azure</span>
+          <span class="tag tag-pattern">Modular Monolith</span>
+          <span class="tag tag-domain">PHI Isolation</span>
+        </div>
+
+        <div class="ind-section-label">Example voice signals detected</div>
+        <div class="ind-voice-quote">We're building a platform for GPs to manage patient appointments and share clinical notes with specialists. Patients can also view their own records.</div>
+
+        <div class="signal-row"><span class="signal-icon">🔍</span><span class="signal-text"><strong>Domain triggers:</strong> "patients", "GPs", "clinical notes", "medical records"</span></div>
+        <div class="signal-row"><span class="signal-icon">🔒</span><span class="signal-text"><strong>Auto-applied compliance:</strong> HIPAA (PHI handling), HITECH (breach notification), HL7/FHIR (interoperability)</span></div>
+        <div class="signal-row"><span class="signal-icon">☁️</span><span class="signal-text"><strong>Cloud preference:</strong> AWS (GovCloud eligible) or Azure (Healthcare APIs)</span></div>
+        <div class="signal-row"><span class="signal-icon">📐</span><span class="signal-text"><strong>Architecture pattern:</strong> Modular Monolith with strict data segregation layers</span></div>
+
+        <div class="ind-section-label" style="margin-top:16px;">Auto-applied guardrails (sample)</div>
+        <ul class="guardrail-list">
+          <li><span class="guardrail-tag gt-req">REQ</span>Amazon RDS (PostgreSQL) for PHI — DynamoDB forbidden for sensitive records</li>
+          <li><span class="guardrail-tag gt-req">REQ</span>AWS KMS with customer-managed keys — encryption at rest for all PHI</li>
+          <li><span class="guardrail-tag gt-req">REQ</span>AWS CloudTrail + CloudWatch — full audit trail for every PHI access event</li>
+          <li><span class="guardrail-tag gt-req">REQ</span>HL7/FHIR R4 API layer — standard interoperability with EHR systems</li>
+          <li><span class="guardrail-tag gt-forb">FORB</span>No PHI processed in public subnets — private VPC with NAT gateway only</li>
+          <li><span class="guardrail-tag gt-conf">CONF</span>Multi-AZ RDS with 6-year audit log retention — HIPAA §164.316(b)(2)</span></li>
+          <li><span class="guardrail-tag gt-note">NOTE</span>BAA with AWS required before any PHI stored in production</li>
+        </ul>
+
+        <div class="ind-section-label" style="margin-top:16px;">Documents generated with healthcare context</div>
+        <div class="artifact-chips">
+          <span class="artifact-chip">PRD with HIPAA risk section</span>
+          <span class="artifact-chip">Security Spec (PHI-specific)</span>
+          <span class="artifact-chip">FHIR API Design</span>
+          <span class="artifact-chip">Database Design (PHI isolation)</span>
+          <span class="artifact-chip">Compliance Checklist</span>
+          <span class="artifact-chip">BOM with HIPAA-eligible services</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- Fintech -->
+    <section id="fintech">
+      <div class="section-label">Industry 02</div>
+      <h2>💳 Financial Services & Fintech</h2>
+      <p>Payment platforms, banking apps, lending, wealth management, and insurance all land in this vertical. PCI DSS applies to anything that touches payment card data. SOC 2 is the baseline trust framework. The KG recognises Stripe, Plaid, and similar integration signals to infer the full payment compliance surface.</p>
+
+      <div class="industry-card ind-fintech">
+        <div class="ind-header">
+          <div class="ind-icon-box">💳</div>
+          <div class="ind-title-block">
+            <div class="ind-name">Financial Services & Fintech</div>
+            <div class="ind-tagline">Payments · Banking · Lending · Wealth management · Insurance · Crypto / DeFi</div>
+          </div>
+        </div>
+
+        <div class="ind-tags">
+          <span class="tag tag-compliance">PCI DSS v4</span>
+          <span class="tag tag-compliance">SOC 2 Type II</span>
+          <span class="tag tag-compliance">GDPR</span>
+          <span class="tag tag-cloud">AWS / GCP</span>
+          <span class="tag tag-pattern">Microservices</span>
+          <span class="tag tag-domain">Card Data Isolation</span>
+        </div>
+
+        <div class="ind-section-label">Example voice signals detected</div>
+        <div class="ind-voice-quote">It's a marketplace where buyers pay sellers directly. We'll use Stripe for payments, and we need to support international transactions in multiple currencies.</div>
+
+        <div class="signal-row"><span class="signal-icon">🔍</span><span class="signal-text"><strong>Domain triggers:</strong> "payments", "Stripe", "international transactions", "currencies"</span></div>
+        <div class="signal-row"><span class="signal-icon">🔒</span><span class="signal-text"><strong>Auto-applied compliance:</strong> PCI DSS v4 (via Stripe signal), SOC 2, GDPR (international)</span></div>
+        <div class="signal-row"><span class="signal-icon">☁️</span><span class="signal-text"><strong>Cloud preference:</strong> AWS (PCI-certified regions) or GCP (multi-region)</span></div>
+        <div class="signal-row"><span class="signal-icon">📐</span><span class="signal-text"><strong>Architecture pattern:</strong> Microservices — payment service isolated from core app</span></div>
+
+        <div class="ind-section-label" style="margin-top:16px;">Auto-applied guardrails (sample)</div>
+        <ul class="guardrail-list">
+          <li><span class="guardrail-tag gt-req">REQ</span>Cardholder data environment (CDE) isolated in separate AWS account with strict IAM</li>
+          <li><span class="guardrail-tag gt-forb">FORB</span>No raw card numbers stored — Stripe tokenisation enforced at all collection points</li>
+          <li><span class="guardrail-tag gt-req">REQ</span>AWS WAF + Shield Advanced — protection against fraud and injection attacks</li>
+          <li><span class="guardrail-tag gt-req">REQ</span>Webhook signature validation for all Stripe events — PCI DSS Req 6.4.1</li>
+          <li><span class="guardrail-tag gt-req">REQ</span>AWS Secrets Manager — no API keys or credentials in code or environment vars</li>
+          <li><span class="guardrail-tag gt-conf">CONF</span>TLS 1.2+ mandatory for all transaction endpoints — PCI DSS Req 4.2.1</li>
+          <li><span class="guardrail-tag gt-conf">CONF</span>Quarterly penetration testing + annual PCI DSS audit — SOC 2 CC7.1</li>
+        </ul>
+
+        <div class="ind-section-label" style="margin-top:16px;">Documents generated with fintech context</div>
+        <div class="artifact-chips">
+          <span class="artifact-chip">PRD with risk & fraud section</span>
+          <span class="artifact-chip">PCI DSS compliance architecture</span>
+          <span class="artifact-chip">API Design (payment flows)</span>
+          <span class="artifact-chip">Security Spec (CDE isolation)</span>
+          <span class="artifact-chip">Testing Strategy (fraud scenarios)</span>
+          <span class="artifact-chip">BOM with PCI-eligible services</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- Government -->
+    <section id="government">
+      <div class="section-label">Industry 03</div>
+      <h2>🏛️ Government & Public Sector</h2>
+      <p>Citizen portals, local council platforms, defence contracting, tax systems, and national infrastructure all require the strictest compliance posture. FedRAMP authorisation is non-negotiable for US federal use. GovCloud regions are mandatory. The KG surfaces these requirements automatically from signals like "council", "citizen", "government data", or "defence".</p>
+
+      <div class="industry-card ind-government">
+        <div class="ind-header">
+          <div class="ind-icon-box">🏛️</div>
+          <div class="ind-title-block">
+            <div class="ind-name">Government & Public Sector</div>
+            <div class="ind-tagline">Citizen portals · Council services · Defence · Tax & benefits · National infrastructure · Smart cities</div>
+          </div>
+        </div>
+
+        <div class="ind-tags">
+          <span class="tag tag-compliance">FedRAMP</span>
+          <span class="tag tag-compliance">ISO 27001</span>
+          <span class="tag tag-compliance">GDPR / DPA</span>
+          <span class="tag tag-cloud">AWS GovCloud / Azure Gov</span>
+          <span class="tag tag-pattern">Monolith or Modular</span>
+          <span class="tag tag-domain">Data Sovereignty</span>
+        </div>
+
+        <div class="ind-section-label">Example voice signals detected</div>
+        <div class="ind-voice-quote">We're building a platform for local councils to manage planning applications. Citizens submit documents, officers review them, and the decision is published publicly.</div>
+
+        <div class="signal-row"><span class="signal-icon">🔍</span><span class="signal-text"><strong>Domain triggers:</strong> "councils", "citizens", "government", "planning applications", "public"</span></div>
+        <div class="signal-row"><span class="signal-icon">🔒</span><span class="signal-text"><strong>Auto-applied compliance:</strong> ISO 27001, GDPR/DPA, FedRAMP-equivalent (UK Cyber Essentials)</span></div>
+        <div class="signal-row"><span class="signal-icon">☁️</span><span class="signal-text"><strong>Cloud preference:</strong> AWS GovCloud or Azure Government (data residency enforced)</span></div>
+        <div class="signal-row"><span class="signal-icon">📐</span><span class="signal-text"><strong>Architecture pattern:</strong> Modular Monolith — predictable, auditable, simple to support</span></div>
+
+        <div class="ind-section-label" style="margin-top:16px;">Auto-applied guardrails (sample)</div>
+        <ul class="guardrail-list">
+          <li><span class="guardrail-tag gt-req">REQ</span>Data residency enforced — all storage and compute in approved government regions only</li>
+          <li><span class="guardrail-tag gt-req">REQ</span>AWS CloudTrail with immutable log storage — full government audit trail</li>
+          <li><span class="guardrail-tag gt-req">REQ</span>MFA enforced for all officer and admin accounts — ISO 27001 A.9.4</li>
+          <li><span class="guardrail-tag gt-forb">FORB</span>No citizen PII stored in non-approved third-party SaaS — GDPR Art. 44</li>
+          <li><span class="guardrail-tag gt-conf">CONF</span>Annual penetration testing and ISO 27001 audit required</li>
+          <li><span class="guardrail-tag gt-note">NOTE</span>Accessibility: WCAG 2.1 AA compliance mandatory for public-facing interfaces</li>
+          <li><span class="guardrail-tag gt-note">NOTE</span>Freedom of Information Act: data architecture must support subject access requests</li>
+        </ul>
+
+        <div class="ind-section-label" style="margin-top:16px;">Documents generated with government context</div>
+        <div class="artifact-chips">
+          <span class="artifact-chip">PRD with accessibility requirements</span>
+          <span class="artifact-chip">Security Spec (ISO 27001 mapped)</span>
+          <span class="artifact-chip">Data Architecture (GDPR-compliant)</span>
+          <span class="artifact-chip">API Design (SOAP + REST hybrid)</span>
+          <span class="artifact-chip">DevOps (GovCloud pipeline)</span>
+          <span class="artifact-chip">Audit & Compliance documentation</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- E-commerce -->
+    <section id="ecommerce">
+      <div class="section-label">Industry 04</div>
+      <h2>🛒 E-commerce & Retail</h2>
+      <p>High-scale, high-availability platforms where performance, payment security, and surge capacity are the dominant concerns. The Knowledge Graph detects e-commerce patterns from signals like "product catalogue", "checkout", "inventory", or "flash sales" — and automatically selects microservices patterns with CDN and caching layers.</p>
+
+      <div class="industry-card ind-ecommerce">
+        <div class="ind-header">
+          <div class="ind-icon-box">🛒</div>
+          <div class="ind-title-block">
+            <div class="ind-name">E-commerce & Retail</div>
+            <div class="ind-tagline">Marketplaces · Direct-to-consumer · Inventory management · Subscription commerce · Flash sales</div>
+          </div>
+        </div>
+
+        <div class="ind-tags">
+          <span class="tag tag-compliance">PCI DSS</span>
+          <span class="tag tag-compliance">GDPR</span>
+          <span class="tag tag-cloud">AWS / GCP / Azure</span>
+          <span class="tag tag-pattern">Microservices</span>
+          <span class="tag tag-domain">CDN + Caching</span>
+          <span class="tag tag-domain">Auto-scaling</span>
+        </div>
+
+        <div class="ind-section-label">Example voice signals detected</div>
+        <div class="ind-voice-quote">It's like Etsy but for handmade furniture. Sellers list products with photos, buyers browse and checkout. We're expecting traffic spikes during peak seasons.</div>
+
+        <div class="signal-row"><span class="signal-icon">🔍</span><span class="signal-text"><strong>Domain triggers:</strong> "products", "checkout", "sellers", "buyers", "traffic spikes", "seasons"</span></div>
+        <div class="signal-row"><span class="signal-icon">🔒</span><span class="signal-text"><strong>Auto-applied compliance:</strong> PCI DSS (payments), GDPR (EU buyers), Consumer protection</span></div>
+        <div class="signal-row"><span class="signal-icon">☁️</span><span class="signal-text"><strong>Cloud preference:</strong> Any major provider — KG recommends CloudFront/CDN layer regardless</span></div>
+        <div class="signal-row"><span class="signal-icon">📐</span><span class="signal-text"><strong>Architecture pattern:</strong> Microservices with product, order, payment, inventory services decoupled</span></div>
+
+        <div class="ind-section-label" style="margin-top:16px;">Auto-applied guardrails (sample)</div>
+        <ul class="guardrail-list">
+          <li><span class="guardrail-tag gt-req">REQ</span>Amazon CloudFront CDN — product images and static assets served at edge</li>
+          <li><span class="guardrail-tag gt-req">REQ</span>Amazon ElastiCache (Redis) — product catalogue and session caching for peak traffic</li>
+          <li><span class="guardrail-tag gt-req">REQ</span>Auto Scaling Groups — compute scales automatically during sale events</li>
+          <li><span class="guardrail-tag gt-forb">FORB</span>No raw card data stored — Stripe/Braintree tokenisation enforced</li>
+          <li><span class="guardrail-tag gt-conf">CONF</span>Multi-region deployment for global buyer base — latency SLA < 200ms</li>
+          <li><span class="guardrail-tag gt-req">REQ</span>Idempotent order service — prevents duplicate charges on retry</li>
+          <li><span class="guardrail-tag gt-note">NOTE</span>Search: Amazon OpenSearch or Algolia recommended over SQL full-text for catalogue scale</li>
+        </ul>
+
+        <div class="ind-section-label" style="margin-top:16px;">Documents generated with e-commerce context</div>
+        <div class="artifact-chips">
+          <span class="artifact-chip">PRD (buyer & seller flows)</span>
+          <span class="artifact-chip">System Architecture (microservices)</span>
+          <span class="artifact-chip">Database Design (product catalogue)</span>
+          <span class="artifact-chip">Performance Testing Strategy</span>
+          <span class="artifact-chip">CDN & Caching Architecture</span>
+          <span class="artifact-chip">BOM (auto-scaling costs)</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- EdTech -->
+    <section id="edtech">
+      <div class="section-label">Industry 05</div>
+      <h2>🎓 Education & EdTech</h2>
+      <p>Platforms for schools, universities, and online learning face unique compliance challenges when handling data for minors. COPPA (under-13s) and FERPA (student education records) are automatically triggered. The KG also recognises LMS patterns, video-heavy content delivery needs, and the need for institution-level access controls.</p>
+
+      <div class="industry-card ind-edtech">
+        <div class="ind-header">
+          <div class="ind-icon-box">🎓</div>
+          <div class="ind-title-block">
+            <div class="ind-name">Education & EdTech</div>
+            <div class="ind-tagline">LMS · Online courses · Student portals · Assessment platforms · School management · Tutoring</div>
+          </div>
+        </div>
+
+        <div class="ind-tags">
+          <span class="tag tag-compliance">COPPA</span>
+          <span class="tag tag-compliance">FERPA</span>
+          <span class="tag tag-compliance">GDPR (pupils)</span>
+          <span class="tag tag-cloud">AWS / GCP</span>
+          <span class="tag tag-pattern">Modular Monolith</span>
+          <span class="tag tag-domain">Role-based Access</span>
+        </div>
+
+        <div class="ind-section-label">Example voice signals detected</div>
+        <div class="ind-voice-quote">Teachers create assignments and grade student work. Students can be as young as 10. Parents get a progress dashboard. Schools manage their own rosters.</div>
+
+        <div class="signal-row"><span class="signal-icon">🔍</span><span class="signal-text"><strong>Domain triggers:</strong> "teachers", "students", "as young as 10", "parents", "schools", "grades"</span></div>
+        <div class="signal-row"><span class="signal-icon">🔒</span><span class="signal-text"><strong>Auto-applied compliance:</strong> COPPA (under-13 age gate required), FERPA (education records), GDPR (EU schools)</span></div>
+        <div class="signal-row"><span class="signal-icon">☁️</span><span class="signal-text"><strong>Cloud preference:</strong> AWS or GCP (both have education compliance programmes)</span></div>
+        <div class="signal-row"><span class="signal-icon">📐</span><span class="signal-text"><strong>Architecture pattern:</strong> Multi-tenant with institution isolation (school-per-tenant model)</span></div>
+
+        <div class="ind-section-label" style="margin-top:16px;">Auto-applied guardrails (sample)</div>
+        <ul class="guardrail-list">
+          <li><span class="guardrail-tag gt-req">REQ</span>Verifiable parental consent flow for all users under 13 — COPPA §312.5</li>
+          <li><span class="guardrail-tag gt-forb">FORB</span>No behavioural advertising or tracking for students — COPPA §312.7</li>
+          <li><span class="guardrail-tag gt-req">REQ</span>Student data accessible only to authorised school officials — FERPA 34 CFR Part 99</li>
+          <li><span class="guardrail-tag gt-req">REQ</span>Institution-scoped data isolation — School A cannot access School B's student records</li>
+          <li><span class="guardrail-tag gt-conf">CONF</span>Data retention: student records must be deletable on school offboarding request</li>
+          <li><span class="guardrail-tag gt-note">NOTE</span>Video hosting: AWS MediaConvert or Mux recommended over YouTube embeds (tracking risk)</li>
+        </ul>
+
+        <div class="ind-section-label" style="margin-top:16px;">Documents generated with EdTech context</div>
+        <div class="artifact-chips">
+          <span class="artifact-chip">PRD (teacher/student/parent roles)</span>
+          <span class="artifact-chip">Data Architecture (tenant isolation)</span>
+          <span class="artifact-chip">COPPA consent flow spec</span>
+          <span class="artifact-chip">Security Spec (FERPA mapped)</span>
+          <span class="artifact-chip">API Design (LTI integration)</span>
+          <span class="artifact-chip">BOM (video delivery costs)</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- Legal Tech -->
+    <section id="legaltech">
+      <div class="section-label">Industry 06</div>
+      <h2>⚖️ Legal Tech & Compliance</h2>
+      <p>Law firms, compliance platforms, contract management, and regulatory technology handle highly sensitive privileged information. Attorney-client privilege imposes strict data access controls. Cross-border data flows require careful jurisdiction handling. The KG identifies legal context from signals like "contracts", "matter", "discovery", or "law firm".</p>
+
+      <div class="industry-card ind-legaltech">
+        <div class="ind-header">
+          <div class="ind-icon-box">⚖️</div>
+          <div class="ind-title-block">
+            <div class="ind-name">Legal Tech & Compliance</div>
+            <div class="ind-tagline">Contract management · eDiscovery · Legal practice management · Regulatory compliance · CLM platforms</div>
+          </div>
+        </div>
+
+        <div class="ind-tags">
+          <span class="tag tag-compliance">ISO 27001</span>
+          <span class="tag tag-compliance">SOC 2 Type II</span>
+          <span class="tag tag-compliance">GDPR</span>
+          <span class="tag tag-cloud">AWS / Azure</span>
+          <span class="tag tag-pattern">Modular Monolith</span>
+          <span class="tag tag-domain">Privilege Enforcement</span>
+        </div>
+
+        <div class="ind-section-label">Example voice signals detected</div>
+        <div class="ind-voice-quote">Solicitors upload client documents, the platform extracts key clauses and flags risks. Matters are shared only with the assigned team — no cross-matter visibility.</div>
+
+        <div class="signal-row"><span class="signal-icon">🔍</span><span class="signal-text"><strong>Domain triggers:</strong> "solicitors", "client documents", "matters", "clauses", "legal"</span></div>
+        <div class="signal-row"><span class="signal-icon">🔒</span><span class="signal-text"><strong>Auto-applied compliance:</strong> SOC 2 (client trust), ISO 27001, GDPR, data sovereignty requirements</span></div>
+        <div class="signal-row"><span class="signal-icon">☁️</span><span class="signal-text"><strong>Cloud preference:</strong> AWS or Azure (both provide legal industry compliance documentation)</span></div>
+        <div class="signal-row"><span class="signal-icon">📐</span><span class="signal-text"><strong>Architecture pattern:</strong> Matter-scoped data isolation with document-level ACLs</span></div>
+
+        <div class="ind-section-label" style="margin-top:16px;">Auto-applied guardrails (sample)</div>
+        <ul class="guardrail-list">
+          <li><span class="guardrail-tag gt-req">REQ</span>Document-level access control — only matter team members can view files</li>
+          <li><span class="guardrail-tag gt-req">REQ</span>Full audit trail for every document view, download, and edit — SOC 2 CC7.2</li>
+          <li><span class="guardrail-tag gt-forb">FORB</span>No AI training on client documents without explicit consent — privilege protection</li>
+          <li><span class="guardrail-tag gt-req">REQ</span>Encryption at rest and in transit — ISO 27001 A.10.1</li>
+          <li><span class="guardrail-tag gt-conf">CONF</span>Data residency: documents stored in jurisdiction matching client's domicile</li>
+          <li><span class="guardrail-tag gt-note">NOTE</span>GDPR right to erasure: document deletion must cascade to all backups within 30 days</li>
+        </ul>
+
+        <div class="ind-section-label" style="margin-top:16px;">Documents generated with legal context</div>
+        <div class="artifact-chips">
+          <span class="artifact-chip">PRD (matter-based workflows)</span>
+          <span class="artifact-chip">Security Spec (privilege model)</span>
+          <span class="artifact-chip">Data Architecture (ACL design)</span>
+          <span class="artifact-chip">API Design (document ingestion)</span>
+          <span class="artifact-chip">Audit logging specification</span>
+          <span class="artifact-chip">GDPR Data Flow Mapping</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- Manufacturing -->
+    <section id="manufacturing">
+      <div class="section-label">Industry 07</div>
+      <h2>🏭 Manufacturing & Industrial IoT</h2>
+      <p>Smart factories, supply chain platforms, and industrial IoT introduce real-time data ingestion at massive scale, OT/IT integration challenges, and operational reliability requirements. The KG recognises IoT signals ("sensors", "machines", "telemetry", "production line") and automatically selects event-streaming architectures with time-series databases.</p>
+
+      <div class="industry-card ind-manufacturing">
+        <div class="ind-header">
+          <div class="ind-icon-box">🏭</div>
+          <div class="ind-title-block">
+            <div class="ind-name">Manufacturing & Industrial IoT</div>
+            <div class="ind-tagline">Smart factories · Supply chain · Predictive maintenance · Asset tracking · Production monitoring</div>
+          </div>
+        </div>
+
+        <div class="ind-tags">
+          <span class="tag tag-compliance">ISO 27001</span>
+          <span class="tag tag-compliance">IEC 62443</span>
+          <span class="tag tag-cloud">AWS / Azure</span>
+          <span class="tag tag-pattern">Event-driven / Streaming</span>
+          <span class="tag tag-domain">Time-series DB</span>
+          <span class="tag tag-domain">OT/IT Integration</span>
+        </div>
+
+        <div class="ind-section-label">Example voice signals detected</div>
+        <div class="ind-voice-quote">We connect to machines on the factory floor via MQTT. Sensors send temperature and vibration data every second. We predict equipment failure before it happens.</div>
+
+        <div class="signal-row"><span class="signal-icon">🔍</span><span class="signal-text"><strong>Domain triggers:</strong> "machines", "MQTT", "sensors", "factory", "vibration", "predict failure"</span></div>
+        <div class="signal-row"><span class="signal-icon">🔒</span><span class="signal-text"><strong>Auto-applied compliance:</strong> ISO 27001, IEC 62443 (industrial control systems security)</span></div>
+        <div class="signal-row"><span class="signal-icon">☁️</span><span class="signal-text"><strong>Cloud preference:</strong> AWS IoT Core or Azure IoT Hub — both have managed MQTT brokers</span></div>
+        <div class="signal-row"><span class="signal-icon">📐</span><span class="signal-text"><strong>Architecture pattern:</strong> Event-driven streaming with Apache Kafka + time-series database</span></div>
+
+        <div class="ind-section-label" style="margin-top:16px;">Auto-applied guardrails (sample)</div>
+        <ul class="guardrail-list">
+          <li><span class="guardrail-tag gt-req">REQ</span>AWS IoT Core — managed MQTT broker with device authentication and TLS</li>
+          <li><span class="guardrail-tag gt-req">REQ</span>Amazon Timestream or InfluxDB — purpose-built time-series DB for sensor data</li>
+          <li><span class="guardrail-tag gt-req">REQ</span>Amazon Kinesis Data Streams — real-time ingestion at millions of events/sec</li>
+          <li><span class="guardrail-tag gt-req">REQ</span>OT network isolation — factory floor devices on separate VLAN, no direct internet access</li>
+          <li><span class="guardrail-tag gt-conf">CONF</span>Edge processing (AWS Greengrass) — local inference for sub-100ms latency alerts</li>
+          <li><span class="guardrail-tag gt-note">NOTE</span>Data retention: raw sensor data typically hot 30 days, warm 1 year, cold archive</li>
+        </ul>
+
+        <div class="ind-section-label" style="margin-top:16px;">Documents generated with manufacturing context</div>
+        <div class="artifact-chips">
+          <span class="artifact-chip">PRD (OT/IT integration flows)</span>
+          <span class="artifact-chip">IoT Architecture</span>
+          <span class="artifact-chip">Streaming Pipeline Design</span>
+          <span class="artifact-chip">Database Design (time-series)</span>
+          <span class="artifact-chip">Security Spec (IEC 62443)</span>
+          <span class="artifact-chip">BOM (IoT device + cloud costs)</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- HR Tech -->
+    <section id="hrtech">
+      <div class="section-label">Industry 08</div>
+      <h2>👥 HR Tech & Workforce Management</h2>
+      <p>Recruitment platforms, payroll systems, performance management, and workforce analytics handle some of the most personally sensitive data — salary, health information, background checks, and biometrics. GDPR is the dominant framework in Europe. The KG flags special category data handling requirements automatically.</p>
+
+      <div class="industry-card ind-hrtech">
+        <div class="ind-header">
+          <div class="ind-icon-box">👥</div>
+          <div class="ind-title-block">
+            <div class="ind-name">HR Tech & Workforce Management</div>
+            <div class="ind-tagline">ATS · Payroll · Performance management · Workforce analytics · Background screening · Onboarding</div>
+          </div>
+        </div>
+
+        <div class="ind-tags">
+          <span class="tag tag-compliance">GDPR Art. 9</span>
+          <span class="tag tag-compliance">SOC 2</span>
+          <span class="tag tag-compliance">CCPA</span>
+          <span class="tag tag-cloud">AWS / Azure</span>
+          <span class="tag tag-pattern">Modular Monolith</span>
+          <span class="tag tag-domain">Special Category Data</span>
+        </div>
+
+        <div class="ind-section-label">Example voice signals detected</div>
+        <div class="ind-voice-quote">HR managers post jobs, candidates apply and upload CVs. We run background checks via a third party. Managers can see salary bands and performance reviews.</div>
+
+        <div class="signal-row"><span class="signal-icon">🔍</span><span class="signal-text"><strong>Domain triggers:</strong> "HR", "candidates", "CVs", "salary", "performance reviews", "background checks"</span></div>
+        <div class="signal-row"><span class="signal-icon">🔒</span><span class="signal-text"><strong>Auto-applied compliance:</strong> GDPR Art. 9 (special category data), CCPA, right to erasure, data minimisation</span></div>
+        <div class="signal-row"><span class="signal-icon">☁️</span><span class="signal-text"><strong>Cloud preference:</strong> AWS or Azure (both offer GDPR-compliant EU data residency)</span></div>
+        <div class="signal-row"><span class="signal-icon">📐</span><span class="signal-text"><strong>Architecture pattern:</strong> Role-scoped data model — salary/health data visible only to authorised HR roles</span></div>
+
+        <div class="ind-section-label" style="margin-top:16px;">Auto-applied guardrails (sample)</div>
+        <ul class="guardrail-list">
+          <li><span class="guardrail-tag gt-req">REQ</span>Salary data in encrypted column store — accessible only to HR Admin and Finance roles</li>
+          <li><span class="guardrail-tag gt-req">REQ</span>Right to erasure API — candidate data deleted within 30 days of request — GDPR Art. 17</li>
+          <li><span class="guardrail-tag gt-forb">FORB</span>No health or disability data stored without explicit consent — GDPR Art. 9(2)(a)</li>
+          <li><span class="guardrail-tag gt-req">REQ</span>Background check data via certified third-party only — not stored in main DB</li>
+          <li><span class="guardrail-tag gt-conf">CONF</span>CV retention limited to 12 months post-rejection unless candidate consents to longer</li>
+          <li><span class="guardrail-tag gt-note">NOTE</span>AI bias: if using ML for CV screening, regular bias audits required — EU AI Act Article 10</li>
+        </ul>
+
+        <div class="ind-section-label" style="margin-top:16px;">Documents generated with HR context</div>
+        <div class="artifact-chips">
+          <span class="artifact-chip">PRD (candidate & HR journeys)</span>
+          <span class="artifact-chip">GDPR Data Processing Register</span>
+          <span class="artifact-chip">Database Design (role-scoped)</span>
+          <span class="artifact-chip">Security Spec (Art. 9 mapped)</span>
+          <span class="artifact-chip">API Design (third-party DPA)</span>
+          <span class="artifact-chip">Right to Erasure flow spec</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- Transport -->
+    <section id="transport">
+      <div class="section-label">Industry 09</div>
+      <h2>🚚 Transport & Logistics</h2>
+      <p>Ride-hailing, freight, last-mile delivery, and fleet management platforms require real-time geolocation processing, driver/vehicle tracking, and high-availability routing systems. The KG detects logistics context from "fleet", "tracking", "delivery", or "route" signals and selects real-time pub/sub architectures with geospatial databases.</p>
+
+      <div class="industry-card ind-transport">
+        <div class="ind-header">
+          <div class="ind-icon-box">🚚</div>
+          <div class="ind-title-block">
+            <div class="ind-name">Transport & Logistics</div>
+            <div class="ind-tagline">Fleet management · Last-mile delivery · Ride-hailing · Freight brokerage · Route optimisation</div>
+          </div>
+        </div>
+
+        <div class="ind-tags">
+          <span class="tag tag-compliance">GDPR (location data)</span>
+          <span class="tag tag-compliance">Worker data rights</span>
+          <span class="tag tag-cloud">GCP / AWS</span>
+          <span class="tag tag-pattern">Microservices</span>
+          <span class="tag tag-domain">Real-time / WebSocket</span>
+          <span class="tag tag-domain">Geospatial</span>
+        </div>
+
+        <div class="ind-section-label">Example voice signals detected</div>
+        <div class="ind-voice-quote">Dispatchers assign jobs to drivers. Customers track their delivery on a live map. Drivers get turn-by-turn navigation and proof-of-delivery photos.</div>
+
+        <div class="signal-row"><span class="signal-icon">🔍</span><span class="signal-text"><strong>Domain triggers:</strong> "dispatchers", "drivers", "delivery", "live map", "tracking", "navigation"</span></div>
+        <div class="signal-row"><span class="signal-icon">🔒</span><span class="signal-text"><strong>Auto-applied compliance:</strong> GDPR (continuous location tracking is special category), worker surveillance laws</span></div>
+        <div class="signal-row"><span class="signal-icon">☁️</span><span class="signal-text"><strong>Cloud preference:</strong> GCP (BigQuery + Google Maps) or AWS (Location Service)</span></div>
+        <div class="signal-row"><span class="signal-icon">📐</span><span class="signal-text"><strong>Architecture pattern:</strong> Real-time microservices — location service decoupled, WebSocket push, event sourcing</span></div>
+
+        <div class="ind-section-label" style="margin-top:16px;">Auto-applied guardrails (sample)</div>
+        <ul class="guardrail-list">
+          <li><span class="guardrail-tag gt-req">REQ</span>AWS Location Service or Google Maps Platform — compliant geolocation processing</li>
+          <li><span class="guardrail-tag gt-req">REQ</span>WebSocket / MQTT for live driver location — REST polling unsuitable for real-time</li>
+          <li><span class="guardrail-tag gt-req">REQ</span>PostGIS or Amazon Aurora (spatial extension) — geospatial queries on delivery zones</li>
+          <li><span class="guardrail-tag gt-forb">FORB</span>Driver location must not be retained beyond trip end without worker consent — GDPR</li>
+          <li><span class="guardrail-tag gt-conf">CONF</span>99.99% uptime SLA on dispatch service — customer deliveries cannot queue on downtime</li>
+          <li><span class="guardrail-tag gt-note">NOTE</span>Surge pricing algorithms must comply with local consumer protection regulations</li>
+        </ul>
+
+        <div class="ind-section-label" style="margin-top:16px;">Documents generated with logistics context</div>
+        <div class="artifact-chips">
+          <span class="artifact-chip">PRD (dispatcher & driver flows)</span>
+          <span class="artifact-chip">Real-time Architecture (WebSocket)</span>
+          <span class="artifact-chip">Geospatial Database Design</span>
+          <span class="artifact-chip">API Design (routing + webhooks)</span>
+          <span class="artifact-chip">GDPR location data assessment</span>
+          <span class="artifact-chip">BOM (maps API + compute costs)</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- Cybersecurity -->
+    <section id="cybersecurity">
+      <div class="section-label">Industry 10</div>
+      <h2>🔐 Cybersecurity SaaS</h2>
+      <p>Security tooling — SIEM platforms, vulnerability management, threat intelligence, identity management, and zero-trust access — must be held to the highest security standard themselves. The KG applies a "secure by design" posture, preferring zero-trust network architecture, encrypted telemetry pipelines, and SOC 2 Type II as the baseline.</p>
+
+      <div class="industry-card ind-cybersecurity">
+        <div class="ind-header">
+          <div class="ind-icon-box">🔐</div>
+          <div class="ind-title-block">
+            <div class="ind-name">Cybersecurity SaaS</div>
+            <div class="ind-tagline">SIEM · Vulnerability management · IAM · Zero-trust · Threat intelligence · Security analytics</div>
+          </div>
+        </div>
+
+        <div class="ind-tags">
+          <span class="tag tag-compliance">SOC 2 Type II</span>
+          <span class="tag tag-compliance">ISO 27001</span>
+          <span class="tag tag-compliance">CSA STAR</span>
+          <span class="tag tag-cloud">AWS / Multi-cloud</span>
+          <span class="tag tag-pattern">Microservices</span>
+          <span class="tag tag-domain">Zero-trust</span>
+        </div>
+
+        <div class="ind-section-label">Example voice signals detected</div>
+        <div class="ind-voice-quote">Security teams connect their cloud environments and we monitor for threats in real time. We ingest logs from AWS, Azure, and on-prem tools. Analysts get alerted and can run playbooks.</div>
+
+        <div class="signal-row"><span class="signal-icon">🔍</span><span class="signal-text"><strong>Domain triggers:</strong> "security teams", "threats", "logs", "monitor", "playbooks", "analysts"</span></div>
+        <div class="signal-row"><span class="signal-icon">🔒</span><span class="signal-text"><strong>Auto-applied compliance:</strong> SOC 2 Type II (mandatory for security vendors), ISO 27001, CSA STAR</span></div>
+        <div class="signal-row"><span class="signal-icon">☁️</span><span class="signal-text"><strong>Cloud preference:</strong> Multi-cloud by design — must ingest from any provider</span></div>
+        <div class="signal-row"><span class="signal-icon">📐</span><span class="signal-text"><strong>Architecture pattern:</strong> Zero-trust microservices — every service authenticates every call, no implicit trust</span></div>
+
+        <div class="ind-section-label" style="margin-top:16px;">Auto-applied guardrails (sample)</div>
+        <ul class="guardrail-list">
+          <li><span class="guardrail-tag gt-req">REQ</span>Zero-trust network — mutual TLS between all services, no flat internal network</li>
+          <li><span class="guardrail-tag gt-req">REQ</span>Immutable audit log of all admin actions on the platform itself — SOC 2 CC7.2</li>
+          <li><span class="guardrail-tag gt-req">REQ</span>Customer tenant isolation — one customer's security telemetry must never be queryable by another</li>
+          <li><span class="guardrail-tag gt-forb">FORB</span>No plaintext log storage — all customer telemetry encrypted at rest with per-tenant keys</li>
+          <li><span class="guardrail-tag gt-conf">CONF</span>Annual third-party penetration test + bug bounty programme — SOC 2 CC7.1</li>
+          <li><span class="guardrail-tag gt-note">NOTE</span>Trust signal: publish SOC 2 Type II report publicly — key sales requirement for enterprise deals</li>
+        </ul>
+
+        <div class="ind-section-label" style="margin-top:16px;">Documents generated with cybersecurity context</div>
+        <div class="artifact-chips">
+          <span class="artifact-chip">PRD (analyst workflow)</span>
+          <span class="artifact-chip">Zero-trust Architecture</span>
+          <span class="artifact-chip">Multi-tenant Security Design</span>
+          <span class="artifact-chip">Log Ingestion Pipeline Spec</span>
+          <span class="artifact-chip">SOC 2 Control Mapping</span>
+          <span class="artifact-chip">BOM (SIEM storage costs)</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- ═══════════════════════════════════════════════════════════════ -->
+    <!-- COMPLIANCE MATRIX -->
+    <!-- ═══════════════════════════════════════════════════════════════ -->
+    <section id="matrix">
+      <div class="section-label">Compliance Coverage</div>
+      <h2>Industry × Compliance Framework Matrix</h2>
+      <p>How the Knowledge Graph maps each industry vertical to its applicable regulatory frameworks. <strong>●</strong> = auto-applied mandatory, <strong>◐</strong> = conditionally applied (depends on market or feature), <strong>—</strong> = not applicable.</p>
+
+      <div class="matrix-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Industry</th>
+              <th>HIPAA</th>
+              <th>PCI DSS</th>
+              <th>FedRAMP</th>
+              <th>GDPR</th>
+              <th>SOC 2</th>
+              <th>COPPA</th>
+              <th>FERPA</th>
+              <th>ISO 27001</th>
+              <th>IEC 62443</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td class="matrix-industry"><span class="matrix-icon">🏥</span>Healthcare</td>
+              <td class="cell-check">●</td>
+              <td class="cell-maybe">◐</td>
+              <td class="cell-maybe">◐</td>
+              <td class="cell-maybe">◐</td>
+              <td class="cell-check">●</td>
+              <td class="cell-dash">—</td>
+              <td class="cell-dash">—</td>
+              <td class="cell-maybe">◐</td>
+              <td class="cell-dash">—</td>
+            </tr>
+            <tr>
+              <td class="matrix-industry"><span class="matrix-icon">💳</span>Financial Services</td>
+              <td class="cell-dash">—</td>
+              <td class="cell-check">●</td>
+              <td class="cell-maybe">◐</td>
+              <td class="cell-maybe">◐</td>
+              <td class="cell-check">●</td>
+              <td class="cell-dash">—</td>
+              <td class="cell-dash">—</td>
+              <td class="cell-maybe">◐</td>
+              <td class="cell-dash">—</td>
+            </tr>
+            <tr>
+              <td class="matrix-industry"><span class="matrix-icon">🏛️</span>Government</td>
+              <td class="cell-dash">—</td>
+              <td class="cell-dash">—</td>
+              <td class="cell-check">●</td>
+              <td class="cell-check">●</td>
+              <td class="cell-maybe">◐</td>
+              <td class="cell-dash">—</td>
+              <td class="cell-dash">—</td>
+              <td class="cell-check">●</td>
+              <td class="cell-dash">—</td>
+            </tr>
+            <tr>
+              <td class="matrix-industry"><span class="matrix-icon">🛒</span>E-commerce</td>
+              <td class="cell-dash">—</td>
+              <td class="cell-check">●</td>
+              <td class="cell-dash">—</td>
+              <td class="cell-maybe">◐</td>
+              <td class="cell-maybe">◐</td>
+              <td class="cell-dash">—</td>
+              <td class="cell-dash">—</td>
+              <td class="cell-dash">—</td>
+              <td class="cell-dash">—</td>
+            </tr>
+            <tr>
+              <td class="matrix-industry"><span class="matrix-icon">🎓</span>EdTech</td>
+              <td class="cell-dash">—</td>
+              <td class="cell-dash">—</td>
+              <td class="cell-dash">—</td>
+              <td class="cell-maybe">◐</td>
+              <td class="cell-dash">—</td>
+              <td class="cell-check">●</td>
+              <td class="cell-check">●</td>
+              <td class="cell-dash">—</td>
+              <td class="cell-dash">—</td>
+            </tr>
+            <tr>
+              <td class="matrix-industry"><span class="matrix-icon">⚖️</span>Legal Tech</td>
+              <td class="cell-dash">—</td>
+              <td class="cell-dash">—</td>
+              <td class="cell-maybe">◐</td>
+              <td class="cell-check">●</td>
+              <td class="cell-check">●</td>
+              <td class="cell-dash">—</td>
+              <td class="cell-dash">—</td>
+              <td class="cell-check">●</td>
+              <td class="cell-dash">—</td>
+            </tr>
+            <tr>
+              <td class="matrix-industry"><span class="matrix-icon">🏭</span>Manufacturing</td>
+              <td class="cell-dash">—</td>
+              <td class="cell-dash">—</td>
+              <td class="cell-dash">—</td>
+              <td class="cell-maybe">◐</td>
+              <td class="cell-dash">—</td>
+              <td class="cell-dash">—</td>
+              <td class="cell-dash">—</td>
+              <td class="cell-check">●</td>
+              <td class="cell-check">●</td>
+            </tr>
+            <tr>
+              <td class="matrix-industry"><span class="matrix-icon">👥</span>HR Tech</td>
+              <td class="cell-dash">—</td>
+              <td class="cell-dash">—</td>
+              <td class="cell-dash">—</td>
+              <td class="cell-check">●</td>
+              <td class="cell-check">●</td>
+              <td class="cell-dash">—</td>
+              <td class="cell-dash">—</td>
+              <td class="cell-maybe">◐</td>
+              <td class="cell-dash">—</td>
+            </tr>
+            <tr>
+              <td class="matrix-industry"><span class="matrix-icon">🚚</span>Transport</td>
+              <td class="cell-dash">—</td>
+              <td class="cell-maybe">◐</td>
+              <td class="cell-dash">—</td>
+              <td class="cell-check">●</td>
+              <td class="cell-dash">—</td>
+              <td class="cell-dash">—</td>
+              <td class="cell-dash">—</td>
+              <td class="cell-dash">—</td>
+              <td class="cell-dash">—</td>
+            </tr>
+            <tr>
+              <td class="matrix-industry"><span class="matrix-icon">🔐</span>Cybersecurity</td>
+              <td class="cell-dash">—</td>
+              <td class="cell-dash">—</td>
+              <td class="cell-maybe">◐</td>
+              <td class="cell-maybe">◐</td>
+              <td class="cell-check">●</td>
+              <td class="cell-dash">—</td>
+              <td class="cell-dash">—</td>
+              <td class="cell-check">●</td>
+              <td class="cell-dash">—</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div style="display:flex; gap:24px; margin-top:12px; flex-wrap:wrap;">
+        <div style="font-size:12px; color:#404040;"><span style="color:#00A352; font-weight:700;">●</span> Auto-applied mandatory</div>
+        <div style="font-size:12px; color:#404040;"><span style="color:#FF8800; font-weight:700;">◐</span> Conditionally applied</div>
+        <div style="font-size:12px; color:#d4d4d4; font-weight:700;">—</div><div style="font-size:12px; color:#404040; margin-left:-16px;"> Not applicable</div>
+      </div>
+    </section>
+
+    <!-- ═══════════════════════════════════════════════════════════════ -->
+    <!-- VOICE TO OUTPUT JOURNEY -->
+    <!-- ═══════════════════════════════════════════════════════════════ -->
+    <section id="journey">
+      <div class="section-label">End-to-End Journey</div>
+      <h2>A Real Conversation → Industry-Precise Documents</h2>
+      <p>Trace a single voice session for a healthcare startup through the Knowledge Graph pipeline — from raw voice input to a full compliance-aware SDLC document suite.</p>
+
+      <div class="journey-wrap">
+        <div class="journey-step">
+          <div class="journey-left">
+            <div class="j-phase">Voice Call</div>
+            <div class="j-icon">🎙️</div>
+          </div>
+          <div class="journey-dot"></div>
+          <div class="journey-line"></div>
+          <div class="journey-right">
+            <div class="j-title">Founder Describes Their Idea</div>
+            <div class="j-desc">No technical knowledge required. The voice agent asks open-ended questions about what the product does, who uses it, and what problem it solves.</div>
+            <div class="j-example">"We're building an app for community nurses to log patient visits and share notes with the GP. Patients are elderly, mostly on NHS. We want to connect to their existing medical records."</div>
+          </div>
+        </div>
+
+        <div class="journey-step">
+          <div class="journey-left">
+            <div class="j-phase">Signal Extraction</div>
+            <div class="j-icon">🔍</div>
+          </div>
+          <div class="journey-dot"></div>
+          <div class="journey-line"></div>
+          <div class="journey-right">
+            <div class="j-title">Knowledge Graph Detects Industry Fingerprint</div>
+            <div class="j-desc">The <code>extractTechSignals</code> action reads the full transcript and identifies structured signals across five dimensions.</div>
+            <div class="j-example">
+              domain:       "healthcare"<br>
+              compliance:   ["HIPAA", "NHS DSP Toolkit", "HL7/FHIR"]<br>
+              cloud:        "aws" (inferred from NHS cloud preferences)<br>
+              scale:        ~500 nurses, low-concurrency<br>
+              pattern:      "modular-monolith"<br>
+              integrations: ["NHS Spine", "EMIS Web", "SystmOne"]
+            </div>
+          </div>
+        </div>
+
+        <div class="journey-step">
+          <div class="journey-left">
+            <div class="j-phase">Compliance DB</div>
+            <div class="j-icon">📋</div>
+          </div>
+          <div class="journey-dot"></div>
+          <div class="journey-line"></div>
+          <div class="journey-right">
+            <div class="j-title">35 Targeted Guardrails Fetched</div>
+            <div class="j-desc">Three indexed queries run against the <code>complianceRules</code> table. Only relevant rules are loaded — never the full 240+.</div>
+            <div class="j-example">
+              Query 1: compliance="HIPAA" × provider="aws"        → 15 rules<br>
+              Query 2: compliance="HIPAA" × provider="all"        → 12 rules<br>
+              Query 3: domain="healthcare" × provider="aws"       →  8 rules<br>
+              ─────────────────────────────────────────────────────────────────<br>
+              Total injected into agents:  35 rules  (~2,200 chars)
+            </div>
+          </div>
+        </div>
+
+        <div class="journey-step">
+          <div class="journey-left">
+            <div class="j-phase">Agent Pipeline</div>
+            <div class="j-icon">⚙️</div>
+          </div>
+          <div class="journey-dot"></div>
+          <div class="journey-line"></div>
+          <div class="journey-right">
+            <div class="j-title">20 Agents Generate With Healthcare Context Baked In</div>
+            <div class="j-desc">Every agent in the pipeline receives the resolved tech signals and applicable guardrails. No agent independently re-infers the domain or compliance requirements.</div>
+            <div class="j-example">
+              agent-09-techArchitecture:  → Amazon RDS not DynamoDB for patient data<br>
+              agent-10-databaseDesign:    → PHI in separate schema, encrypted columns<br>
+              agent-11-apiDesign:         → HL7/FHIR R4 endpoints, audit hooks<br>
+              agent-12-securitySpec:      → CloudTrail, KMS, WAF, private VPC<br>
+              agent-13-devops:            → AWS CodePipeline with HIPAA scan stage<br>
+              agent-19-bom:               → HIPAA-eligible AWS services + pricing
+            </div>
+          </div>
+        </div>
+
+        <div class="journey-step">
+          <div class="journey-left">
+            <div class="j-phase">Output</div>
+            <div class="j-icon">📄</div>
+          </div>
+          <div class="journey-dot"></div>
+          <div class="journey-right">
+            <div class="j-title">20 Compliance-Aware Documents Delivered</div>
+            <div class="j-desc">The full SDLC document suite — tailored to NHS healthcare, HIPAA, HL7/FHIR, and AWS — ready to hand to a development team or investor. What would take a senior solutions architect 2–3 weeks to produce is ready in under 10 minutes.</div>
+            <div class="j-example">
+              ✅  PRD with NHS integration requirements and HIPAA risk section<br>
+              ✅  System Architecture with named AWS services (not generic placeholders)<br>
+              ✅  Database Design with PHI isolation and audit tables<br>
+              ✅  Security Specification mapped to HIPAA §164.312<br>
+              ✅  API Design with HL7/FHIR R4 endpoints<br>
+              ✅  BOM with HIPAA-eligible AWS service pricing<br>
+              ✅  DevOps pipeline with compliance scan stages<br>
+              + 13 more documents
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ═══════════════════════════════════════════════════════════════ -->
+    <!-- BUSINESS VALUE -->
+    <!-- ═══════════════════════════════════════════════════════════════ -->
+    <section id="roi">
+      <div class="section-label">Business Value</div>
+      <h2>What This Unlocks for Genesis as a Product</h2>
+      <p>The Knowledge Graph isn't just a technical improvement to agent-09. It's what makes Genesis a viable product for regulated industries — which happen to be the highest-value market segments.</p>
+
+      <div class="roi-grid">
+        <div class="roi-card">
+          <div class="roi-num">10<em>×</em></div>
+          <div class="roi-label">More Addressable Market</div>
+          <div class="roi-desc">Healthcare, fintech, and government buyers are the largest enterprise software buyers — and they won't use a tool that produces compliance-unaware outputs.</div>
+        </div>
+        <div class="roi-card">
+          <div class="roi-num">0</div>
+          <div class="roi-label">Expert Knowledge Required from Users</div>
+          <div class="roi-desc">Non-technical founders don't know HIPAA from FERPA. They shouldn't need to. Genesis extracts the context and applies it invisibly.</div>
+        </div>
+        <div class="roi-card">
+          <div class="roi-num">35</div>
+          <div class="roi-label">Targeted Rules, Not 240+</div>
+          <div class="roi-desc">Selective querying means no context window bloat. Every product gets exactly the rules that apply — nothing irrelevant, nothing missing.</div>
+        </div>
+        <div class="roi-card">
+          <div class="roi-num">5<em>min</em></div>
+          <div class="roi-label">Voice Call Produces</div>
+          <div class="roi-desc">20 SDLC documents that would take a senior solutions architect 2–3 weeks — and that previously required deep knowledge of the regulatory landscape.</div>
+        </div>
+        <div class="roi-card">
+          <div class="roi-num">0</div>
+          <div class="roi-label">Code Deploys for Rule Updates</div>
+          <div class="roi-desc">Compliance officers and solutions architects maintain the rule set via admin UI. New regulations added in minutes — no engineering required.</div>
+        </div>
+        <div class="roi-card">
+          <div class="roi-num">12</div>
+          <div class="roi-label">Compliance Frameworks Covered</div>
+          <div class="roi-desc">HIPAA · PCI DSS · FedRAMP · GDPR · SOC 2 · COPPA · FERPA · ISO 27001 · IEC 62443 · HITECH · CCPA · CSA STAR</div>
+        </div>
+      </div>
+
+      <div class="callout success">
+        <strong>The Strategic Opportunity</strong>
+        Every Genesis competitor generates generic architectures. The Knowledge Graph is the moat. A healthcare CTO who sees HIPAA-compliant AWS architectures, HL7/FHIR API specs, and PHI isolation patterns in their first Genesis session will never go back to a generic output tool. The knowledge graph turns domain specificity into Genesis's primary competitive advantage.
+      </div>
+    </section>
+
+  </div>
+</div>
+
+<script>
+  const sections = document.querySelectorAll('section[id]');
+  const navLinks = document.querySelectorAll('.sidebar nav a[href^="#"]');
+
+  const observer = new IntersectionObserver((entries) => {
+    entries.forEach(entry => {
+      if (entry.isIntersecting) {
+        navLinks.forEach(link => {
+          link.classList.toggle('active', link.getAttribute('href') === '#' + entry.target.id);
+        });
+      }
+    });
+  }, { rootMargin: '-10% 0px -75% 0px' });
+
+  sections.forEach(s => observer.observe(s));
+</script>
+</body>
+</html>

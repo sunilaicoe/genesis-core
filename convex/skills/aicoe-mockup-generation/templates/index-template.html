@@ -1,0 +1,401 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+
+    <!-- Primary Meta Tags -->
+    <title>Mockups Index - [VERSION]</title>
+    <meta name="description" content="Interactive HTML mockups with JavaScript workflows">
+    <meta name="author" content="AICoE - hi@aicoe.io">
+
+    <!-- Favicon -->
+    <link rel="icon" type="image/x-icon" href="/favicon.ico">
+
+    <!-- Performance Optimizations -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+    <!-- Design System -->
+    <link rel="stylesheet" href="design-system.css">
+
+    <style>
+        /* Index-specific styles */
+        .container {
+            max-width: 1280px;
+            margin: 0 auto;
+            padding: 0 var(--space-md);
+        }
+
+        .version-header {
+            background: linear-gradient(135deg, var(--primary) 0%, var(--primary-dark) 100%);
+            color: white;
+            padding: var(--space-xl) 0;
+            margin-bottom: var(--space-xl);
+        }
+
+        .version-header h1 {
+            font-size: clamp(24px, 3vw, 36px);
+            margin-bottom: var(--space-sm);
+            display: flex;
+            align-items: center;
+            gap: var(--space-sm);
+        }
+
+        .version-header p {
+            font-size: var(--font-h4);
+            opacity: 0.9;
+        }
+
+        .version-info {
+            background: white;
+            color: var(--text-primary);
+            border-radius: var(--radius-lg);
+            padding: var(--space-md);
+            margin-top: var(--space-md);
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: var(--space-md);
+        }
+
+        .version-info strong {
+            color: var(--text-primary);
+            font-weight: var(--font-semibold);
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: var(--space-md);
+            margin-bottom: var(--space-lg);
+        }
+
+        .stat-card {
+            background: var(--bg-primary);
+            border: 1px solid var(--border);
+            padding: var(--space-md);
+            border-radius: var(--radius-md);
+            text-align: center;
+            transition: all var(--transition-normal);
+        }
+
+        .stat-card:hover {
+            transform: translateY(-2px);
+            box-shadow: var(--shadow-md);
+        }
+
+        .stat-value {
+            font-size: clamp(24px, 4vw, 32px);
+            font-weight: 700;
+            color: var(--primary);
+            margin-bottom: var(--space-xs);
+        }
+
+        .stat-label {
+            font-size: var(--font-small);
+            color: var(--text-secondary);
+            font-weight: var(--font-medium);
+        }
+
+        .search-bar {
+            max-width: 600px;
+            margin: 0 auto var(--space-xl) auto;
+        }
+
+        .search-input {
+            width: 100%;
+            padding: 12px var(--space-md) 12px 44px;
+            border: 1px solid var(--border);
+            border-radius: var(--radius-md);
+            font-size: var(--font-base);
+            font-family: var(--font-primary);
+            background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='20' height='20' viewBox='0 0 24 24' fill='none' stroke='%239CA3AF' stroke-width='2'%3E%3Ccircle cx='11' cy='11' r='8'/%3E%3Cpath d='m21 21-4.35-4.35'/%3E%3C/svg%3E");
+            background-repeat: no-repeat;
+            background-position: 12px center;
+            transition: border-color var(--transition-fast), box-shadow var(--transition-fast);
+        }
+
+        .search-input:focus {
+            outline: none;
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px var(--primary-light);
+        }
+
+        .use-case-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(350px, 1fr));
+            gap: var(--space-md);
+        }
+
+        .use-case-card {
+            background: var(--bg-primary);
+            border: 1px solid var(--border);
+            border-radius: var(--radius-lg);
+            padding: var(--space-md);
+            transition: all var(--transition-normal);
+            display: flex;
+            flex-direction: column;
+        }
+
+        .use-case-card:hover {
+            transform: translateY(-4px);
+            box-shadow: var(--shadow-lg);
+            border-color: var(--primary);
+        }
+
+        .use-case-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: var(--space-sm);
+        }
+
+        .use-case-id {
+            background: var(--primary-light);
+            color: var(--primary);
+            padding: 4px 12px;
+            border-radius: var(--radius-full);
+            font-size: var(--font-small);
+            font-weight: 600;
+        }
+
+        .use-case-title {
+            font-size: clamp(16px, 2vw, 18px);
+            font-weight: 600;
+            margin: 0 0 var(--space-sm) 0;
+            color: var(--text-primary);
+        }
+
+        .use-case-description {
+            font-size: var(--font-base);
+            color: var(--text-secondary);
+            margin-bottom: var(--space-sm);
+            flex-grow: 1;
+            line-height: var(--line-height-normal);
+        }
+
+        .use-case-meta {
+            display: flex;
+            gap: var(--space-sm);
+            margin-bottom: var(--space-sm);
+            font-size: var(--font-small);
+            color: var(--text-tertiary);
+        }
+
+        .use-case-meta span {
+            display: flex;
+            align-items: center;
+            gap: 4px;
+        }
+
+        .use-case-actors {
+            display: flex;
+            gap: 4px;
+            flex-wrap: wrap;
+            margin-bottom: var(--space-md);
+        }
+
+        .actor-tag {
+            background: var(--bg-tertiary);
+            padding: 2px 8px;
+            border-radius: var(--radius-sm);
+            font-size: var(--font-small);
+            color: var(--text-secondary);
+        }
+
+        .btn-demo {
+            width: 100%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: var(--space-xs);
+        }
+
+        .no-results {
+            text-align: center;
+            padding: var(--space-xl);
+            color: var(--text-secondary);
+            display: none;
+        }
+
+        .no-results.active {
+            display: block;
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .use-case-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .stats-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+
+            .version-info {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <!-- Header -->
+    <div class="version-header">
+        <div class="container">
+            <h1>
+                <i data-lucide="layout-dashboard"></i>
+                Mockups Index
+            </h1>
+            <p>Interactive HTML mockups with JavaScript workflows</p>
+
+            <div class="version-info">
+                <div>
+                    <strong>Version:</strong> [VERSION]<br>
+                    <strong>PRD:</strong> [PRD_NAME]<br>
+                    <strong>Date:</strong> [GENERATION_DATE]
+                </div>
+                <div>
+                    <strong>Total Use Cases:</strong> [TOTAL_USE_CASES]<br>
+                    <strong>Author:</strong> AICoE<br>
+                    <strong>Status:</strong> <span class="status status-success">Complete</span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Main Content -->
+    <main role="main">
+        <div class="container">
+            <!-- Stats -->
+            <div class="stats-grid">
+                <div class="stat-card">
+                    <div class="stat-value" id="total-use-cases">[TOTAL_USE_CASES]</div>
+                    <div class="stat-label">Use Cases</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-value" id="total-actors">[TOTAL_ACTORS]</div>
+                    <div class="stat-label">Actors</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-value" id="total-steps">[TOTAL_STEPS]</div>
+                    <div class="stat-label">Workflow Steps</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-value">100%</div>
+                    <div class="stat-label">Interactive</div>
+                </div>
+            </div>
+
+            <!-- Search -->
+            <div class="search-bar">
+                <input
+                    type="text"
+                    id="search-input"
+                    class="search-input"
+                    placeholder="Search use cases..."
+                    aria-label="Search use cases by title, description, or actors"
+                >
+            </div>
+
+            <!-- Use Cases Grid -->
+            <div class="use-case-grid" id="use-case-grid">
+                <!-- PLACEHOLDER: Use case cards will be inserted here -->
+
+                <!-- Example UC001 Card Template (replace with actual use cases) -->
+                <!--
+                <div class="use-case-card" data-title="[UC_TITLE_LOWERCASE]" data-actors="[ACTORS_LOWERCASE]">
+                    <div class="use-case-header">
+                        <span class="use-case-id">UC001</span>
+                    </div>
+                    <h3 class="use-case-title">[UC_TITLE]</h3>
+                    <p class="use-case-description">
+                        [UC_DESCRIPTION]
+                    </p>
+                    <div class="use-case-meta">
+                        <span><i data-lucide="layers"></i> [STEPS] steps</span>
+                        <span><i data-lucide="users"></i> [ACTOR_COUNT] actors</span>
+                    </div>
+                    <div class="use-case-actors">
+                        <span class="actor-tag">[ACTOR_1]</span>
+                        <span class="actor-tag">[ACTOR_2]</span>
+                    </div>
+                    <a href="uc001-[name].html" class="btn btn-primary btn-demo">
+                        <i data-lucide="play"></i>
+                        View Demo
+                    </a>
+                </div>
+                -->
+            </div>
+
+            <!-- No Results Message -->
+            <div class="no-results" id="no-results">
+                <i data-lucide="search-x" style="width: 48px; height: 48px; color: var(--text-tertiary);"></i>
+                <p>No use cases found matching your search.</p>
+            </div>
+        </div>
+    </main>
+
+    <!-- Footer -->
+    <footer style="text-align: center; padding: var(--space-xl) 0; color: var(--text-tertiary); margin-top: var(--space-2xl);">
+        <p>Generated by AICoE | <a href="mailto:hi@aicoe.io" style="color: var(--primary);">hi@aicoe.io</a></p>
+    </footer>
+
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest/dist/umd/lucide.js"></script>
+
+    <!-- JavaScript -->
+    <script>
+        // Search functionality
+        const searchInput = document.getElementById('search-input');
+        const useCaseCards = document.querySelectorAll('.use-case-card');
+        const noResults = document.getElementById('no-results');
+
+        searchInput.addEventListener('input', function(e) {
+            const searchTerm = e.target.value.toLowerCase().trim();
+            let visibleCount = 0;
+
+            useCaseCards.forEach(card => {
+                const title = card.dataset.title || '';
+                const actors = card.dataset.actors || '';
+                const text = card.textContent.toLowerCase();
+
+                const isMatch =
+                    title.includes(searchTerm) ||
+                    actors.includes(searchTerm) ||
+                    text.includes(searchTerm);
+
+                if (isMatch || searchTerm === '') {
+                    card.style.display = 'flex';
+                    visibleCount++;
+                } else {
+                    card.style.display = 'none';
+                }
+            });
+
+            // Show/hide no results message
+            if (visibleCount === 0 && searchTerm !== '') {
+                noResults.classList.add('active');
+            } else {
+                noResults.classList.remove('active');
+            }
+        });
+
+        // Initialize Lucide icons
+        document.addEventListener('DOMContentLoaded', function() {
+            if (typeof lucide !== 'undefined') {
+                lucide.createIcons();
+                console.log('Lucide icons initialized');
+            } else {
+                console.error('Lucide icons library not loaded');
+            }
+        });
+
+        // Log page load
+        console.log('Mockups Index Page loaded');
+        console.log(`Total use cases: ${useCaseCards.length}`);
+    </script>
+</body>
+</html>
