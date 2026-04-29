@@ -1,0 +1,622 @@
+openapi: 3.0.3
+info:
+  title: Genesis API
+  description: |
+    Genesis V4 — Dynamic Autonomous Agent Platform API
+    
+    Trigger artifact generation programmatically via REST API.
+    Genesis listens to your input, plans a dynamic workflow, executes
+    agents with quality verification, and returns production-ready artifacts.
+    
+    **Getting Started:**
+    1. Create an API key in the Genesis dashboard
+    2. POST /api/v1/auth/token to get a bearer token
+    3. POST /api/v1/sessions/trigger to generate artifacts
+    4. Poll GET /api/v1/sessions/{id} for completion
+    5. GET /api/v1/sessions/{id}/artifacts to download results
+    
+    **Rate Limits:**
+    - Free: 5 requests/minute, 5 sessions/month
+    - Starter: 60 requests/minute, 50 sessions/month
+    - Growth: 300 requests/minute, 200 sessions/month
+    - Enterprise: Custom
+  version: 1.0.0
+  contact:
+    name: AICOE Support
+    email: support@aicoe.io
+  license:
+    name: Proprietary
+    url: https://aicoe.io/license
+
+servers:
+  - url: https://api.genesis.aicoe.io
+    description: Production
+  - url: https://staging-api.genesis.aicoe.io
+    description: Staging
+
+tags:
+  - name: Auth
+    description: Authentication and token management
+  - name: Sessions
+    description: Session lifecycle management
+  - name: Artifacts
+    description: Generated artifact access
+  - name: Knowledge
+    description: Knowledge base management
+  - name: Webhooks
+    description: Webhook configuration
+  - name: Organization
+    description: Organization and billing
+  - name: Health
+    description: System health checks
+
+paths:
+  /api/v1/auth/token:
+    post:
+      tags: [Auth]
+      summary: Get API token
+      description: Exchange API key for a bearer token (valid 24 hours)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [api_key]
+              properties:
+                api_key:
+                  type: string
+                  description: Your API key from the dashboard
+      responses:
+        '200':
+          description: Token created
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AuthToken'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+
+  /api/v1/sessions:
+    post:
+      tags: [Sessions]
+      summary: Create session
+      description: Create a new session for artifact generation
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CreateSessionRequest'
+      responses:
+        '201':
+          description: Session created
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Session'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '429':
+          $ref: '#/components/responses/RateLimited'
+    get:
+      tags: [Sessions]
+      summary: List sessions
+      description: List all sessions for the authenticated organization
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: status
+          in: query
+          schema:
+            type: string
+            enum: [pending, running, completed, failed]
+        - name: limit
+          in: query
+          schema:
+            type: integer
+            default: 20
+            maximum: 100
+        - name: offset
+          in: query
+          schema:
+            type: integer
+            default: 0
+      responses:
+        '200':
+          description: Sessions list
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SessionList'
+
+  /api/v1/sessions/{id}:
+    get:
+      tags: [Sessions]
+      summary: Get session details
+      security:
+        - bearerAuth: []
+      parameters:
+        - $ref: '#/components/parameters/SessionId'
+      responses:
+        '200':
+          description: Session details
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Session'
+        '404':
+          $ref: '#/components/responses/NotFound'
+    delete:
+      tags: [Sessions]
+      summary: Delete session
+      security:
+        - bearerAuth: []
+      parameters:
+        - $ref: '#/components/parameters/SessionId'
+      responses:
+        '204':
+          description: Session deleted
+        '404':
+          $ref: '#/components/responses/NotFound'
+
+  /api/v1/sessions/trigger:
+    post:
+      tags: [Sessions]
+      summary: Trigger artifact generation
+      description: |
+        Main entry point. Submit input (text, voice, or document) and Genesis
+        will plan a dynamic workflow, execute agents, and generate artifacts.
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/TriggerRequest'
+      responses:
+        '202':
+          description: Generation started (async)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TriggerResponse'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '429':
+          $ref: '#/components/responses/RateLimited'
+
+  /api/v1/sessions/{id}/artifacts:
+    get:
+      tags: [Artifacts]
+      summary: List artifacts
+      security:
+        - bearerAuth: []
+      parameters:
+        - $ref: '#/components/parameters/SessionId'
+      responses:
+        '200':
+          description: Artifacts list
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ArtifactList'
+
+  /api/v1/sessions/{id}/artifacts/{type}:
+    get:
+      tags: [Artifacts]
+      summary: Get artifact
+      security:
+        - bearerAuth: []
+      parameters:
+        - $ref: '#/components/parameters/SessionId'
+        - name: type
+          in: path
+          required: true
+          schema:
+            type: string
+            description: Artifact type (brd, prd, architecture, etc.)
+      responses:
+        '200':
+          description: Artifact content
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Artifact'
+        '404':
+          $ref: '#/components/responses/NotFound'
+
+  /api/v1/sessions/{id}/artifacts/{type}/raw:
+    get:
+      tags: [Artifacts]
+      summary: Get raw artifact content
+      description: Returns the raw markdown content of the artifact
+      security:
+        - bearerAuth: []
+      parameters:
+        - $ref: '#/components/parameters/SessionId'
+        - name: type
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Raw artifact content
+          content:
+            text/markdown:
+              schema:
+                type: string
+
+  /api/v1/knowledge/search:
+    get:
+      tags: [Knowledge]
+      summary: Search knowledge base
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: q
+          in: query
+          required: true
+          schema:
+            type: string
+          description: Search query
+        - name: domain
+          in: query
+          schema:
+            type: string
+        - name: limit
+          in: query
+          schema:
+            type: integer
+            default: 10
+      responses:
+        '200':
+          description: Search results
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/KnowledgeSearchResult'
+
+  /api/v1/knowledge/documents:
+    post:
+      tags: [Knowledge]
+      summary: Upload document to knowledge base
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              required: [file]
+              properties:
+                file:
+                  type: string
+                  format: binary
+                domain:
+                  type: string
+                tags:
+                  type: array
+                  items:
+                    type: string
+      responses:
+        '201':
+          description: Document uploaded
+        '400':
+          $ref: '#/components/responses/BadRequest'
+
+  /api/v1/webhooks:
+    post:
+      tags: [Webhooks]
+      summary: Register webhook
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/WebhookConfig'
+      responses:
+        '201':
+          description: Webhook registered
+    get:
+      tags: [Webhooks]
+      summary: List webhooks
+      security:
+        - bearerAuth: []
+      responses:
+        '200':
+          description: Webhooks list
+
+  /api/v1/org/usage:
+    get:
+      tags: [Organization]
+      summary: Get usage stats
+      security:
+        - bearerAuth: []
+      responses:
+        '200':
+          description: Usage statistics
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/UsageStats'
+
+  /api/v1/health:
+    get:
+      tags: [Health]
+      summary: Health check
+      responses:
+        '200':
+          description: System healthy
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  status:
+                    type: string
+                    enum: [healthy, degraded, unhealthy]
+                  version:
+                    type: string
+                  uptime:
+                    type: number
+
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+
+  parameters:
+    SessionId:
+      name: id
+      in: path
+      required: true
+      schema:
+        type: string
+      description: Session ID
+
+  schemas:
+    AuthToken:
+      type: object
+      properties:
+        token:
+          type: string
+        expires_at:
+          type: string
+          format: date-time
+
+    CreateSessionRequest:
+      type: object
+      properties:
+        name:
+          type: string
+          description: Session name
+        domain:
+          type: string
+          enum: [software, healthcare, fintech, marketing, legal, research]
+
+    Session:
+      type: object
+      properties:
+        id:
+          type: string
+        name:
+          type: string
+        status:
+          type: string
+          enum: [pending, running, completed, failed]
+        domain:
+          type: string
+        artifacts_count:
+          type: integer
+        cost:
+          type: number
+        created_at:
+          type: string
+          format: date-time
+        completed_at:
+          type: string
+          format: date-time
+
+    SessionList:
+      type: object
+      properties:
+        sessions:
+          type: array
+          items:
+            $ref: '#/components/schemas/Session'
+        total:
+          type: integer
+        has_more:
+          type: boolean
+
+    TriggerRequest:
+      type: object
+      required: [input_type, content]
+      properties:
+        input_type:
+          type: string
+          enum: [text, voice_url, document_url]
+          description: Type of input
+        content:
+          type: string
+          description: Text content or URL
+        domain:
+          type: string
+          enum: [software, healthcare, fintech, marketing, legal, research]
+          description: Override domain detection
+        compliance:
+          type: array
+          items:
+            type: string
+          description: Override compliance standards
+        cloud_provider:
+          type: string
+          enum: [aws, gcp, azure, oracle, multi-cloud]
+        artifacts:
+          type: array
+          items:
+            type: string
+          description: Specific artifacts to generate
+        callback_url:
+          type: string
+          format: uri
+          description: Webhook URL for completion notification
+        metadata:
+          type: object
+          description: Custom metadata
+
+    TriggerResponse:
+      type: object
+      properties:
+        session_id:
+          type: string
+        status:
+          type: string
+          enum: [pending, running]
+        estimated_duration:
+          type: integer
+          description: Estimated duration in seconds
+        dag:
+          type: object
+          properties:
+            agents_count:
+              type: integer
+            estimated_cost:
+              type: number
+            batches:
+              type: integer
+
+    Artifact:
+      type: object
+      properties:
+        id:
+          type: string
+        type:
+          type: string
+        title:
+          type: string
+        content:
+          type: string
+        word_count:
+          type: integer
+        quality_score:
+          type: number
+        contract_status:
+          type: string
+          enum: [PASS, FAIL, PENDING]
+        created_at:
+          type: string
+          format: date-time
+
+    ArtifactList:
+      type: object
+      properties:
+        artifacts:
+          type: array
+          items:
+            $ref: '#/components/schemas/Artifact'
+        total:
+          type: integer
+
+    KnowledgeSearchResult:
+      type: object
+      properties:
+        results:
+          type: array
+          items:
+            type: object
+            properties:
+              title:
+                type: string
+              source:
+                type: string
+              relevance:
+                type: number
+              content:
+                type: string
+        total:
+          type: integer
+
+    WebhookConfig:
+      type: object
+      required: [url, events]
+      properties:
+        url:
+          type: string
+          format: uri
+        events:
+          type: array
+          items:
+            type: string
+            enum: [session.completed, session.failed, artifact.created]
+        secret:
+          type: string
+          description: Webhook signing secret
+
+    UsageStats:
+      type: object
+      properties:
+        sessions_this_month:
+          type: integer
+        sessions_limit:
+          type: integer
+        artifacts_this_month:
+          type: integer
+        cost_this_month:
+          type: number
+        api_calls_today:
+          type: integer
+
+    BadRequest:
+      description: Bad request
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+
+    Unauthorized:
+      description: Unauthorized
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+
+    NotFound:
+      description: Not found
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+
+    RateLimited:
+      description: Rate limited
+      headers:
+        Retry-After:
+          schema:
+            type: integer
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+
+    Error:
+      type: object
+      properties:
+        error:
+          type: string
+        message:
+          type: string
+        code:
+          type: string
