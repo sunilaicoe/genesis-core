@@ -1450,7 +1450,7 @@ DEPLOYMENT:        Convex Cloud (managed) or Self-Hosted (open-source)
 
 ---
 
-## 16. Competitive Advantages (What ADK Doesn't Have)
+## 17. Competitive Advantages (What ADK Doesn't Have)
 
 | Capability | Genesis V4 | Google ADK v2 | Industry Standard |
 |-----------|-----------|---------------|-------------------|
