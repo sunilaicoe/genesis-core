@@ -22,6 +22,30 @@ refactor/actions-ts-to-agents
 
 ---
 
+## Project Status
+
+| Item | Status | Details |
+|------|--------|---------|
+| **GitHub Repo** | ✅ Live | [AI-Centre-of-Excellence/genesis-core](https://github.com/AI-Centre-of-Excellence/genesis-core) |
+| **Convex Project** | ✅ Deployed | `dev:clean-bee-428` — [Dashboard](https://dashboard.convex.dev/d/clean-bee-428) |
+| **Convex URL** | ✅ Active | `https://clean-bee-428.eu-west-1.convex.cloud` |
+| **Schema** | ✅ Deployed | 37 tables (33 v1 + 4 v2) |
+| **Functions** | ✅ Working | 170+ Convex functions live |
+| **CI/CD** | ✅ Active | GitHub Actions on PRs |
+| **Stack** | ✅ Locked | Next.js 14 + Convex + TanStack + Tailwind |
+
+### .env.local (for all developers)
+
+```env
+CONVEX_DEPLOYMENT=dev:clean-bee-428
+NEXT_PUBLIC_CONVEX_URL=https://clean-bee-428.eu-west-1.convex.cloud
+NEXT_PUBLIC_CONVEX_SITE_URL=https://clean-bee-428.eu-west-1.convex.site
+```
+
+> ⚠️ **IMPORTANT:** Everyone uses the SAME Convex project (`clean-bee-428`). Do NOT create separate Convex projects.
+
+---
+
 ## PHASE 1: Foundation (Weeks 1-4)
 
 ### Rohith's Tasks
@@ -33,17 +57,17 @@ refactor/actions-ts-to-agents
 - [ ] P1-R6: Two-Zone Doctrine enforcement (planning vs execution)
 
 ### Sunil's Tasks
-- [ ] P1-S1: Set up Convex dev environment (new project)
-- [ ] P1-S2: Port existing Convex schema (33 tables)
-- [ ] P1-S3: Port skill system (20 agent skill folders)
-- [ ] P1-S4: Port validation system (XML, JSON, HTML, Mermaid)
-- [ ] P1-S5: Build contract verification status UI (PASS/FAIL dashboard)
-- [ ] P1-S6: Port demo config and 5-phase conversation system
+- [x] P1-S1: Set up Convex dev environment ✅ *Completed Apr 28 — using clean-bee-428*
+- [x] P1-S2: Port existing Convex schema (37 tables) ✅ *Completed Apr 28*
+- [x] P1-S3: Port skill system (20 agent skill folders) ✅ *Completed Apr 28*
+- [ ] **P1-S4: Port validation system (XML, JSON, HTML, Mermaid)** ⬅️ *NEXT — Start immediately*
+- [ ] **P1-S5: Build contract verification status UI (PASS/FAIL dashboard)** ⬅️ *After S4*
+- [ ] **P1-S6: Port demo config and 5-phase conversation system** ⬅️ *After S5*
 
 ### Shared Tasks
-- [ ] P1-A1: Code review process setup
-- [ ] P1-A2: Testing framework (Jest + Convex test helpers)
-- [ ] P1-A3: CI/CD pipeline (GitHub Actions)
+- [x] P1-A1: Code review process setup ✅ *PR-based reviews, Rohith reviews architecture*
+- [ ] P1-A2: Testing framework (Vitest + Convex test helpers)
+- [x] P1-A3: CI/CD pipeline (GitHub Actions) ✅ *Active on PRs*
 
 ---
 
@@ -107,7 +131,7 @@ refactor/actions-ts-to-agents
 | Priority | File | Purpose |
 |----------|------|---------|
 | 1 | `convex/actions.ts` | 20-agent pipeline (1282 lines) |
-| 2 | `convex/schema.ts` | 33 tables |
+| 2 | `convex/schema.ts` | 37 tables |
 | 3 | `convex/skills/skillLoader.ts` | Dynamic prompt loading |
 | 4 | `convex/lib/uc.ts` | UltraContext helpers |
 | 5 | `convex/lib/constants.ts` | Agent mappings, document titles |
