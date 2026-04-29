@@ -3193,18 +3193,675 @@ Every artifact has a feedback mechanism:
 
 ---
 
-## 30. Open Questions (Updated)
+## 31. Onboarding Flows — The First Impression
 
-1. ~~**Multi-tenant isolation**~~: Solved — org-scoped queries, tenant-isolated vector search, RBAC.
-2. ~~**Open source scope**~~: Solved — open core model with automated OSS build.
-3. **Stripe vs LemonSqueezy**: Discuss with Srinivas. LemonSqueezy handles global tax better.
-4. ~~**API versioning**~~: Solved — v1 from day one.
-5. ~~**Free tier limits**~~: Solved — 5 sessions/month.
-6. **Enterprise pricing**: $10K-50K/year range. Need market research.
-7. ~~**Skill marketplace**~~: Solved — Agent-driven only (Autonomous Skill Factory).
-8. ~~**CLI distribution**~~: Solved — npm + Homebrew.
-9. **Claude CLI integration**: ACP protocol for triggering Genesis from Claude Code.
-10. **Agent delegation depth**: Currently max 2. Is 3 ever needed?
+Genesis onboarding follows the proven 14-screen psychological framework from top-converting subscription apps (Mob, Headspace, Noom, Duolingo). The key insight: **let users experience the core value before asking them to commit.**
+
+### 31.1 Individual User Onboarding (10 Screens)
+
+```
+SCREEN 1: WELCOME
+├── Headline: "Turn your ideas into professional documents in 5 minutes"
+├── Subheadline: "AI-powered product discovery — from voice to 20 artifacts"
+├── Preview: Animated carousel of generated artifacts (BRD, PRD, Architecture)
+├── CTA: "Get Started"
+└── Secondary: "Log in" (if returning user)
+
+SCREEN 2: GOAL QUESTION
+├── Headline: "What are you building?"
+├── Options (single-select):
+│   ├── 🖥️ Software application
+│   ├── 📈 Marketing campaign
+│   ├── ⚖️ Legal/compliance review
+│   ├── 🔬 Research analysis
+│   ├── 🏥 Healthcare product
+│   ├── 💰 Fintech platform
+│   └── 🛒 E-commerce store
+├── Each option has emoji + short label
+└── Selection reveals "Continue" button
+
+SCREEN 3: PAIN POINTS
+├── Headline: "What's slowing you down?"
+├── Options (multi-select):
+│   ├── ⏰ Writing docs takes weeks
+│   ├── 🔍 No quality standards for outputs
+│   ├── 👥 Team alignment is difficult
+│   ├── 📋 Compliance requirements are complex
+│   ├── 🔄 Same work repeated across projects
+│   ├── 🧠 Knowledge gets lost between projects
+│   └── 💸 Documentation is expensive
+└── "Continue" always visible
+
+SCREEN 4: SOCIAL PROOF
+├── Headline: "Teams using Genesis produce 10x faster"
+├── 3 testimonial cards:
+│   ├── "Saved 3 weeks of documentation in 5 minutes" — CTO, SaaS startup
+│   ├── "Our BRDs finally have consistent quality" — Product Manager
+│   └── "HIPAA compliance docs generated automatically" — Healthcare founder
+└── Tags match goal selections from Screen 2
+
+SCREEN 5: PERSONALISED SOLUTION
+├── Headline: "Here's how Genesis solves your problems"
+├── List of 3-4 items:
+│   ├── Pain: "Writing docs takes weeks" → Solution: "5 minutes, 20 documents"
+│   ├── Pain: "No quality standards" → Solution: "Deterministic verification on every output"
+│   ├── Pain: "Team alignment" → Solution: "Shared artifacts everyone can review"
+│   └── Pain: "Compliance complexity" → Solution: "Auto-applied compliance rules"
+└── Each with icon + stat
+
+SCREEN 6: PREFERENCES
+├── Headline: "Customize your experience"
+├── Cloud provider: AWS / GCP / Azure / Oracle / Multi-cloud / Not sure
+├── Compliance needs: HIPAA / PCI-DSS / GDPR / SOC2 / None
+├── Team size: Just me / 2-5 / 6-20 / 20+
+└── These feed into: skill loading, domain detection, plan recommendation
+
+SCREEN 7: PROCESSING MOMENT
+├── Animation: Pulsing Genesis logo
+├── Text: "Setting up your workspace..."
+├── Duration: 2-3 seconds (even if instant)
+└── Auto-advances to demo
+
+SCREEN 8: LIVE DEMO (THE MOST IMPORTANT SCREEN)
+├── Headline: "Try it now — describe your product in 2 minutes"
+├── Input: Voice button OR text area
+├── Prompt: "Tell us about your product. What does it do? Who is it for?"
+├── Agent Pipeline runs (abbreviated — 5 key agents, not all 20)
+│   ├── Intent Router → detects domain
+│   ├── Vision & Strategy → generates vision doc
+│   ├── Use Cases → generates use cases
+│   ├── BRD → generates business requirements
+│   └── Architecture → generates tech architecture
+├── Real-time streaming: artifacts appear as they're generated
+└── Duration: 2-3 minutes
+
+SCREEN 9: VALUE DELIVERY
+├── Headline: "Here's what Genesis created for you"
+├── Shows: 4-5 generated artifacts with previews
+├── Each artifact: title + first 200 chars + quality score
+├── Share button: "Share these artifacts"
+├── Download button: "Download as PDF"
+└── CTA: "Create a free account to save your work"
+
+SCREEN 10: ACCOUNT + PLAN
+├── Headline: "Save your work and unlock full potential"
+├── Account creation: Magic link (email) / Google / GitHub
+├── Plan selection:
+│   ├── Free: 5 sessions/month — "Try Genesis risk-free"
+│   ├── Starter: $49/month — "For small teams" (highlighted)
+│   ├── Growth: $199/month — "For growing companies"
+│   └── Pay-as-you-go: $2/session — "Only pay for what you use"
+├── "Start with Free" CTA
+└── "Restore purchases" link
+```
+
+### 31.2 Company/Team Onboarding (12 Screens)
+
+```
+SCREENS 1-6: Same as individual (Welcome → Pain Points → Solution)
+
+SCREEN 7: COMPANY SETUP
+├── Headline: "Set up your team"
+├── Fields:
+│   ├── Company name
+│   ├── Company domain (e.g., acme.com)
+│   ├── Your role: CTO / Product Manager / Developer / Designer / Other
+│   └── Team size: 2-5 / 6-20 / 21-50 / 50+
+└── CTA: "Create your team workspace"
+
+SCREEN 8: TEAM INVITATION
+├── Headline: "Invite your team"
+├── Email input (comma-separated)
+├── Roles to assign:
+│   ├── Admin — Full access
+│   ├── Editor — Create sessions, edit artifacts
+│   └── Viewer — Read-only access
+├── Preview: "3 invitations will be sent"
+└── CTA: "Send invitations" or "Skip for now"
+
+SCREEN 9: COMPANY PREFERENCES
+├── Headline: "Configure your team defaults"
+├── Default cloud provider (for all sessions)
+├── Compliance requirements (for all sessions)
+├── Default domain (for all sessions)
+├── Branding: Company logo upload (optional)
+└── These become: company-wide defaults for all sessions
+
+SCREEN 10: PROCESSING MOMENT
+├── "Creating your team workspace..."
+├── "Setting up Knowledge Base..."
+├── "Configuring agents for your domain..."
+└── Duration: 3-5 seconds
+
+SCREEN 11: COMPANY DEMO
+├── Same as individual demo BUT:
+├── Shows team features: "Your team can review and comment on artifacts"
+├── Shows Knowledge Base: "Your past documents are searchable"
+├── Shows dashboard: "Track usage across your team"
+└── CTA: "Start your first project"
+
+SCREEN 12: PLAN SELECTION (TEAM)
+├── Headline: "Choose your team plan"
+├── Plans:
+│   ├── Free: 5 sessions/month, 1 user
+│   ├── Starter: $49/month, 5 users, 50 sessions
+│   ├── Growth: $199/month, 20 users, 200 sessions
+│   └── Enterprise: Custom, unlimited
+├── "Start with Free" or "Start 14-day trial"
+└── Annual discount: "Save 20% with annual billing"
+```
+
+### 31.3 Post-Onboarding: First Session Experience
+
+After onboarding, the user lands in the **Workspace**:
+
+```
+WORKSPACE (Post-Onboarding)
+├── Left Sidebar:
+│   ├── New Session (voice/text/document)
+│   ├── Recent Sessions
+│   ├── Knowledge Base
+│   └── Settings
+│
+├── Main Area:
+│   ├── Welcome card: "Ready for your first session?"
+│   ├── Quick start: "Describe your product" (voice/text)
+│   └── Recent artifacts (if demo artifacts exist)
+│
+├── Right Sidebar:
+│   ├── Usage: "3 of 5 sessions used this month"
+│   ├── Quality score: "Average: 87/100"
+│   └── Quick tips
+│
+└── Bottom Bar:
+    ├── "Need help?" link
+    └── Version info
+```
+
+### 31.4 Session Flow: Voice → Artifacts
+
+```
+USER CLICKS "NEW SESSION"
+    ↓
+INPUT SELECTION
+├── 🎤 Voice: "Describe your product" (Ultravox)
+├── ⌨️ Text: "Write your product description"
+└── 📄 Document: "Upload a requirements document"
+    ↓
+VOICE SESSION (if voice selected)
+├── Ultravox LLM engages in conversation
+├── 5-phase dialogue:
+│   1. Product overview: "Tell me about your product"
+│   2. Target audience: "Who is this for?"
+│   3. Key features: "What are the main features?"
+│   4. Technical requirements: "Any specific tech requirements?"
+│   5. Compliance: "Any compliance needs? HIPAA? GDPR?"
+├── Live transcript shown in real-time
+├── Progress indicator: "Phase 3 of 5"
+└── Call ends → "Generating your artifacts..."
+    ↓
+ARTIFACT GENERATION
+├── Processing screen with real-time progress:
+│   ├── ✅ Intent Router: "Detected: Healthcare + HIPAA"
+│   ├── ⏳ Vision & Strategy: "Generating..."
+│   ├── ◻️ Use Cases: "Waiting..."
+│   ├── ◻️ BRD: "Waiting..."
+│   └── ... (all agents shown)
+├── Artifacts stream in real-time as generated
+└── Each artifact shows: quality score (PASS/FAIL)
+    ↓
+ARTIFACT VIEWER
+├── Left: Document list (20 artifacts, grouped by category)
+├── Center: Selected artifact (rendered markdown)
+├── Right: Contract results (PASS/FAIL per requirement)
+├── Actions:
+│   ├── Download (PDF, DOCX, JSON, Markdown)
+│   ├── Share (link or email)
+│   ├── Edit (inline editing)
+│   ├── Comment (team feedback)
+│   └── Regenerate (re-run specific agent)
+└── Bottom: "Start new session" or "Return to dashboard"
+```
+
+---
+
+## 32. User Journey Map — Complete Flow
+
+### 32.1 First-Time User Journey
+
+```
+DISCOVERY
+├── Lands on genesis.aicoe.io
+├── Sees: "5 minutes → 20 professional documents"
+├── Clicks: "Try it free"
+    ↓
+ONBOARDING (Screens 1-10)
+├── Goal question → Pain points → Solution → Preferences
+├── LIVE DEMO: Describes product → Gets 4-5 artifacts in 2-3 min
+├── "This is amazing" moment → Creates account
+└── Selects plan (usually Free to start)
+    ↓
+FIRST SESSION (Post-Onboarding)
+├── Workspace loads with demo artifacts already saved
+├── Prompted: "Start your first full session?"
+├── Voice session: 5-minute conversation
+├── 20 artifacts generated with quality scores
+├── Downloads PDF → Shares with team
+    ↓
+SECOND SESSION (Days Later)
+├── Returns to workspace
+├── Sees: "Welcome back! Start new session?"
+├── Smart defaults: "Last time you used AWS + HIPAA. Continue?"
+├── New session → artifacts → downloads
+    ↓
+TEAM INVITATION (Week 2)
+├── Loves it → Invites team
+├── Team members get magic link email
+├── Company workspace created
+├── Knowledge Base starts accumulating
+    ↓
+UPGRADE (Month 2)
+├── Free tier limit hit: "5 of 5 sessions used"
+├── Prompted: "Upgrade to Starter for 50 sessions"
+├── Upgrades → continues working
+    ↓
+ADVANCED USAGE (Month 3+)
+├── Uses API to trigger sessions from CI/CD
+├── Uses Knowledge Base to search past artifacts
+├── Creates company templates
+├── Uses compliance mode for regulated projects
+└── Becomes power user
+```
+
+### 32.2 Returning User Journey
+
+```
+RETURNS TO GENESIS
+├── Magic link login (email → link → logged in)
+├── Dashboard shows:
+│   ├── Recent sessions
+│   ├── Usage this month
+│   ├── Quality trends
+│   └── Team activity (if company)
+    ↓
+STARTS NEW SESSION
+├── Smart defaults from history
+├── Voice/text/document input
+├── Artifacts generated
+├── Downloads/shares
+    ↓
+SEARCHES KNOWLEDGE BASE
+├── "Find me the BRD for the healthcare app"
+├── Results: past artifacts ranked by relevance
+├── Opens artifact → reviews → references in new session
+```
+
+---
+
+## 33. Production Deployment Architecture
+
+### 33.1 Infrastructure
+
+```
+┌─────────────────────────────────────────────────────────────┐
+│  USERS                                                      │
+│  ├── Web browser (genesis.aicoe.io)                         │
+│  ├── CLI (npm/homebrew)                                     │
+│  ├── API (REST endpoints)                                   │
+│  └── Claude CLI (ACP)                                       │
+├─────────────────────────────────────────────────────────────┤
+│  CDN + EDGE                                                 │
+│  ├── Cloudflare (DNS, DDoS protection, edge caching)        │
+│  ├── Static assets (images, CSS, JS)                        │
+│  └── Custom domain: genesis.aicoe.io                        │
+├─────────────────────────────────────────────────────────────┤
+│  FRONTEND                                                   │
+│  ├── Next.js 14 (App Router)                                │
+│  ├── Hosted on Vercel (or self-hosted)                      │
+│  ├── SSR + ISR for fast page loads                          │
+│  └── Convex reactive subscriptions for real-time UI         │
+├─────────────────────────────────────────────────────────────┤
+│  BACKEND                                                    │
+│  ├── Convex Cloud (serverless functions)                    │
+│  ├── Region: eu-west-1 (default)                            │
+│  ├── Functions: 170+ (queries, mutations, actions)          │
+│  ├── Database: Convex built-in (reactive)                   │
+│  ├── Vector search: Convex built-in                         │
+│  ├── File storage: Convex built-in                          │
+│  └── Cron: Convex built-in                                  │
+├─────────────────────────────────────────────────────────────┤
+│  EXTERNAL SERVICES                                          │
+│  ├── Ultravox (voice AI — Llama 3.3 70B)                    │
+│  ├── OpenRouter (LLM routing — multi-model)                 │
+│  ├── Resend (transactional emails)                          │
+│  ├── Stripe/LemonSqueezy (billing)                          │
+│  └── GitHub (source control, CI/CD)                         │
+└─────────────────────────────────────────────────────────────┘
+```
+
+### 33.2 Environments
+
+```
+DEVELOPMENT
+├── Local: pnpm run dev (Next.js on localhost:3012)
+├── Convex: npx convex dev (auto-deploys on save)
+├── Env: .env.local (Convex URL, API keys)
+└── Used by: Rohith, Sunil (local development)
+
+STAGING
+├── URL: staging.genesis.aicoe.io
+├── Convex: dev:staging-xxx (separate deployment)
+├── Env: Vercel environment variables
+├── Used by: Testing before production
+└── Auto-deploys: On merge to `develop` branch
+
+PRODUCTION
+├── URL: genesis.aicoe.io
+├── Convex: prod:clean-bee-428 (or new prod deployment)
+├── Env: Vercel environment variables (encrypted)
+├── Used by: All users
+└── Deploys: Manual trigger or on merge to `main`
+```
+
+---
+
+## 34. Error Handling Strategy
+
+### 34.1 Error Categories & Responses
+
+| Error | Category | Response |
+|-------|----------|----------|
+| LLM API timeout | Transient | Retry 3x with exponential backoff → fallback model |
+| LLM API 429 (rate limit) | Transient | Wait 30s → retry → fallback model |
+| LLM API 500 | Transient | Retry 2x → fallback model → flag artifact as "unverified" |
+| Contract verification fails | Expected | Retry with feedback (max 3) → human gate |
+| Agent execution timeout | Transient | Kill agent → skip artifact → continue pipeline |
+| Convex function error | Transient | Retry 2x → log error → skip step → continue |
+| Voice call drops | Expected | Save transcript → continue with partial input |
+| RAG search timeout | Transient | Skip RAG → use agent without context |
+| Webhook delivery fails | Transient | Retry 3x with exponential backoff → queue for manual |
+| Billing error | Critical | Alert admin → pause org → email billing team |
+| Auth token expired | Expected | Auto-refresh token → retry request |
+| Database connection lost | Transient | Convex handles automatically (built-in retry) |
+
+### 34.2 Fallback Chain
+
+```
+PRIMARY ACTION
+    ↓ (fails)
+RETRY 1 (immediate)
+    ↓ (fails)
+RETRY 2 (5 second delay)
+    ↓ (fails)
+FALLBACK (alternative approach)
+    ↓ (fails)
+GRACEFUL DEGRADE (skip non-critical)
+    ↓ (fails)
+HUMAN ESCALATION (alert + context)
+```
+
+### 34.3 Error Messages to Users
+
+```typescript
+const USER_ERROR_MESSAGES = {
+  "session.timeout": {
+    title: "Session took too long",
+    message: "We're having trouble generating your artifacts. Your progress is saved — you can resume anytime.",
+    action: "Resume Session",
+  },
+  "agent.failed": {
+    title: "One artifact couldn't be generated",
+    message: "The {agentName} encountered an issue. Other artifacts are ready. You can retry this one.",
+    action: "Retry {agentName}",
+  },
+  "contract.failed": {
+    title: "Quality check didn't pass",
+    message: "We couldn't verify the quality of {artifactName}. We've flagged it for your review.",
+    action: "Review Artifact",
+  },
+  "billing.exceeded": {
+    title: "Usage limit reached",
+    message: "You've used {count} of {limit} sessions this month. Upgrade for more.",
+    action: "View Plans",
+  },
+  "network.offline": {
+    title: "You're offline",
+    message: "Your work is saved locally. We'll sync when you're back online.",
+    action: null,
+  },
+};
+```
+
+---
+
+## 35. Monitoring & Alerting
+
+### 35.1 What We Monitor
+
+```
+SYSTEM HEALTH
+├── Convex function latency (p50, p95, p99)
+├── Convex function error rate
+├── Database read/write throughput
+├── Vector search latency
+└── File storage usage
+
+AGENT PERFORMANCE
+├── Agent execution time (per agent)
+├── Contract pass rate (per agent)
+├── Retry count (per agent)
+├── Delegation depth reached
+└── Model latency (per LLM provider)
+
+BUSINESS METRICS
+├── Active users (daily, weekly, monthly)
+├── Sessions started/completed
+├── Artifacts generated
+├── Conversion rate (onboarding → first session)
+├── Upgrade rate (free → paid)
+├── Churn rate
+└── Revenue (MRR, ARR)
+
+USER EXPERIENCE
+├── Page load time (LCP, FID, CLS)
+├── Time to first artifact
+├── Voice call connection time
+├── Search result relevance
+└── Error rate per user
+```
+
+### 35.2 Alert Thresholds
+
+```
+CRITICAL (Page immediately)
+├── Convex functions > 5% error rate for 5 minutes
+├── Billing system down
+├── Auth system down
+├── Data loss detected
+└── Security breach detected
+
+WARNING (Notify team)
+├── Convex functions > 2% error rate for 10 minutes
+├── Agent pass rate < 80% for 1 hour
+├── LLM provider timeout rate > 10%
+├── Storage > 80% capacity
+└── Cost per workflow > $15
+
+INFO (Log for review)
+├── New user signup
+├── Plan upgrade/downgrade
+├── Agent created a new skill
+├── Gap detected
+└── Webhook delivery failure
+```
+
+### 35.3 Monitoring Stack
+
+```
+MONITORING TOOLS
+├── Convex Dashboard — function metrics, database stats
+├── Vercel Analytics — frontend performance, Web Vitals
+├── Stripe Dashboard — billing, revenue, churn
+├── Custom Analytics — business metrics (Convex queries)
+├── Sentry — error tracking, stack traces
+├── Uptime Robot — endpoint monitoring, availability
+└── Slack/Email — alert notifications
+```
+
+---
+
+## 36. GitHub Repository & Access Strategy
+
+### 36.1 Repository Layout
+
+```
+AI-Centre-of-Excellence (GitHub Organization)
+├── genesis-core (PRIVATE) ← Main development repo
+│   ├── Team access:
+│   │   ├── Rohith (rohithbollineni-aicoe) — Admin
+│   │   ├── Sunil (sunilaicoe) — Write
+│   │   ├── Srinivas — Admin (org owner)
+│   │   └── Ashish (aashish477) — Write
+│   ├── Branch protection on main
+│   ├── CI/CD via GitHub Actions
+│   └── Contains ALL code (open source + enterprise)
+│
+├── genesis (PUBLIC) ← Open source version
+│   ├── Auto-published from genesis-core on release
+│   ├── No enterprise code
+│   ├── Community contributions via PR
+│   └── MIT License
+│
+├── genesis-docs (PUBLIC) ← Documentation site
+│   ├── User guides
+│   ├── API reference
+│   ├── Self-hosting guide
+│   ├── Skill development guide
+│   └── Built with Docusaurus/Next.js
+│
+└── genesis-enterprise (PRIVATE) ← Enterprise-only assets
+    ├── Enterprise onboarding materials
+    ├── Custom deployment scripts
+    ├── Compliance documentation
+    └── SLA templates
+```
+
+### 36.2 Access Matrix
+
+```
+                    genesis-core    genesis (OSS)   genesis-docs    genesis-enterprise
+                    (PRIVATE)       (PUBLIC)        (PUBLIC)        (PRIVATE)
+────────────────────────────────────────────────────────────────────────────────────
+Rohith              Admin           Admin           Admin           Admin
+Sunil               Write           Write           Write           Read
+Srinivas            Admin           Admin           Admin           Admin
+Ashish              Write           Write           Write           Read
+Community           —               Read+PR         Read+PR         —
+Public              —               Read            Read            —
+```
+
+### 36.3 Branch Strategy
+
+```
+genesis-core (PRIVATE)
+├── main ← Stable, always deployable
+│   ├── Protected: PR required, 1 approval
+│   └── Auto-deploys to staging on merge
+├── develop ← Integration branch
+│   ├── Feature branches merge here first
+│   └── Auto-deploys to staging
+├── feature/* ← Feature branches
+│   ├── feature/intent-router
+│   ├── feature/contract-verification
+│   └── feature/billing-integration
+├── fix/* ← Bug fix branches
+└── release/* ← Release preparation
+    └── When ready → merge to main + tag → triggers OSS publish
+```
+
+### 36.4 Open Source Publishing Workflow
+
+```
+1. Developer merges feature to develop
+2. QA tests on staging
+3. Release branch created: release/v4.1.0
+4. Final testing on release branch
+5. Merge release to main
+6. Tag: v4.1.0
+7. GitHub Action triggers:
+   a. Run build-oss.sh (strips enterprise code)
+   b. Validate no proprietary leaks
+   c. Push to genesis (public repo)
+   d. Publish npm packages (@genesis/core, @genesis/cli)
+   e. Create GitHub Release with changelog
+8. Update genesis-docs with new features
+```
+
+### 36.5 Self-Hosting Documentation
+
+Open source users need clear documentation:
+
+```
+SELF-HOSTING GUIDE (genesis-docs)
+├── Prerequisites
+│   ├── Node.js 18+
+│   ├── pnpm
+│   ├── Convex account (free tier works)
+│   ├── Ultravox API key
+│   ├── OpenRouter API key
+│   └── Resend API key (for magic link auth)
+│
+├── Quick Start (5 commands)
+│   ├── git clone https://github.com/AI-Centre-of-Excellence/genesis.git
+│   ├── cd genesis && pnpm install
+│   ├── cp .env.example .env.local
+│   ├── npx convex deploy
+│   └── pnpm run dev
+│
+├── Configuration
+│   ├── Environment variables reference
+│   ├── Convex deployment setup
+│   ├── LLM provider configuration
+│   ├── Voice pipeline setup (Ultravox)
+│   ├── Email configuration (Resend)
+│   └── Custom domain setup
+│
+├── Customization
+│   ├── Adding custom skills
+│   ├── Modifying agent prompts
+│   ├── Adding new domains
+│   ├── Custom contract definitions
+│   └── Theme/branding customization
+│
+├── Operations
+│   ├── Backup and restore
+│   ├── Monitoring setup
+│   ├── Scaling considerations
+│   ├── Cost estimation
+│   └── Security hardening
+│
+└── Troubleshooting
+    ├── Common errors and fixes
+    ├── Convex deployment issues
+    ├── LLM provider issues
+    ├── Voice pipeline issues
+    └── Community support (GitHub Discussions)
+```
+
+---
+
+## 37. Updated Open Questions (Final)
+
+1. ~~**Multi-tenant isolation**~~: Solved ✅
+2. ~~**Open source scope**~~: Solved ✅
+3. **Stripe vs LemonSqueezy**: Discuss with Srinivas — LemonSqueezy handles global tax better
+4. ~~**API versioning**~~: Solved — v1 from day one ✅
+5. ~~**Free tier limits**~~: Solved — 5 sessions/month ✅
+6. **Enterprise pricing**: $10K-50K/year — need market research
+7. ~~**Skill marketplace**~~: Solved — Agent-driven only ✅
+8. ~~**CLI distribution**~~: Solved — npm + Homebrew ✅
+9. **Claude CLI integration**: ACP protocol details — need to research
+10. ~~**Agent delegation depth**~~: Solved — max 2 levels ✅
 
 ---
 
