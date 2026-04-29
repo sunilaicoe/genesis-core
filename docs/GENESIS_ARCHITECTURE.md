@@ -863,36 +863,120 @@ Convex reactive subscriptions enable:
 - Live cursor positions and presence indicators
 - Comment threads on artifacts (inline feedback)
 
-### 14.4 Plugin Architecture & Skill Marketplace
-Allow third-party developers to build Genesis skills:
+### 14.4 Autonomous Skill Factory (Agent-Driven, Not Community-Driven)
 
-**Skill SDK:**
-```typescript
-// Third-party skill definition
-import { defineSkill } from "@genesis/sdk";
+**Key Decision:** Skills are built and maintained by AICOE's own autonomous agents — NOT by third-party professionals. Managing external contributors, quality control, payments, and consolidation is too complex. Instead, we run **24/7 Skill Agents** that continuously create, test, and improve skills.
 
-export default defineSkill({
-  name: "hipaa-compliance",
-  version: "1.2.0",
-  domain: "healthcare",
-  author: "aicoe-team",
-  agents: ["brd", "architecture", "security-spec"],
-  instructions: "./SKILL.md",
-  template: "./template.md",
-  contracts: "./contracts/requirements.yaml",
-  references: ["./references/hipaa-checklist.md"],
-  tools: ["compliance-db-query", "phi-detector"],
-  pricing: { type: "free" },  // or { type: "paid", price: 49.99 }
-});
+```
+AUTONOMOUS SKILL FACTORY
+├── Skill Creator Agent (24/7)
+│   ├── Monitors gap detection feed
+│   ├── When demand threshold met → creates new skill
+│   ├── Generates: SKILL.md, template.md, contracts/, references/
+│   ├── Runs quality checks on generated skill
+│   └── Registers in skill registry
+│
+├── Skill Tester Agent (24/7)
+│   ├── Takes newly created skills
+│   ├── Runs them against test scenarios
+│   ├── Measures contract pass rate
+│   ├── Measures user satisfaction
+│   └── Reports quality score
+│
+├── Skill Improver Agent (24/7)
+│   ├── Analyzes contract failures across all sessions
+│   ├── Identifies patterns in failures
+│   ├── Proposes skill improvements
+│   ├── A/B tests improvements
+│   └── Merges winning improvements
+│
+└── Skill Curator Agent (24/7)
+    ├── Reviews all skill changes
+    ├── Ensures consistency across skills
+    ├── Removes deprecated skills
+    ├── Manages skill versions
+    └── Publishes skill changelog
 ```
 
-**Marketplace Features:**
-- Browse, search, filter skills by domain, rating, price
-- Install with one click → available to all sessions
-- Version management (update, rollback, pin)
-- Ratings and reviews from users
-- Revenue sharing with skill creators (70/30 split)
-- Skill analytics (install count, usage, quality score)
+**How It Works:**
+```
+Session runs → Gap detected: "HIPAA compliance skill needed"
+    ↓
+Demand ranking: 4 sessions × priority high = demand score 12
+    ↓
+Skill Creator Agent triggered
+    ↓
+Creates skill: aicoe-hipaa-compliance/
+├── SKILL.md (generated from gap description + research)
+├── template.md (generated from domain patterns)
+├── contracts/requirements.yaml (generated from compliance rules)
+└── references/ (auto-collected from knowledge graph)
+    ↓
+Skill Tester Agent runs test scenarios
+    ↓
+Quality score: 85/100 → PASS → registered
+    ↓
+Available to all future sessions
+    ↓
+Skill Improver Agent monitors usage
+    ↓
+After 50 sessions: contract pass rate 72% → below threshold
+    ↓
+Analyzes failures, proposes fix to SKILL.md
+    ↓
+A/B tests: old version vs new version (25 sessions each)
+    ↓
+New version wins (89% pass rate) → promoted
+```
+
+**Why Agent-Driven > Community-Driven:**
+
+| Aspect | Agent-Driven (Our Approach) | Community-Driven (Old Plan) |
+|--------|---------------------------|---------------------------|
+| Quality control | Automated testing + verification | Manual review, inconsistent |
+| Speed | Skills created in minutes | Days/weeks for contributors |
+| Cost | Zero (agent compute only) | Revenue sharing + support |
+| Consistency | All skills follow same standards | Varies by contributor |
+| Improvement | 24/7 monitoring + auto-fix | Wait for contributor updates |
+| Scaling | Add more agents | Recruit more contributors |
+| Liability | Full control | IP/legal concerns |
+
+**Skill Library (Pre-Built by AICOE Agents):**
+
+The following skills are pre-built and maintained by our Skill Factory:
+
+```
+DOMAIN SKILLS:
+├── software-development (20 skills — current Genesis agents)
+├── marketing (7 skills — market research through analytics)
+├── legal (7 skills — intake through recommendations)
+├── research (6 skills — query planning through citations)
+├── healthcare (5 skills — HIPAA, PHI handling, clinical)
+├── fintech (5 skills — PCI-DSS, fraud detection, payments)
+└── ecommerce (4 skills — product catalog, checkout, inventory)
+
+COMPLIANCE SKILLS:
+├── hipaa-compliance
+├── pci-dss-compliance
+├── gdpr-compliance
+├── soc2-compliance
+├── iso-27001
+└── fedramp
+
+CLOUD SKILLS:
+├── aws-architecture
+├── gcp-architecture
+├── azure-architecture
+├── oracle-cloud-architecture
+└── multi-cloud-architecture
+
+INTEGRATION SKILLS:
+├── stripe-integration
+├── salesforce-integration
+├── hubspot-integration
+├── slack-integration
+└── github-integration
+```
 
 ### 14.5 Compliance Mode (Enterprise)
 For enterprise customers with regulatory requirements:
@@ -2199,7 +2283,8 @@ OPEN SOURCE (genesis-core)
 │   ├── Skill SDK
 │   ├── Skill loader
 │   ├── All 20 built-in skills
-│   └── Skill template generator
+│   ├── Skill template generator
+│   └── Autonomous Skill Factory (creator, tester, improver, curator agents)
 ├── UltraContext
 │   ├── 4-layer context system
 │   ├── output_key pattern
@@ -2341,10 +2426,11 @@ REVENUE STREAMS
 │   ├── Includes: priority support + SLA
 │   └── Includes: custom integrations
 │
-├── 4. Skill Marketplace (Commission)
-│   ├── Third-party skills: 30% commission
-│   ├── Premium skills by AICOE: 100% revenue
-│   └── Skill bundles: discounted packages
+├── 4. Skill Library (Included in Plans)
+│   ├── All skills built by AICOE agents
+│   ├── Included in all plans (free through enterprise)
+│   ├── Differentiator: "100+ AI-built skills, continuously improving"
+│   └── No revenue share needed (our agents, our IP)
 │
 ├── 5. Professional Services
 │   ├── Custom skill development: $5K-20K
@@ -2404,7 +2490,8 @@ ADK (Google)        Python-only              No quality system
 2. **Contract verification** — Deterministic quality, not probabilistic
 3. **Knowledge Graph** — Domain-aware, provider-specific
 4. **Flywheel** — Self-improving platform
-5. **Open core** — Community builds ecosystem, AICOE monetizes
+5. **Autonomous Skill Factory** — 24/7 agents building and improving skills
+6. **Open core** — Community builds ecosystem, AICOE monetizes enterprise
 
 ---
 
