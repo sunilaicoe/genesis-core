@@ -796,62 +796,551 @@ Quality: PASS (HIPAA compliance was needed)
 
 ---
 
-## 14. Suggestions for World-Class Quality
+## 14. World-Class Features & Suggestions
 
-These are additional capabilities that would make Genesis truly exceptional:
+These are capabilities that would make Genesis the most advanced agent platform in the market. Each is designed to compound — the more sessions run, the better the platform gets.
 
 ### 14.1 Self-Healing Contracts
 When a contract fails 3 times, instead of just escalating to human:
 1. Search `agentMemories` for similar past failures
 2. Extract the fix that worked before
 3. Apply the fix automatically
-4. If still fails → escalate to human
+4. If still fails → escalate to human with full context (what was tried, what failed, suggested fix)
+
+```typescript
+async function selfHeal(agentId: string, failures: ContractFailure[]): Promise<HealResult> {
+  // 1. Search memory for similar failures
+  const pastFixes = await searchMemories({
+    agentId,
+    memoryType: "contract-failure",
+    similarTo: failures,
+    limit: 5,
+  });
+
+  // 2. If we have a proven fix, apply it
+  if (pastFixes.length > 0 && pastFixes[0].confidence > 0.8) {
+    return { action: "auto-fix", fix: pastFixes[0].content.fix };
+  }
+
+  // 3. Otherwise, escalate with full context
+  return {
+    action: "escalate",
+    context: { failures, attemptedFixes: pastFixes, recommendation: "manual-review" },
+  };
+}
+```
 
 ### 14.2 Semantic Artifact Search
 Convex has built-in vector search. Use it to:
 - Search across all past artifacts for similar products
 - Find relevant patterns from past sessions
 - Provide "similar projects" context to agents
+- Enable "find me a BRD we wrote for a similar healthcare app"
+
+```typescript
+// Embed every artifact when it's created
+const embedding = await embed(artifact.content);
+await ctx.db.insert("artifactEmbeddings", {
+  documentId: artifact._id,
+  embedding,
+  domain: artifact.domain,
+  artifactType: artifact.docType,
+});
+
+// Search for similar artifacts
+const similar = await ctx.vectorSearch("artifactEmbeddings", "by_embedding", {
+  vector: await embed(query),
+  limit: 10,
+  filter: (q) => q.eq("domain", "healthcare"),
+});
+```
 
 ### 14.3 Real-Time Collaboration
 Convex reactive subscriptions enable:
 - Multiple users viewing the same workflow in real-time
-- Collaborative DAG editing
-- Shared artifact review
+- Collaborative DAG editing (two people modify the workflow together)
+- Shared artifact review (PM reviews PRD while engineer reviews Architecture)
+- Live cursor positions and presence indicators
+- Comment threads on artifacts (inline feedback)
 
-### 14.4 Plugin Architecture
+### 14.4 Plugin Architecture & Skill Marketplace
 Allow third-party developers to build Genesis skills:
-- Skill SDK with TypeScript types
-- Skill marketplace (browse, install, rate, version)
-- Revenue sharing with skill creators
 
-### 14.5 Compliance Mode
-For enterprise customers:
-- SOC2/HIPAA/GDPR audit logging
-- Data residency requirements
-- PII detection before memory save
-- Encryption at rest and in transit
+**Skill SDK:**
+```typescript
+// Third-party skill definition
+import { defineSkill } from "@genesis/sdk";
+
+export default defineSkill({
+  name: "hipaa-compliance",
+  version: "1.2.0",
+  domain: "healthcare",
+  author: "aicoe-team",
+  agents: ["brd", "architecture", "security-spec"],
+  instructions: "./SKILL.md",
+  template: "./template.md",
+  contracts: "./contracts/requirements.yaml",
+  references: ["./references/hipaa-checklist.md"],
+  tools: ["compliance-db-query", "phi-detector"],
+  pricing: { type: "free" },  // or { type: "paid", price: 49.99 }
+});
+```
+
+**Marketplace Features:**
+- Browse, search, filter skills by domain, rating, price
+- Install with one click → available to all sessions
+- Version management (update, rollback, pin)
+- Ratings and reviews from users
+- Revenue sharing with skill creators (70/30 split)
+- Skill analytics (install count, usage, quality score)
+
+### 14.5 Compliance Mode (Enterprise)
+For enterprise customers with regulatory requirements:
+
+**SOC2 Compliance:**
+- Every action logged with timestamp, user, IP
+- Immutable audit trail (append-only)
+- Access control with role-based permissions
+- Data retention policies
+
+**HIPAA Compliance:**
+- PII detection before memory save (auto-redact)
+- PHI never stored in agent memory
+- Encryption at rest (AES-256) and in transit (TLS 1.3)
+- Business Associate Agreement (BAA) support
+- Local model routing for PHI data (Ollama, not external APIs)
+
+**GDPR Compliance:**
+- Right to erasure (delete all user data)
+- Data portability (export all artifacts)
+- Consent management
+- Data Processing Agreement (DPA)
 
 ### 14.6 Voice Persona Adaptation
 Different voice personalities per domain:
-- Healthcare: professional, empathetic
-- Fintech: precise, data-driven
-- Marketing: creative, energetic
-- Legal: formal, thorough
+- **Healthcare**: professional, empathetic, patient-focused
+- **Fintech**: precise, data-driven, risk-aware
+- **Marketing**: creative, energetic, brand-conscious
+- **Legal**: formal, thorough, compliance-focused
+- **Research**: analytical, methodical, citation-aware
+
+```typescript
+const VOICE_PERSONAS = {
+  healthcare: {
+    tone: "professional-empathetic",
+    pace: "measured",
+    vocabulary: "medical-precise",
+    greeting: "I'll help you document your healthcare application. Let's start with the patient experience.",
+  },
+  marketing: {
+    tone: "creative-energetic",
+    pace: "dynamic",
+    vocabulary: "marketing-modern",
+    greeting: "Let's craft something amazing! Tell me about your brand and audience.",
+  },
+};
+```
 
 ### 14.7 Auto-Evaluation Pipeline
-After every session:
+After every session, automatically:
 1. Run trajectory evaluation (did agents take right steps?)
 2. Run contract verification on all outputs
-3. Calculate quality score
+3. Calculate quality score (0-100)
 4. Update agent memory with learnings
 5. Log gaps for flywheel
+6. Generate quality report for user
+
+```typescript
+async function evaluateSession(workflowId: string): Promise<SessionEvaluation> {
+  const artifacts = await getArtifacts(workflowId);
+  const traces = await getTraces(workflowId);
+
+  return {
+    qualityScore: calculateQualityScore(artifacts),
+    contractPassRate: calculatePassRate(artifacts),
+    trajectoryDeviation: calculateDeviation(traces),
+    costBreakdown: calculateCosts(traces),
+    gapsDetected: detectGaps(traces),
+    recommendations: generateRecommendations(artifacts, traces),
+  };
+}
+```
 
 ### 14.8 Cross-Session Learning
 Agents learn across sessions (not just within):
 - "In past healthcare sessions, users always want HIPAA compliance"
 - "Fintech users prefer PostgreSQL over MongoDB"
 - "Marketing users need competitive analysis before strategy"
+- "Users in India prefer AWS over GCP"
+
+```typescript
+// Nightly batch consolidation (Srinivas's requirement)
+export const consolidateMemories = cronJob({
+  schedule: "0 2 * * *",  // 2 AM daily
+  handler: async (ctx) => {
+    const sessions = await getRecentSessions(24); // Last 24 hours
+
+    for (const session of sessions) {
+      // Extract patterns
+      const patterns = extractPatterns(session);
+
+      // Update domain knowledge
+      for (const pattern of patterns) {
+        await updateDomainKnowledge(pattern);
+      }
+
+      // Consolidate agent memories
+      for (const agentId of session.agentsUsed) {
+        await consolidateAgentMemory(agentId, session);
+      }
+
+      // Update demand scores
+      await updateDemandScores(session.gaps);
+    }
+  },
+});
+```
+
+### 14.9 Agent Composition DSL
+Declarative way to define agent swarms instead of hardcoding:
+
+```yaml
+# convex/swarms/healthcare.yaml
+name: "Healthcare Product Development"
+domain: healthcare
+description: "End-to-end healthcare product with HIPAA compliance"
+
+agents:
+  - id: vision
+    type: sequential
+    skills: [product-strategy, healthcare-domain]
+
+  - id: use-cases
+    type: sequential
+    dependsOn: [vision]
+    skills: [user-research, healthcare-workflows]
+
+  - id: hipaa-compliance
+    type: sequential
+    dependsOn: [use-cases]
+    skills: [hipaa-compliance, phi-handling]
+    tools: [compliance-db-query]
+    model: ollama/llama3.3:70b  # PHI stays local
+
+  - id: brd
+    type: sequential
+    dependsOn: [use-cases, hipaa-compliance]
+    skills: [brd-generation, healthcare-brd-template]
+
+  - id: architecture
+    type: parallel-with: [security-spec]
+    dependsOn: [brd]
+    skills: [system-design, aws-architecture]
+
+  - id: security-spec
+    type: parallel-with: [architecture]
+    dependsOn: [brd]
+    skills: [security-design, hipaa-security]
+
+contracts:
+  - agent: brd
+    file: contracts/hipaa-brd.yaml
+  - agent: architecture
+    file: contracts/hipaa-architecture.yaml
+
+human_gates:
+  - after: hipaa-compliance
+    reason: "Review HIPAA compliance requirements before proceeding"
+  - after: architecture
+    reason: "Review technical architecture for HIPAA compliance"
+```
+
+### 14.10 Streaming Artifact Generation
+Real-time streaming of document generation to the UI:
+
+```typescript
+// Agent streams output token by token
+const stream = await agent.stream(prompt);
+
+for await (const chunk of stream) {
+  // Update UI in real-time
+  await ctx.runMutation(api.artifacts.updateContent, {
+    documentId,
+    content: chunk.text,
+    isComplete: false,
+  });
+}
+
+// Mark complete
+await ctx.runMutation(api.artifacts.updateContent, {
+  documentId,
+  content: fullContent,
+  isComplete: true,
+});
+```
+
+### 14.11 Undo/Rollback
+User can rollback any artifact to a previous version:
+
+```typescript
+// Every artifact change is versioned
+await ctx.runMutation(api.artifacts.rollback, {
+  documentId,
+  version: 3,  // Rollback to version 3
+  reason: "User preferred the earlier vision statement",
+});
+
+// Downstream artifacts are flagged for re-generation
+await flagDownstreamForRegeneration(documentId);
+```
+
+### 14.12 A/B Testing for Skills
+Test different skill versions and compare quality:
+
+```typescript
+// Split traffic between skill versions
+const skillVersion = Math.random() > 0.5 ? "v1.0" : "v1.1";
+
+// Track quality per version
+await trackSkillPerformance({
+  skillId: "hipaa-compliance",
+  version: skillVersion,
+  contractPassRate: result.passRate,
+  userSatisfaction: result.rating,
+});
+
+// After 100 sessions, pick the winner
+if (usageCount >= 100) {
+  const winner = pickWinner(skillId);
+  await setDefaultVersion(skillId, winner);
+}
+```
+
+### 14.13 Cost Prediction
+Before DAG execution, estimate the cost:
+
+```typescript
+async function estimateCost(dag: DagNode[]): Promise<CostEstimate> {
+  let totalCost = 0;
+
+  for (const node of dag) {
+    const model = MODEL_ROUTING[node.agentId];
+    const avgTokens = getAverageTokens(node.agentId);
+    const pricePerToken = MODEL_PRICING[model];
+
+    totalCost += avgTokens * pricePerToken;
+  }
+
+  return {
+    estimatedCost: totalCost,
+    breakdown: dag.map(n => ({
+      agent: n.agentId,
+      model: MODEL_ROUTING[n.agentId],
+      estimatedCost: calculateNodeCost(n),
+    })),
+    budgetRemaining: await getBudgetRemaining(),
+    warning: totalCost > budgetRemaining ? "Exceeds budget" : null,
+  };
+}
+```
+
+### 14.14 Session Replay
+Full replay of a session's execution (like a debugger):
+
+```typescript
+// Record every step
+const replay = await getReplay(workflowId);
+
+// Step through execution
+for (const step of replay.steps) {
+  console.log(`[${step.timestamp}] Agent: ${step.agentId}`);
+  console.log(`  Input: ${step.input.substring(0, 200)}...`);
+  console.log(`  Output: ${step.output.substring(0, 200)}...`);
+  console.log(`  Contract: ${step.contractResult}`);
+  console.log(`  Duration: ${step.duration}ms`);
+  console.log(`  Cost: $${step.cost}`);
+}
+```
+
+### 14.15 Natural Language DAG Editing
+User says "add a security review step" and DAG updates:
+
+```typescript
+// User: "Add a security review after the architecture step"
+const modification = await interpretDagModification(
+  currentDag,
+  "Add a security review after the architecture step"
+);
+// Result: { action: "insert", afterNode: "architecture", newNode: { agentId: "security-spec" } }
+
+// Apply modification
+const updatedDag = applyDagModification(currentDag, modification);
+
+// Show diff to user
+return { before: currentDag, after: updatedDag, explanation: modification.explanation };
+```
+
+### 14.16 Export to External Tools
+Push artifacts to external systems:
+
+```typescript
+const EXPORT_TARGETS = {
+  jira: async (artifacts) => {
+    // Create Jira tickets from requirements
+    for (const req of extractRequirements(artifacts.brd)) {
+      await jiraClient.createIssue({
+        project: "GENESIS",
+        summary: req.title,
+        description: req.description,
+        type: "Story",
+      });
+    }
+  },
+
+  confluence: async (artifacts) => {
+    // Publish artifacts to Confluence
+    for (const artifact of artifacts) {
+      await confluenceClient.createPage({
+        space: "GENESIS",
+        title: artifact.title,
+        body: artifact.content,
+      });
+    }
+  },
+
+  github: async (artifacts) => {
+    // Create GitHub issues from requirements
+    const issues = extractRequirements(artifacts.brd);
+    for (const issue of issues) {
+      await octokit.issues.create({
+        owner: "org",
+        repo: "project",
+        title: issue.title,
+        body: issue.description,
+        labels: ["genesis-generated"],
+      });
+    }
+  },
+
+  notion: async (artifacts) => {
+    // Export to Notion database
+    for (const artifact of artifacts) {
+      await notion.pages.create({
+        parent: { database_id: NOTION_DB_ID },
+        properties: { Name: { title: [{ text: { content: artifact.title } }] } },
+      });
+    }
+  },
+};
+```
+
+### 14.17 Agent Performance Benchmarking
+Track which agents improve over time:
+
+```typescript
+interface AgentBenchmark {
+  agentId: string;
+  period: "daily" | "weekly" | "monthly";
+  metrics: {
+    contractPassRate: number;      // Target: >90%
+    averageRetries: number;        // Target: <1.5
+    userSatisfaction: number;      // Target: >4.0/5.0
+    averageDuration: number;       // Target: <30s
+    averageCost: number;           // Target: <$0.50
+    memoryHitRate: number;         // Target: >60%
+    delegationRate: number;        // How often it delegates
+  };
+  trend: "improving" | "stable" | "declining";
+  recommendations: string[];
+}
+```
+
+### 14.18 Context Window Optimization
+Smart context management to stay within model limits:
+
+```typescript
+async function buildOptimalContext(
+  agentId: string,
+  maxTokens: number,
+  availableContext: ContextLayers
+): Promise<string> {
+  const priorities = [
+    { source: "session.transcript", weight: 1.0 },
+    { source: "session.state.{output_key}", weight: 0.9 },
+    { source: "agent.memory", weight: 0.8 },
+    { source: "tenant.preferences", weight: 0.7 },
+    { source: "global.knowledge", weight: 0.6 },
+    { source: "session.artifacts", weight: 0.5 },
+  ];
+
+  let usedTokens = 0;
+  let context = "";
+
+  for (const { source, weight } of priorities) {
+    const content = extractContext(availableContext, source);
+    const tokens = countTokens(content);
+
+    if (usedTokens + tokens <= maxTokens * weight) {
+      context += content;
+      usedTokens += tokens;
+    } else {
+      // Truncate to fit
+      const remaining = maxTokens * weight - usedTokens;
+      context += truncateToTokenLimit(content, remaining);
+      break;
+    }
+  }
+
+  return context;
+}
+```
+
+### 14.19 Feedback Loop Analytics
+Track how user feedback improves the platform:
+
+```typescript
+interface FeedbackLoop {
+  feedbackId: string;
+  userId: string;
+  artifactId: string;
+  agentId: string;
+  type: "correction" | "approval" | "suggestion";
+  originalContent: string;
+  correctedContent: string;
+  impact: {
+    skillUpdated: boolean;
+    memoryCreated: boolean;
+    contractImproved: boolean;
+    patternDetected: boolean;
+  };
+}
+```
+
+### 14.20 Multi-Tenant Isolation
+Enterprise-grade tenant isolation:
+
+```typescript
+// Every query is tenant-scoped
+const artifacts = await ctx.db
+  .query("documents")
+  .withIndex("by_tenant", q => q.eq("tenantId", ctx.auth.tenantId))
+  .collect();
+
+// Memory is tenant-isolated
+const memories = await ctx.db
+  .query("agentMemories")
+  .withIndex("by_tenant", q => q.eq("tenantId", ctx.auth.tenantId))
+  .collect();
+
+// Skills can be tenant-private or global
+const skills = await ctx.db
+  .query("skills")
+  .filter(q => q.or(
+    q.eq("visibility", "global"),
+    q.eq("tenantId", ctx.auth.tenantId)
+  ))
+  .collect();
+```
 
 ---
 
