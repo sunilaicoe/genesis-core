@@ -679,4 +679,84 @@ export default defineSchema({
     .index("by_agent", ["agentId"])
     .index("by_status", ["status"]),
 
+  // ============================================
+  // V4 NEW TABLES
+  // ============================================
+
+  skills: defineTable({
+    name: v.string(),
+    description: v.string(),
+    domain: v.string(),
+    version: v.string(),
+    status: v.union(
+      v.literal("active"),
+      v.literal("deprecated"),
+      v.literal("testing"),
+      v.literal("draft")
+    ),
+    files: v.any(),
+    metadata: v.any(),
+    dependencies: v.array(v.string()),
+    qualityScore: v.optional(v.number()),
+    usageCount: v.optional(v.number()),
+    tags: v.optional(v.array(v.string())),
+    createdAt: v.number(),
+    updatedAt: v.number(),
+  })
+    .index("by_domain", ["domain"])
+    .index("by_status", ["status"])
+    .index("by_name", ["name"]),
+
+  skillVersions: defineTable({
+    skillId: v.string(),
+    version: v.string(),
+    changelog: v.string(),
+    files: v.any(),
+    status: v.union(v.literal("active"), v.literal("archived")),
+    createdAt: v.number(),
+    createdBy: v.string(),
+  })
+    .index("by_skill", ["skillId"]),
+
+  techSignals: defineTable({
+    workflowId: v.string(),
+    cloudProvider: v.optional(v.string()),
+    domain: v.string(),
+    compliance: v.array(v.string()),
+    scale: v.optional(v.any()),
+    integrations: v.array(v.string()),
+    pattern: v.optional(v.string()),
+    extractedAt: v.number(),
+  })
+    .index("by_workflow", ["workflowId"]),
+
+  trajectoryEvaluations: defineTable({
+    workflowId: v.string(),
+    qualityScore: v.number(),
+    contractPassRate: v.number(),
+    trajectoryDeviation: v.number(),
+    costBreakdown: v.any(),
+    gapsDetected: v.array(v.string()),
+    recommendations: v.array(v.string()),
+    evaluatedAt: v.number(),
+  })
+    .index("by_workflow", ["workflowId"]),
+
+  feedback: defineTable({
+    workflowId: v.string(),
+    artifactId: v.string(),
+    agentId: v.string(),
+    feedbackType: v.union(
+      v.literal("rating"),
+      v.literal("useful"),
+      v.literal("comment"),
+      v.literal("correction")
+    ),
+    value: v.any(),
+    userId: v.string(),
+    timestamp: v.number(),
+  })
+    .index("by_workflow", ["workflowId"])
+    .index("by_artifact", ["artifactId"]),
+
 });
