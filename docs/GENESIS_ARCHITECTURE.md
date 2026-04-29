@@ -2586,23 +2586,625 @@ MONITORING:        Convex dashboard + custom analytics
 
 ---
 
-## 26. Open Questions (Updated)
+## 27. Repository Strategy: Open Core + Private Monorepo
+
+Genesis uses a **single private monorepo** as the source of truth, with an automated build step that publishes the open source version.
+
+### 27.1 Repository Structure
+
+```
+AI-Centre-of-Excellence/genesis-core (PRIVATE — Source of Truth)
+├── src/
+│   ├── core/                    ← OPEN SOURCE (published to public repo)
+│   │   ├── agents/              # Agent definitions, execution engine
+│   │   ├── contracts/           # Contract verification engine
+│   │   ├── skills/              # Skill SDK, loader, factory
+│   │   ├── dag/                 # DAG planner, workflow engine
+│   │   ├── memory/              # Agent memory system
+│   │   ├── context/             # UltraContext (4-layer)
+│   │   ├── knowledge/           # Knowledge Graph, techSignals
+│   │   ├── rag/                 # RAG indexing and search
+│   │   ├── voice/               # Voice pipeline (Ultravox)
+│   │   └── lib/                 # Shared utilities
+│   │
+│   ├── enterprise/              ← PROPRIETARY (never published)
+│   │   ├── orgs/                # Organization management
+│   │   ├── billing/             # Stripe/LemonSqueezy integration
+│   │   ├── api-gateway/         # REST API, webhooks, rate limiting
+│   │   ├── compliance/          # SOC2, HIPAA, GDPR audit logging
+│   │   ├── analytics/           # Advanced analytics, cost tracking
+│   │   ├── sso/                 # SAML, OIDC, SCIM
+│   │   └── branding/            # White-label, custom domains
+│   │
+│   └── shared/                  ← SHARED (used by both, not published)
+│       ├── types/               # TypeScript type definitions
+│       ├── constants/           # Shared constants
+│       └── config/              # Configuration helpers
+│
+├── app/                         ← OPEN SOURCE (Next.js frontend)
+│   ├── (dashboard)/             # Main dashboard pages
+│   ├── (session)/               # Session viewer pages
+│   ├── (artifact)/              # Artifact viewer pages
+│   ├── api/v1/                  ← PROPRIETARY (API routes)
+│   └── components/              # UI components
+│
+├── convex/                      ← OPEN SOURCE (Convex backend)
+│   ├── schema.ts                # Database schema
+│   ├── agents/                  # Agent actions, queries, mutations
+│   ├── contracts/               # Contract verification
+│   ├── skills/                  # Skill system
+│   ├── workflows/               # Workflow engine
+│   ├── rag/                     # RAG functions
+│   └── enterprise/              ← PROPRIETARY (org, billing, API)
+│
+├── cli/                         ← OPEN SOURCE (CLI tool)
+│   ├── src/
+│   │   ├── commands/            # CLI commands
+│   │   └── index.ts             # CLI entry point
+│   └── package.json
+│
+├── scripts/
+│   ├── build-oss.sh             # Build open source version
+│   ├── publish-oss.sh           # Publish to public repo
+│   └── validate-oss.sh          # Validate no proprietary code leaks
+│
+├── .enterprise-gate             # File that marks enterprise boundary
+├── .oss-exclude                 # Files excluded from open source
+└── package.json
+```
+
+### 27.2 How Open Source Publishing Works
+
+```bash
+#!/bin/scripts/build-oss.sh
+# Automated build step that creates the open source version
+
+# 1. Clone to temp directory
+cp -r genesis-core genesis-core-oss
+
+# 2. Remove enterprise code
+rm -rf genesis-core-oss/src/enterprise/
+rm -rf genesis-core-oss/convex/enterprise/
+rm -rf genesis-core-oss/app/api/v1/
+
+# 3. Replace enterprise imports with stubs
+find genesis-core-oss -name "*.ts" -exec sed -i \
+  's|from ".*enterprise.*"|from "../stubs/enterprise"|g' {} \;
+
+# 4. Create enterprise stubs (throw "Enterprise feature")
+mkdir -p genesis-core-oss/src/stubs/
+cat > genesis-core-oss/src/stubs/enterprise.ts << 'EOF'
+export function requireEnterprise(feature: string): never {
+  throw new Error(
+    `${feature} is a Genesis Enterprise feature. ` +
+    `Visit https://aicoe.io/genesis to learn more.`
+  );
+}
+EOF
+
+# 5. Update package.json (remove private flag, add license)
+cd genesis-core-oss
+jq '.private = false | .license = "MIT"' package.json > tmp.json
+mv tmp.json package.json
+
+# 6. Add LICENSE file
+cp ../LICENSE genesis-core-oss/
+
+# 7. Validate no proprietary code leaked
+./scripts/validate-oss.sh
+
+# 8. Push to public repo
+cd genesis-core-oss
+git init
+git remote add origin https://github.com/AI-Centre-of-Excellence/genesis.git
+git add -A
+git commit -m "Genesis v4.0.0 — Open Source Release"
+git push -f origin main
+```
+
+### 27.3 Enterprise Gate Pattern
+
+Code that's enterprise-only uses a consistent gate pattern:
+
+```typescript
+// src/core/agents/execution.ts (OPEN SOURCE)
+import { requireEnterprise } from "../stubs/enterprise";
+
+export async function runAgent(config: AgentConfig): Promise<AgentResult> {
+  // Core agent execution — always available
+  const result = await executeAgent(config);
+  return result;
+}
+
+// convex/enterprise/orgs.ts (PROPRIETARY)
+import { requireEnterprise } from "../../src/stubs/enterprise";
+
+export const createOrganization = mutation({
+  args: { name: v.string(), plan: v.string() },
+  handler: async (ctx, args) => {
+    requireEnterprise("Organization Management");
+  },
+});
+```
+
+**The stub pattern ensures:**
+- Open source code compiles cleanly (no missing imports)
+- Enterprise features throw clear error messages
+- No proprietary code ever leaks to public repo
+- Users can upgrade to enterprise without changing code
+
+### 27.4 What Open Source Users See
+
+```
+genesis-core (open source)
+├── Full agent pipeline (20 agents + dynamic routing)
+├── Intent Router + DAG Planner
+├── Contract verification engine
+├── Skill system + Autonomous Skill Factory
+├── UltraContext (4-layer memory)
+├── Knowledge Graph
+├── RAG system (single-tenant)
+├── Voice intake (Ultravox)
+├── Frontend (dashboard, session viewer, artifact viewer)
+├── CLI tool
+└── Self-hosting guide (5 commands)
+
+genesis-enterprise (proprietary)
+├── Everything above, PLUS:
+├── Multi-tenant organizations
+├── Team management + RBAC
+├── Billing + usage metering
+├── External API gateway + webhooks
+├── Compliance mode (SOC2/HIPAA/GDPR)
+├── Multi-tenant RAG (per-org knowledge base)
+├── Custom branding + white-label
+├── SSO/SAML/OIDC
+├── Advanced analytics
+└── Priority support + SLA
+```
+
+### 27.5 Version Sync Strategy
+
+```
+PRIVATE REPO (main)              PUBLIC REPO (main)
+─────────────────               ─────────────────
+v4.0.0-dev (daily)      →       (not published)
+v4.0.0-rc.1 (weekly)    →       (not published)
+v4.0.0 (release)        →       v4.0.0 (published)
+v4.0.1 (patch)          →       v4.0.1 (published)
+v4.1.0-dev (daily)      →       (not published)
+```
+
+**Rules:**
+- Only stable releases are published to public repo
+- Release tags trigger automated OSS build + publish
+- Public repo is always behind private repo
+- Security patches are published immediately
+- Enterprise features are never in public repo
+
+---
+
+## 28. Agent Delegation Architecture: Deep Dive
+
+Agents can spawn sub-agents, which can spawn sub-sub-agents, with full context sharing and interaction.
+
+### 28.1 Delegation Hierarchy
+
+```
+ORCHESTRATOR (Root Agent)
+├── Worker Agent 1 (Level 1)
+│   ├── Sub-Worker 1.1 (Level 2)
+│   │   ├── Context: parent context + own task
+│   │   ├── Can read: parent state, shared state
+│   │   ├── Can write: own state, shared state
+│   │   └── Returns: result to Worker 1
+│   └── Sub-Worker 1.2 (Level 2)
+│       ├── Context: parent context + own task
+│       └── Returns: result to Worker 1
+│   ├── Merges results from 1.1 and 1.2
+│   └── Returns: merged result to Orchestrator
+│
+├── Worker Agent 2 (Level 1)
+│   ├── Sub-Worker 2.1 (Level 2)
+│   └── Sub-Worker 2.2 (Level 2)
+│   └── Returns: merged result to Orchestrator
+│
+├── Worker Agent 3 (Level 1) — runs in parallel with 1 and 2
+│   └── Returns: result to Orchestrator
+│
+└── Orchestrator merges all results
+    └── Returns: final output
+```
+
+### 28.2 Context Inheritance & Sharing
+
+Each spawned agent gets a **context stack** — inherited from parent, plus its own:
+
+```
+CONTEXT STACK (for Sub-Worker 1.1)
+├── Layer 4: Global Context (vendor KBs, compliance rules)
+├── Layer 3: Tenant Context (org preferences, history)
+├── Layer 2: Parent Context (Worker 1's task, decisions, state)
+├── Layer 1: Own Context (Sub-Worker 1.1's task, skills, memory)
+└── Layer 0: Shared State (readable/writable by all siblings)
+```
+
+**Context Rules:**
+- **Inherited (read-only):** Parent's task, decisions, upstream results
+- **Own (read-write):** Own task, own memory, own contract results
+- **Shared (read-write):** Shared state dict, accessible by all siblings
+- **Global (read-only):** Global context, tenant context
+
+### 28.3 Implementation
+
+```typescript
+// convex/agents/delegation.ts
+
+interface DelegationContext {
+  // Identity
+  delegationId: string;
+  parentAgentId: string;
+  childAgentId: string;
+  depth: number;                    // 1 or 2 (max)
+  rootWorkflowId: string;
+
+  // Context inheritance
+  inheritedContext: {
+    parentTask: string;
+    parentDecisions: Record<string, any>;
+    upstreamResults: Map<string, any>;
+  };
+
+  // Own context
+  ownContext: {
+    task: string;
+    skills: string[];
+    memory: AgentMemory[];
+    contracts: ContractDefinition[];
+  };
+
+  // Shared state (readable/writable by all siblings)
+  sharedState: Record<string, any>;
+
+  // Tools available to this depth
+  tools: {
+    available: string[];            // Tools this agent can use
+    canDelegate: boolean;           // Can spawn sub-agents?
+    canWriteShared: boolean;        // Can modify shared state?
+  };
+}
+
+// Orchestrator spawns workers
+export const delegateToWorkers = action({
+  args: {
+    orchestratorId: v.string(),
+    workflowId: v.id("workflows"),
+    tasks: v.array(v.object({
+      agentId: v.string(),
+      task: v.string(),
+      skills: v.array(v.string()),
+      dependencies: v.array(v.string()),  // Other worker IDs this depends on
+    })),
+    sharedState: v.optional(v.object({})),
+  },
+  handler: async (ctx, args) => {
+    const results = new Map<string, any>();
+    const sharedState = args.sharedState ?? {};
+
+    // 1. Build dependency graph
+    const dag = buildWorkerDag(args.tasks);
+
+    // 2. Execute workers in dependency order
+    for (const batch of dag.batches) {
+      // Workers in same batch run in parallel
+      const batchResults = await Promise.all(
+        batch.map(worker =>
+          executeWorker({
+            workerId: worker.agentId,
+            task: worker.task,
+            skills: worker.skills,
+            depth: 1,
+            parentContext: {
+              task: args.orchestratorId,
+              decisions: {},
+              upstreamResults: results,
+            },
+            sharedState,
+            workflowId: args.workflowId,
+          })
+        )
+      );
+
+      // 3. Collect results
+      for (const result of batchResults) {
+        results.set(result.workerId, result.output);
+      }
+    }
+
+    return { results: Object.fromEntries(results), sharedState };
+  },
+});
+
+// Worker can spawn sub-workers
+export const executeWorker = action({
+  args: {
+    workerId: v.string(),
+    task: v.string(),
+    skills: v.array(v.string()),
+    depth: v.number(),               // 1 or 2
+    parentContext: v.object({
+      task: v.string(),
+      decisions: v.any(),
+      upstreamResults: v.any(),
+    }),
+    sharedState: v.any(),
+    workflowId: v.id("workflows"),
+  },
+  handler: async (ctx, args) => {
+    // 1. Create agent with context
+    const agent = new Agent(components.agent, {
+      name: `Worker-${args.workerId}`,
+      instructions: buildInstructions(args),
+      tools: {
+        ...getToolsForDepth(args.depth),
+        // If depth < 2, can delegate further
+        delegateToSubWorker: args.depth < 2 ? delegateToSubWorker : undefined,
+        // Can read/write shared state
+        readSharedState: () => args.sharedState,
+        writeSharedState: (key, value) => {
+          args.sharedState[key] = value;
+        },
+        // Can read parent context
+        readParentContext: () => args.parentContext,
+      },
+    });
+
+    // 2. Execute task
+    const result = await agent.run(args.task);
+
+    // 3. Run contract verification
+    const contractResult = await verifyContract(args.workerId, result);
+
+    // 4. If contract fails, retry with feedback (max 3)
+    if (contractResult.status === "FAIL") {
+      for (let retry = 0; retry < 3; retry++) {
+        const retryResult = await agent.run(
+          `${args.task}\n\nPrevious attempt failed:\n${contractResult.failures}\n\nFix these issues.`
+        );
+        const recheck = await verifyContract(args.workerId, retryResult);
+        if (recheck.status === "PASS") {
+          return { workerId: args.workerId, output: retryResult, contract: "PASS" };
+        }
+      }
+      // After 3 failures, escalate
+      return {
+        workerId: args.workerId,
+        output: result,
+        contract: "FAIL",
+        failures: contractResult.failures,
+        escalated: true,
+      };
+    }
+
+    return { workerId: args.workerId, output: result, contract: "PASS" };
+  },
+});
+
+// Sub-worker spawning (Level 2)
+export const delegateToSubWorker = action({
+  args: {
+    parentWorkerId: v.string(),
+    task: v.string(),
+    skills: v.array(v.string()),
+  },
+  handler: async (ctx, args) => {
+    // Enforce max depth
+    const parentDepth = await getWorkerDepth(args.parentWorkerId);
+    if (parentDepth >= 2) {
+      throw new Error("Max delegation depth (2) reached. Cannot spawn sub-sub-worker.");
+    }
+
+    return executeWorker({
+      workerId: `${args.parentWorkerId}-sub-${Date.now()}`,
+      task: args.task,
+      skills: args.skills,
+      depth: parentDepth + 1,
+      parentContext: await getParentContext(args.parentWorkerId),
+      sharedState: await getSharedState(args.parentWorkerId),
+      workflowId: await getWorkflowId(args.parentWorkerId),
+    });
+  },
+});
+```
+
+### 28.4 Context Sharing Between Agents
+
+```typescript
+// Agents can share context in 3 ways:
+
+// 1. OUTPUT_KEY (Automatic)
+// Worker 1 writes: output_key = "architecture_decision"
+// Worker 2 reads: "{architecture_decision}" in prompt
+// Automatic via Convex session state
+
+// 2. SHARED STATE (Explicit)
+// Orchestrator creates shared state dict
+// All workers can read/write
+// Changes visible to all siblings
+await writeSharedState("techStack", {
+  frontend: "React",
+  backend: "Node.js",
+  database: "PostgreSQL",
+});
+const stack = await readSharedState("techStack");
+
+// 3. DIRECT MESSAGE (Worker-to-Worker)
+// Workers can send messages to siblings
+await sendMessage({
+  from: "worker-1",
+  to: "worker-2",
+  type: "question",
+  content: "What database did you recommend? I need it for the API design.",
+});
+const reply = await waitForReply("worker-1", "worker-2");
+```
+
+### 28.5 Orchestrator Pattern (Real-World Example)
+
+```
+USER: "Build me a HIPAA-compliant healthcare app with React frontend"
+
+ORCHESTRATOR receives task
+    ↓
+Spawns 4 workers in parallel:
+    ├── Worker 1: Research (what are current HIPAA requirements?)
+    ├── Worker 2: Use Cases (generate use cases for healthcare app)
+    ├── Worker 3: Compliance (HIPAA compliance requirements)
+    └── Worker 4: Tech Stack (React + what backend for HIPAA?)
+
+Workers 1-4 complete, return results
+    ↓
+Orchestrator merges results, spawns next batch:
+    ├── Worker 5: BRD (uses results from Workers 1-4)
+    │   └── Sub-Worker 5.1: HIPAA-specific BRD sections
+    │   └── Sub-Worker 5.2: Standard BRD sections
+    ├── Worker 6: Architecture (uses results from Workers 1-4)
+    │   └── Sub-Worker 6.1: AWS architecture for HIPAA
+    │   └── Sub-Worker 6.2: Security architecture
+    └── Worker 7: PRD (uses results from Workers 1-4)
+
+Workers 5-7 complete, return results
+    ↓
+Orchestrator spawns final batch:
+    ├── Worker 8: Test Cases (uses BRD from Worker 5)
+    ├── Worker 9: BOM (uses Architecture from Worker 6)
+    └── Worker 10: Implementation Plan (uses all)
+
+All workers complete
+    ↓
+Orchestrator merges all results → Final output
+    ↓
+Contract verification on all artifacts
+    ↓
+Human gate (if needed)
+    ↓
+Delivery
+```
+
+### 28.6 Delegation Safety Rules
+
+```typescript
+const DELEGATION_RULES = {
+  maxDepth: 2,                           // Orchestrator → Worker → Sub-Worker
+  maxWorkersPerOrchestrator: 10,          // Max 10 parallel workers
+  maxSubWorkersPerWorker: 5,              // Max 5 sub-workers per worker
+  maxTotalAgents: 50,                     // Max 50 agents per session
+  timeout: {
+    worker: 120_000,                      // 2 minutes per worker
+    subWorker: 60_000,                    // 1 minute per sub-worker
+    orchestrator: 600_000,                // 10 minutes total
+  },
+  tools: {
+    orchestrator: ["all"],                // Full tool access
+    worker: ["search", "read", "write", "delegate"],  // Can delegate
+    subWorker: ["search", "read"],        // Read-only, no delegation
+  },
+  context: {
+    canReadParent: true,                  // Always can read parent context
+    canWriteParent: false,                // Cannot modify parent state
+    canReadSiblings: true,                // Can read sibling results
+    canWriteShared: true,                 // Can modify shared state
+    canDelegate: (depth) => depth < 2,    // Only if depth allows
+  },
+};
+```
+
+---
+
+## 29. Additional Suggestions (Final Review)
+
+### 29.1 Agent Warm-Up Pool
+Pre-spawn common agents at system startup to reduce cold-start latency:
+```
+System starts → Pre-warm: Intent Router, Vision Agent, Use Cases Agent
+User starts session → Intent Router already warm → instant response
+```
+
+### 29.2 Smart Session Resume
+If a user closes their browser mid-session:
+- Session state preserved in Convex (durable workflow)
+- User returns → "Resume your session?" → continues from where they left off
+- No work lost, no restart needed
+
+### 29.3 Artifact Comparison
+Users can compare artifacts across sessions:
+- "How does this BRD compare to the one from last month?"
+- Side-by-side diff view
+- Highlight what changed, what's similar
+
+### 29.4 Company Knowledge Templates
+Companies can create reusable templates:
+- "Our BRDs always follow this format"
+- "Our architecture docs always include these sections"
+- Templates injected as skill templates
+- Ensures consistency across all sessions for that company
+
+### 29.5 Smart Defaults from History
+Returning users get smart defaults:
+- "Last time you used AWS for healthcare. Continue?"
+- Pre-fills domain, cloud provider, compliance from past sessions
+- Reduces setup time to zero for repeat users
+
+### 29.6 Cost Transparency
+Before session starts, show estimated cost:
+- "This session will use ~$1.50 of your $49 plan"
+- For PAYG: exact cost estimate
+- No surprises on the bill
+
+### 29.7 Graceful Degradation
+When something fails, don't crash — degrade:
+- Primary LLM down → fallback model
+- RAG slow → skip RAG, use agent without context
+- Contract verifier error → skip verification, flag as "unverified"
+- Webhook failed → retry 3x, then queue
+
+### 29.8 Multi-Language Support
+Voice intake in multiple languages:
+- English, Hindi, Spanish, French, German, Japanese, Chinese
+- Auto-detect language from voice
+- Artifacts generated in detected language
+- User can switch language mid-session
+
+### 29.9 Artifact Export Formats
+Export artifacts in multiple formats:
+- Markdown (default, in-app)
+- PDF (branded, for sharing)
+- DOCX (for Word users)
+- JSON (for API consumers)
+- HTML (for web embedding)
+- Confluence (for Atlassian users)
+
+### 29.10 Feedback Loop
+Every artifact has a feedback mechanism:
+- 👍/👎 quick feedback
+- "This section needs more detail" — specific feedback
+- Feedback feeds into agent memory
+- Improves future sessions automatically
+
+---
+
+## 30. Open Questions (Updated)
 
 1. ~~**Multi-tenant isolation**~~: Solved — org-scoped queries, tenant-isolated vector search, RBAC.
-
-2. ~~**Open source scope**~~: Solved — open core model (Section 22).
-
-3. **Stripe vs LemonSqueezy**: Which payment processor? Stripe is more mature but LemonSqueezy handles tax better for global SaaS.
-
-4. **API versioning**: v1 from day one, or start unversioned?
-
-5. **Free tier limits**: 5 sessions/month enough to demonstrate value? Or too generous?
-
-6. **Enterprise pricing**: $10K-50K/year range correct? Need market research.
-
-7. **Skill marketplace launch**: Open with platform launch, or add later?
-
-8. **CLI distribution**: npm package? Homebrew? Both?
+2. ~~**Open source scope**~~: Solved — open core model with automated OSS build.
+3. **Stripe vs LemonSqueezy**: Discuss with Srinivas. LemonSqueezy handles global tax better.
+4. ~~**API versioning**~~: Solved — v1 from day one.
+5. ~~**Free tier limits**~~: Solved — 5 sessions/month.
+6. **Enterprise pricing**: $10K-50K/year range. Need market research.
+7. ~~**Skill marketplace**~~: Solved — Agent-driven only (Autonomous Skill Factory).
+8. ~~**CLI distribution**~~: Solved — npm + Homebrew.
+9. **Claude CLI integration**: ACP protocol for triggering Genesis from Claude Code.
+10. **Agent delegation depth**: Currently max 2. Is 3 ever needed?
 
 ---
 
