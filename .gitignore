@@ -43,7 +43,7 @@ coverage/
 src/_generated/
 convex/_generated/
 
-# API Keys (local only)
+# API Keys (NEVER commit these)
 Ultravoxapikeys.txt
 UltraContextApiKeys.txt
-lesscredits.txt
+*.keys.txt
