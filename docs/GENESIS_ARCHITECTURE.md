@@ -1383,22 +1383,1143 @@ DEPLOYMENT:        Convex Cloud (managed) or Self-Hosted (open-source)
 
 ---
 
-## 17. Open Questions
+## 18. Multi-Tenant Organization Architecture
 
-1. **Skill versioning**: When a skill is updated, old sessions use old version. New sessions use new version. How to handle in-flight sessions?
+Genesis is a **multi-tenant platform** where organizations manage teams, control usage, and maintain isolated data.
 
-2. **Memory retention**: 90 days for session memories, indefinite for patterns. PII detection before save?
+### 18.1 Organization Hierarchy
 
-3. **DAG complexity**: Max number of nodes? Max parallel branches? Performance implications?
+```
+GENESIS PLATFORM
+├── Organization (Company)
+│   ├── Settings (name, logo, domain, billing)
+│   ├── Subscription (plan, limits, usage)
+│   ├── Team Admin
+│   │   ├── Manage members (invite, remove, roles)
+│   │   ├── View usage dashboard
+│   │   ├── Configure company preferences
+│   │   └── Manage API keys
+│   ├── Team Members
+│   │   ├── Role: Admin (full access)
+│   │   ├── Role: Editor (create sessions, edit artifacts)
+│   │   ├── Role: Viewer (read-only access)
+│   │   └── Role: API (programmatic access only)
+│   └── Projects
+│       ├── Sessions (voice/text conversations)
+│       ├── Artifacts (generated documents)
+│       ├── Knowledge Base (company-specific RAG)
+│       └── API Keys (for external integrations)
+└── Individual User (no org)
+    ├── Personal sessions
+    ├── Personal artifacts
+    └── Upgrade to Organization
+```
 
-4. **Cost per workflow**: Target <$10. How to optimize model selection?
+### 18.2 Schema: Organizations & Teams
 
-5. **Multi-tenant isolation**: How to ensure tenant A's data never leaks to tenant B?
+```typescript
+// convex/schema.ts — Organizations
+organizations: defineTable({
+  name: v.string(),                    // "Acme Corp"
+  slug: v.string(),                    // "acme-corp" (URL-friendly)
+  logo: v.optional(v.string()),
+  domain: v.optional(v.string()),      // "acme.com"
+  plan: v.union(
+    v.literal("free"),                 // 5 sessions/month, 1 user
+    v.literal("starter"),              // 50 sessions/month, 5 users
+    v.literal("growth"),               // 200 sessions/month, 20 users
+    v.literal("enterprise"),           // Unlimited, custom
+    v.literal("pay-as-you-go"),        // No limits, charged per use
+  ),
+  limits: v.object({
+    sessionsPerMonth: v.number(),      // 5, 50, 200, -1 (unlimited)
+    artifactsPerSession: v.number(),   // 20, 20, 20, 20
+    teamMembers: v.number(),           // 1, 5, 20, -1 (unlimited)
+    storageGb: v.number(),             // 1, 10, 50, 500
+    apiCallsPerMonth: v.number(),      // 0, 1000, 10000, -1 (unlimited)
+    concurrentSessions: v.number(),    // 1, 3, 10, 50
+  }),
+  usage: v.object({
+    sessionsThisMonth: v.number(),
+    artifactsThisMonth: v.number(),
+    apiCallsThisMonth: v.number(),
+    storageUsedGb: v.number(),
+  }),
+  billing: v.object({
+    stripeCustomerId: v.optional(v.string()),
+    billingEmail: v.string(),
+    paymentMethod: v.optional(v.string()),
+    nextBillingDate: v.optional(v.number()),
+    autoRenew: v.boolean(),
+  }),
+  settings: v.object({
+    defaultCloudProvider: v.optional(v.string()),
+    defaultCompliance: v.array(v.string()),
+    defaultDomain: v.optional(v.string()),
+    customBranding: v.optional(v.object({
+      primaryColor: v.string(),
+      logoUrl: v.string(),
+      companyName: v.string(),
+    })),
+  }),
+  createdAt: v.number(),
+  updatedAt: v.number(),
+})
+  .index("by_slug", ["slug"])
+  .index("by_domain", ["domain"])
 
-6. **Open source scope**: What's public? What's proprietary? Srinivas's Coca-Cola analogy.
+// Organization Members
+orgMembers: defineTable({
+  orgId: v.id("organizations"),
+  userId: v.id("users"),
+  role: v.union(
+    v.literal("admin"),      // Full org management
+    v.literal("editor"),     // Create sessions, edit artifacts
+    v.literal("viewer"),     // Read-only
+    v.literal("api"),        // Programmatic access only
+  ),
+  invitedBy: v.id("users"),
+  invitedAt: v.number(),
+  joinedAt: v.optional(v.number()),
+  status: v.union(
+    v.literal("invited"),
+    v.literal("active"),
+    v.literal("suspended"),
+    v.literal("removed"),
+  ),
+})
+  .index("by_org", ["orgId"])
+  .index("by_user", ["userId"])
+  .index("by_org_user", ["orgId", "userId"])
+```
+
+### 18.3 Admin Capabilities
+
+**Company Admin can:**
+- Invite/remove team members (up to plan limit)
+- Assign roles (admin, editor, viewer, api)
+- View company dashboard (sessions, artifacts, costs, usage trends)
+- Set company-wide preferences (default cloud provider, compliance, domain)
+- Manage API keys (create, revoke, set scopes)
+- View audit log (who did what, when)
+- Export all company data (GDPR compliance)
+- Set spending limits and alerts
+- Configure custom branding (enterprise plan)
+
+**Company Dashboard shows:**
+- Sessions this month (vs limit)
+- Artifacts generated (by type, by user)
+- API calls (by endpoint, by key)
+- Storage used
+- Cost breakdown (by user, by session, by model)
+- Team activity feed
+- Quality metrics (contract pass rate, user satisfaction)
+
+### 18.4 RBAC (Role-Based Access Control)
+
+```typescript
+const PERMISSIONS = {
+  admin: [
+    "org:manage", "org:billing", "org:members",
+    "session:create", "session:read", "session:delete",
+    "artifact:create", "artifact:read", "artifact:edit", "artifact:delete",
+    "api:key:create", "api:key:revoke", "api:call",
+    "knowledge:read", "knowledge:write",
+    "dashboard:view", "audit:view",
+  ],
+  editor: [
+    "session:create", "session:read",
+    "artifact:create", "artifact:read", "artifact:edit",
+    "api:call",
+    "knowledge:read",
+  ],
+  viewer: [
+    "session:read",
+    "artifact:read",
+    "knowledge:read",
+    "dashboard:view",
+  ],
+  api: [
+    "session:create",
+    "artifact:read",
+    "api:call",
+  ],
+};
+
+function hasPermission(role: string, permission: string): boolean {
+  return PERMISSIONS[role]?.includes(permission) ?? false;
+}
+```
+
+---
+
+## 19. Internal RAG (Retrieval Augmented Generation)
+
+Every organization gets a **Knowledge Base** — a searchable, embeddable store of all their documents, artifacts, and domain knowledge.
+
+### 19.1 What Gets Indexed
+
+```
+ORGANIZATION KNOWLEDGE BASE
+├── Past Artifacts (all generated documents)
+│   ├── Vision & Strategy documents
+│   ├── BRDs, PRDs, Architecture docs
+│   ├── Test Cases, BOMs, Implementation Plans
+│   └── Each artifact embedded + metadata tagged
+├── Uploaded Documents (user-provided)
+│   ├── PDFs, Word docs, Markdown files
+│   ├── Meeting transcripts
+│   ├── Requirements documents
+│   └── Reference materials
+├── Session Transcripts (voice conversations)
+│   ├── Full transcripts
+│   ├── Key decisions extracted
+│   └── Entity mentions tagged
+├── Company Knowledge (admin-curated)
+│   ├── Company standards and guidelines
+│   ├── Architecture decisions
+│   ├── Compliance requirements
+│   └── Domain-specific patterns
+└── Agent Memories (aggregated, anonymized)
+    ├── Patterns discovered across sessions
+    ├── What works for this company
+    └── Common gaps and solutions
+```
+
+### 19.2 RAG Architecture
+
+```typescript
+// convex/rag/indexer.ts — Index a document
+export const indexDocument = action({
+  args: {
+    orgId: v.id("organizations"),
+    sourceType: v.union(
+      v.literal("artifact"),       // Generated artifact
+      v.literal("upload"),         // User-uploaded document
+      v.literal("transcript"),     // Voice session transcript
+      v.literal("knowledge"),      // Admin-curated knowledge
+    ),
+    sourceId: v.string(),
+    content: v.string(),
+    metadata: v.object({
+      title: v.string(),
+      domain: v.optional(v.string()),
+      artifactType: v.optional(v.string()),
+      tags: v.array(v.string()),
+    }),
+  },
+  handler: async (ctx, args) => {
+    // 1. Chunk the document
+    const chunks = chunkDocument(args.content, {
+      maxTokens: 500,
+      overlap: 50,
+      strategy: "semantic",  // Split at paragraph/section boundaries
+    });
+
+    // 2. Embed each chunk
+    for (const chunk of chunks) {
+      const embedding = await embed(chunk.text);
+
+      // 3. Store in vector index
+      await ctx.db.insert("knowledgeChunks", {
+        orgId: args.orgId,
+        sourceType: args.sourceType,
+        sourceId: args.sourceId,
+        content: chunk.text,
+        embedding,
+        metadata: {
+          ...args.metadata,
+          chunkIndex: chunk.index,
+          startOffset: chunk.start,
+          endOffset: chunk.end,
+        },
+        createdAt: Date.now(),
+      });
+    }
+
+    // 4. Update usage
+    await ctx.runMutation(api.organizations.updateUsage, {
+      orgId: args.orgId,
+      field: "storageUsedGb",
+      add: estimateSizeGb(args.content),
+    });
+  },
+});
+
+// convex/rag/search.ts — Search the knowledge base
+export const searchKnowledge = action({
+  args: {
+    orgId: v.id("organizations"),
+    query: v.string(),
+    filters: v.optional(v.object({
+      sourceType: v.optional(v.string()),
+      domain: v.optional(v.string()),
+      artifactType: v.optional(v.string()),
+      dateRange: v.optional(v.object({
+        from: v.number(),
+        to: v.number(),
+      })),
+    })),
+    limit: v.optional(v.number()),
+  },
+  handler: async (ctx, args) => {
+    // 1. Embed the query
+    const queryEmbedding = await embed(args.query);
+
+    // 2. Vector search (tenant-isolated)
+    const results = await ctx.vectorSearch("knowledgeChunks", "by_embedding", {
+      vector: queryEmbedding,
+      limit: args.limit ?? 10,
+      filter: (q) => {
+        let filter = q.eq("orgId", args.orgId);
+        if (args.filters?.sourceType) {
+          filter = filter.and(q.eq("sourceType", args.filters.sourceType));
+        }
+        if (args.filters?.domain) {
+          filter = filter.and(q.eq("metadata.domain", args.filters.domain));
+        }
+        return filter;
+      },
+    });
+
+    // 3. Return results with relevance scores
+    return results.map(r => ({
+      content: r.content,
+      source: r.sourceType,
+      title: r.metadata.title,
+      relevance: r._score,
+      metadata: r.metadata,
+    }));
+  },
+});
+```
+
+### 19.3 RAG Integration with Agents
+
+Every agent automatically gets relevant context from the knowledge base:
+
+```typescript
+// In buildAgentContext()
+async function enrichWithRAG(agentId: string, query: string, orgId: string): Promise<string> {
+  // Search for relevant past artifacts and knowledge
+  const results = await searchKnowledge({
+    orgId,
+    query: `${agentId} ${query}`,
+    limit: 5,
+    filters: {
+      sourceType: "artifact",  // Prioritize past artifacts
+    },
+  });
+
+  if (results.length === 0) return "";
+
+  // Format for agent prompt
+  return `
+## Relevant Knowledge Base Results
+The following are relevant excerpts from your organization's knowledge base:
+
+${results.map((r, i) => `
+### [${i + 1}] ${r.title} (${r.source}, relevance: ${r.relevance.toFixed(2)})
+${r.content}
+`).join("\n---\n")}
+
+Use this context to inform your response, but do not copy directly.
+`;
+}
+```
+
+### 19.4 User-Facing RAG Features
+
+Users can search their knowledge base directly:
+
+- **"Find me the BRD we wrote for the healthcare app last month"**
+- **"What cloud provider did we use for the fintech project?"**
+- **"Show me all architecture documents that mention microservices"**
+- **"What compliance requirements did we document for HIPAA?"**
+
+The search UI shows:
+- Relevance-ranked results
+- Source type (artifact, upload, transcript, knowledge)
+- Preview with highlighted matches
+- Click to open full document
+- Filter by date, domain, artifact type
+
+---
+
+## 20. Billing & Usage Metering
+
+### 20.1 Pricing Tiers
+
+```
+┌─────────────────────────────────────────────────────────────────────┐
+│  GENESIS PRICING                                                     │
+├──────────────┬──────────────┬──────────────┬────────────────────────┤
+│  FREE        │  STARTER     │  GROWTH      │  ENTERPRISE            │
+│  $0/month    │  $49/month   │  $199/month  │  Custom                │
+├──────────────┼──────────────┼──────────────┼────────────────────────┤
+│  5 sessions  │  50 sessions │  200 sessions│  Unlimited sessions    │
+│  1 user      │  5 users     │  20 users    │  Unlimited users       │
+│  1 GB storage│  10 GB       │  50 GB       │  500 GB+               │
+│  No API      │  1K API calls│  10K API calls│ Unlimited API calls   │
+│  Basic skills│  All skills  │  All skills  │  Custom skills         │
+│  Community   │  Email       │  Priority    │  Dedicated support     │
+│  No RAG      │  Basic RAG   │  Full RAG    │  Custom RAG + KG       │
+│  No branding │  No branding │  No branding │  Custom branding       │
+│  No export   │  PDF export  │  All exports │  API + webhooks        │
+│  No compliance│ No compliance│ Basic compliance│ Full compliance    │
+└──────────────┴──────────────┴──────────────┴────────────────────────┘
+```
+
+### 20.2 Pay-As-You-Go Model
+
+For users who don't want a subscription:
+
+```
+PAY-AS-YOU-GO PRICING
+├── Session: $2 per session (includes 20 artifacts)
+├── Extra artifacts: $0.10 per artifact
+├── API call: $0.05 per call
+├── Storage: $0.50 per GB/month
+├── RAG query: $0.01 per query
+├── Premium model (Claude/GPT-4o): +$0.50 per session
+└── Compliance mode: +$1 per session
+```
+
+### 20.3 Usage Metering Schema
+
+```typescript
+// convex/schema.ts — Usage Tracking
+usageRecords: defineTable({
+  orgId: v.id("organizations"),
+  userId: v.id("users"),
+  type: v.union(
+    v.literal("session"),
+    v.literal("artifact"),
+    v.literal("api_call"),
+    v.literal("rag_query"),
+    v.literal("storage"),
+    v.literal("premium_model"),
+    v.literal("compliance_mode"),
+  ),
+  quantity: v.number(),
+  unitCost: v.number(),           // Cost per unit
+  totalCost: v.number(),          // quantity × unitCost
+  metadata: v.object({
+    sessionId: v.optional(v.string()),
+    agentId: v.optional(v.string()),
+    model: v.optional(v.string()),
+    endpoint: v.optional(v.string()),
+  }),
+  timestamp: v.number(),
+})
+  .index("by_org", ["orgId"])
+  .index("by_org_type", ["orgId", "type"])
+  .index("by_timestamp", ["timestamp"])
+
+// Monthly aggregation (for billing)
+usageSummaries: defineTable({
+  orgId: v.id("organizations"),
+  month: v.string(),              // "2026-04"
+  sessions: v.number(),
+  artifacts: v.number(),
+  apiCalls: v.number(),
+  ragQueries: v.number(),
+  storageGb: v.number(),
+  totalCost: v.number(),
+  planCost: v.number(),           // Subscription cost
+  overageCost: v.number(),        // Extra charges
+  breakdown: v.array(v.object({
+    type: v.string(),
+    quantity: v.number(),
+    cost: v.number(),
+  })),
+})
+  .index("by_org", ["orgId"])
+  .index("by_month", ["month"])
+```
+
+### 20.4 Billing Integration (Stripe)
+
+```typescript
+// convex/billing/stripe.ts
+export const createCheckoutSession = action({
+  args: {
+    orgId: v.id("organizations"),
+    plan: v.string(),
+  },
+  handler: async (ctx, args) => {
+    const org = await ctx.db.get(args.orgId);
+    const priceId = PLAN_PRICES[args.plan];
+
+    const session = await stripe.checkout.sessions.create({
+      customer: org.billing.stripeCustomerId,
+      mode: "subscription",
+      line_items: [{ price: priceId, quantity: 1 }],
+      success_url: `${SITE_URL}/billing/success`,
+      cancel_url: `${SITE_URL}/billing/cancel`,
+      metadata: { orgId: args.orgId },
+    });
+
+    return { url: session.url };
+  },
+});
+
+// Webhook handler for Stripe events
+export const handleStripeWebhook = action({
+  args: { event: v.string() },
+  handler: async (ctx, args) => {
+    const event = JSON.parse(args.event);
+
+    switch (event.type) {
+      case "invoice.paid":
+        // Update org plan, reset usage counters
+        await updateOrgPlan(event.data.object.customer);
+        break;
+      case "customer.subscription.deleted":
+        // Downgrade to free
+        await downgradeToFree(event.data.object.customer);
+        break;
+    }
+  },
+});
+```
+
+### 20.5 Spending Limits & Alerts
+
+```typescript
+// convex/billing/alerts.ts
+export const checkSpendingAlerts = cronJob({
+  schedule: "0 * * * *",  // Every hour
+  handler: async (ctx) => {
+    const orgs = await ctx.db.query("organizations").collect();
+
+    for (const org of orgs) {
+      const usage = org.usage;
+      const limits = org.limits;
+
+      // Check if usage is at 80% of limit
+      const sessionUsage = usage.sessionsThisMonth / limits.sessionsPerMonth;
+      if (sessionUsage >= 0.8 && limits.sessionsPerMonth !== -1) {
+        await sendAlert(org, "session", sessionUsage);
+      }
+
+      // Check pay-as-you-go spending
+      if (org.plan === "pay-as-you-go") {
+        const monthlyCost = await getMonthlyCost(org._id);
+        if (monthlyCost > (org.settings.spendingLimit ?? 1000)) {
+          await sendAlert(org, "spending", monthlyCost);
+          // Auto-pause if 2x over limit
+          if (monthlyCost > (org.settings.spendingLimit ?? 1000) * 2) {
+            await pauseOrg(org._id);
+          }
+        }
+      }
+    }
+  },
+});
+```
+
+---
+
+## 21. External API & Triggers
+
+Genesis exposes a **REST API** for external systems to trigger artifact generation programmatically.
+
+### 21.1 API Architecture
+
+```
+EXTERNAL SYSTEM
+    ↓
+POST /api/v1/sessions/trigger
+    ↓
+API Gateway (rate limiting, auth, validation)
+    ↓
+Session Created → DAG Planner → Agent Pipeline → Artifacts
+    ↓
+Webhook Callback (when complete)
+    ↓
+External System receives artifacts
+```
+
+### 21.2 API Endpoints
+
+```yaml
+# Genesis API v1
+
+# Authentication
+POST   /api/v1/auth/token              # Get API token (from API key)
+
+# Sessions
+POST   /api/v1/sessions                # Create session (voice/text)
+GET    /api/v1/sessions                # List sessions
+GET    /api/v1/sessions/{id}           # Get session details
+DELETE /api/v1/sessions/{id}           # Delete session
+
+# Session Trigger (main entry point)
+POST   /api/v1/sessions/trigger        # Trigger artifact generation
+  Body:
+    input_type: "text" | "voice_url" | "document_url"
+    content: string                     # Text or URL
+    domain: optional string             # Override domain detection
+    compliance: optional string[]       # Override compliance
+    cloud_provider: optional string     # Override cloud provider
+    artifacts: optional string[]        # Specific artifacts to generate
+    callback_url: optional string       # Webhook URL for completion
+    metadata: optional object           # Custom metadata
+
+# Artifacts
+GET    /api/v1/sessions/{id}/artifacts             # List artifacts
+GET    /api/v1/sessions/{id}/artifacts/{type}      # Get specific artifact
+GET    /api/v1/sessions/{id}/artifacts/{type}/raw  # Get raw content
+
+# Knowledge Base
+GET    /api/v1/knowledge/search        # Search knowledge base
+POST   /api/v1/knowledge/documents     # Upload document to KB
+GET    /api/v1/knowledge/documents     # List documents
+DELETE /api/v1/knowledge/documents/{id} # Remove document
+
+# Webhooks
+POST   /api/v1/webhooks                # Register webhook
+GET    /api/v1/webhooks                # List webhooks
+DELETE /api/v1/webhooks/{id}           # Remove webhook
+
+# Organization
+GET    /api/v1/org/usage               # Get usage stats
+GET    /api/v1/org/members             # List members
+GET    /api/v1/org/billing             # Get billing info
+
+# Health
+GET    /api/v1/health                  # Health check
+GET    /api/v1/status                  # System status
+```
+
+### 21.3 API Authentication
+
+```typescript
+// API Key → JWT Token flow
+// 1. User creates API key in dashboard
+// 2. API key is used to get a short-lived JWT token
+// 3. JWT token is used for all subsequent requests
+
+// POST /api/v1/auth/token
+// Headers: { "Authorization": "Bearer <api_key>" }
+// Response: { "token": "eyJ...", "expires_in": 3600 }
+
+// All subsequent requests use JWT:
+// Headers: { "Authorization": "Bearer <jwt_token>" }
+```
+
+### 21.4 Trigger API (Main Entry Point)
+
+```typescript
+// POST /api/v1/sessions/trigger
+interface TriggerRequest {
+  // Input
+  input_type: "text" | "voice_url" | "document_url";
+  content: string;  // Text content, or URL to voice/document
+
+  // Overrides (optional)
+  domain?: string;           // "healthcare", "fintech", "marketing"
+  compliance?: string[];     // ["HIPAA", "PCI-DSS"]
+  cloud_provider?: string;   // "aws", "gcp", "azure"
+
+  // Control (optional)
+  artifacts?: string[];      // ["vision", "brd", "architecture"] — specific only
+  callback_url?: string;     // Webhook URL for completion notification
+  metadata?: Record<string, any>;  // Custom metadata (passed through)
+
+  // Options (optional)
+  model_override?: string;   // Override default model
+  skip_human_gate?: boolean; // Auto-approve DAG (no human review)
+  priority?: "low" | "normal" | "high";  // Queue priority
+}
+
+interface TriggerResponse {
+  session_id: string;
+  status: "queued" | "processing" | "completed" | "failed";
+  estimated_completion: string;  // ISO timestamp
+  artifacts_url: string;         // URL to check artifact status
+  webhook_registered: boolean;
+}
+```
+
+### 21.5 Webhook System
+
+```typescript
+// Webhook payload when session completes
+interface WebhookPayload {
+  event: "session.completed" | "session.failed" | "artifact.ready";
+  session_id: string;
+  org_id: string;
+  timestamp: string;
+
+  // For session.completed
+  artifacts?: Array<{
+    type: string;          // "vision", "brd", "architecture"
+    status: string;        // "PASS", "FAIL"
+    download_url: string;  // Signed URL to download
+    format: string;        // "markdown", "pdf", "json"
+  }>;
+
+  // For session.failed
+  error?: {
+    code: string;
+    message: string;
+    failed_at: string;     // Which agent failed
+  };
+
+  // Metadata from trigger request
+  metadata?: Record<string, any>;
+}
+
+// Webhook registration
+// POST /api/v1/webhooks
+interface WebhookRegistration {
+  url: string;              // Callback URL
+  events: string[];         // ["session.completed", "session.failed"]
+  secret: string;           // For signature verification
+  org_id: string;
+}
+
+// Webhook signature verification
+// X-Genesis-Signature: sha256=<hmac_sha256(payload, secret)>
+```
+
+### 21.6 Rate Limiting
+
+```typescript
+const RATE_LIMITS = {
+  free: {
+    requests_per_minute: 0,      // No API access
+    requests_per_day: 0,
+  },
+  starter: {
+    requests_per_minute: 10,
+    requests_per_day: 1000,
+  },
+  growth: {
+    requests_per_minute: 60,
+    requests_per_day: 10000,
+  },
+  enterprise: {
+    requests_per_minute: 300,
+    requests_per_day: -1,        // Unlimited
+  },
+  "pay-as-you-go": {
+    requests_per_minute: 30,
+    requests_per_day: -1,        // Unlimited (billed per call)
+  },
+};
+```
+
+### 21.7 API Documentation (OpenAPI/Swagger)
+
+```yaml
+openapi: 3.0.0
+info:
+  title: Genesis API
+  version: 1.0.0
+  description: |
+    Genesis API enables programmatic access to the Genesis AI platform.
+    Generate SDLC artifacts from voice, text, or document input.
+    Trigger agent pipelines, search knowledge bases, and manage sessions.
+  contact:
+    name: AICOE Support
+    email: support@aicoe.io
+    url: https://aicoe.io
+
+servers:
+  - url: https://api.genesis.aicoe.io/v1
+    description: Production
+  - url: https://api-staging.genesis.aicoe.io/v1
+    description: Staging
+
+security:
+  - bearerAuth: []
+
+paths:
+  /sessions/trigger:
+    post:
+      summary: Trigger artifact generation
+      description: |
+        The main entry point for external integrations.
+        Send text, voice, or document input and receive generated artifacts.
+        Supports webhook callbacks for async processing.
+      tags: [Sessions]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/TriggerRequest'
+      responses:
+        '200':
+          description: Session created and processing started
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TriggerResponse'
+        '401':
+          description: Invalid API key
+        '429':
+          description: Rate limit exceeded
+        '500':
+          description: Internal server error
+
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+```
+
+---
+
+## 22. Open Source Strategy
+
+Genesis will be **open core** — a powerful open-source foundation with premium enterprise features.
+
+### 22.1 What's Open Source (MIT License)
+
+```
+OPEN SOURCE (genesis-core)
+├── Core Agent Pipeline
+│   ├── Intent Router
+│   ├── DAG Planner
+│   ├── Agent Execution Engine
+│   ├── Contract Verification Engine
+│   ├── Dynamic Skill Loader
+│   └── Agent Memory System
+├── Convex Schema & Functions
+│   ├── All database tables
+│   ├── All queries, mutations, actions
+│   └── Schema migrations
+├── Skill System
+│   ├── Skill SDK
+│   ├── Skill loader
+│   ├── All 20 built-in skills
+│   └── Skill template generator
+├── UltraContext
+│   ├── 4-layer context system
+│   ├── output_key pattern
+│   └── Context versioning
+├── Knowledge Graph
+│   ├── techSignals extraction
+│   ├── Compliance rules engine
+│   └── Constraint injection
+├── Frontend (Next.js)
+│   ├── Dashboard
+│   ├── Session viewer
+│   ├── Artifact viewer
+│   ├── DAG visualization
+│   └── Contract results UI
+├── CLI
+│   ├── `genesis init` — Initialize project
+│   ├── `genesis deploy` — Deploy to Convex
+│   ├── `genesis skill create` — Create new skill
+│   └── `genesis agent run` — Run agent locally
+└── Documentation
+    ├── Getting Started guide
+    ├── Architecture docs
+    ├── API reference
+    └── Skill development guide
+```
+
+### 22.2 What's Proprietary (Enterprise License)
+
+```
+PROPRIETARY (genesis-enterprise)
+├── Multi-Tenant Organization System
+│   ├── Organization management
+│   ├── Team/role management
+│   ├── Company dashboard
+│   └── Audit logging
+├── Billing & Usage Metering
+│   ├── Stripe integration
+│   ├── Usage tracking
+│   ├── Spending limits
+│   └── Invoice generation
+├── External API Gateway
+│   ├── REST API endpoints
+│   ├── Webhook system
+│   ├── Rate limiting
+│   └── API key management
+├── Compliance Mode
+│   ├── SOC2 audit logging
+│   ├── HIPAA PII detection
+│   ├── GDPR data management
+│   └── Encryption at rest
+├── Advanced RAG
+│   ├── Multi-tenant vector search
+│   ├── Document chunking pipeline
+│   ├── Semantic search UI
+│   └── Knowledge base management
+├── Custom Branding
+│   ├── White-label UI
+│   ├── Custom domains
+│   └── Custom email templates
+├── SSO & Enterprise Auth
+│   ├── SAML 2.0
+│   ├── OIDC
+│   └── SCIM provisioning
+├── Advanced Analytics
+│   ├── Cost analytics
+│   ├── Usage trends
+│   ├── Quality metrics
+│   └── Team performance
+└── Priority Support
+    ├── Dedicated account manager
+    ├── SLA guarantees
+    └── Custom integrations
+```
+
+### 22.3 How Companies Self-Host (Open Source)
+
+```bash
+# 1. Clone the repo
+git clone https://github.com/AI-Centre-of-Excellence/genesis-core.git
+cd genesis-core
+
+# 2. Install dependencies
+pnpm install
+
+# 3. Configure environment
+cp .env.example .env.local
+# Edit .env.local with:
+#   - Convex deployment URL
+#   - OpenRouter API key
+#   - Ultravox API key
+#   - Resend API key (for auth emails)
+
+# 4. Deploy Convex backend
+npx convex deploy
+
+# 5. Start the app
+pnpm run dev
+
+# That's it. Genesis is running on your infrastructure.
+```
+
+**Self-hosted users get:**
+- Full agent pipeline (20 agents + dynamic routing)
+- Contract verification
+- Skill system (create, load, verify)
+- UltraContext (4-layer memory)
+- Knowledge Graph
+- Voice intake (Ultravox)
+- All open-source features
+
+**They DON'T get (without enterprise license):**
+- Multi-tenant organizations
+- Billing/usage metering
+- External API gateway
+- Compliance mode
+- Custom branding
+- SSO/SAML
+- Priority support
+
+### 22.4 Revenue Model
+
+```
+REVENUE STREAMS
+├── 1. SaaS Subscriptions (Monthly/Annual)
+│   ├── Free: $0 (lead generation, community building)
+│   ├── Starter: $49/month (small teams)
+│   ├── Growth: $199/month (growing companies)
+│   └── Enterprise: Custom (large organizations)
+│
+├── 2. Pay-As-You-Go (Usage-Based)
+│   ├── Sessions: $2 each
+│   ├── API calls: $0.05 each
+│   ├── Storage: $0.50/GB/month
+│   └── Premium models: +$0.50/session
+│
+├── 3. Enterprise Licenses (Annual)
+│   ├── Self-hosted enterprise: $10K-50K/year
+│   ├── Includes: all proprietary features
+│   ├── Includes: priority support + SLA
+│   └── Includes: custom integrations
+│
+├── 4. Skill Marketplace (Commission)
+│   ├── Third-party skills: 30% commission
+│   ├── Premium skills by AICOE: 100% revenue
+│   └── Skill bundles: discounted packages
+│
+├── 5. Professional Services
+│   ├── Custom skill development: $5K-20K
+│   ├── Custom domain setup: $2K-10K
+│   ├── Training & onboarding: $1K-5K
+│   └── Integration consulting: $200/hour
+│
+└── 6. API Usage (Overage)
+    ├── Plan limit exceeded: per-unit overage
+    └── Premium features: per-use charges
+```
+
+### 22.5 Open Source Community Strategy
+
+**Community Building:**
+- GitHub Discussions for Q&A
+- Discord server for real-time chat
+- Monthly community calls
+- Contributor recognition program
+- "Good first issue" labels for new contributors
+
+**Contributing:**
+- Fork → Branch → PR workflow
+- CLA (Contributor License Agreement) required
+- Code review by AICOE team
+- Tests required for all changes
+- Documentation required for new features
+
+**Governance:**
+- AICOE maintains final decision on core
+- Community RFCs for major changes
+- Transparent roadmap (public GitHub Projects)
+- Regular release cycle (monthly patches, quarterly features)
+
+### 22.6 Competitive Positioning
+
+```
+                    OPEN SOURCE              PROPRIETARY
+                    ───────────              ───────────
+GENESIS             Full agent pipeline      Enterprise features
+                    Contract verification    Multi-tenant orgs
+                    Skill system             Billing & metering
+                    Knowledge Graph          External API
+                    UltraContext             Compliance mode
+                    Voice intake             Custom branding
+
+vs COMPETITORS:
+─────────────
+CrewAI              Agent framework only     No enterprise
+AutoGen             Research framework       No production
+LangChain           Tool orchestration       No agent system
+ADK (Google)        Python-only              No quality system
+```
+
+**Genesis's Moat:**
+1. **Voice-first** — No competitor has voice intake
+2. **Contract verification** — Deterministic quality, not probabilistic
+3. **Knowledge Graph** — Domain-aware, provider-specific
+4. **Flywheel** — Self-improving platform
+5. **Open core** — Community builds ecosystem, AICOE monetizes
+
+---
+
+## 23. Dependency Map
+
+Understanding what blocks what:
+
+```
+PHASE 1: DYNAMIC FOUNDATION
+├── Intent Router ─────────→ DAG Planner ─────→ Dynamic Skills
+│                              ↓                    ↓
+├── Convex Agent Component ──→ Contract Engine ─→ Human Gates
+│                              ↓
+└── DAG Planner ─────────────→ Graph Workflow Engine
+
+PHASE 2: AGENT INTELLIGENCE
+├── Agent Memory ──────→ output_key ──────→ UltraContext
+│                          ↓                    ↓
+├── Delegation ────────→ Inter-Agent ─────→ Agent Dashboard
+│
+└── RAG System ────────→ Knowledge Base ───→ Semantic Search
+
+PHASE 3: DOMAIN SWARMS
+├── Swarm Registry ────→ Dynamic Spawning ─→ Knowledge Graph
+│                          ↓                    ↓
+├── Marketing Swarm ───→ Domain UI ────────→ Tech Signal Review
+│
+└── Billing System ────→ Usage Metering ───→ Stripe Integration
+
+PHASE 4: FLYWHEEL + PLATFORM
+├── Gap Detection ────→ Demand Ranking ───→ Auto Skill Creation
+│                          ↓                    ↓
+├── Evaluation ───────→ Memory Consolidation → Skill Marketplace
+│
+├── External API ─────→ Webhook System ────→ API Documentation
+│
+└── Open Source ───────→ CLI Tools ─────────→ Community Building
+```
+
+### Critical Path (What Must Be Built First)
+
+```
+1. Convex Agent Component migration (blocks everything)
+2. Intent Router (blocks DAG Planner)
+3. DAG Planner (blocks Dynamic Skills, Graph Workflow)
+4. Contract Verification (blocks Human Gates, Self-Healing)
+5. Agent Memory (blocks RAG, Cross-Session Learning)
+6. Organization schema (blocks Billing, API, Admin)
+7. API Gateway (blocks External API, Webhooks)
+8. Billing (blocks Pay-As-You-Go, Usage Limits)
+```
+
+---
+
+## 24. Updated Task Board Summary
+
+| Phase | Focus | Tasks |
+|-------|-------|-------|
+| Phase 1 | Dynamic Foundation (Agent System) | 40 |
+| Phase 2 | Agent Intelligence (Memory + RAG) | 27 |
+| Phase 3 | Domain Swarms + Platform (Billing + API) | 35 |
+| Phase 4 | Flywheel + Open Source (CLI + Community) | 28 |
+| **Total** | | **130** |
+
+---
+
+## 25. Updated Technology Stack
+
+```
+BACKEND:           Convex (TypeScript, reactive, serverless)
+AGENT FRAMEWORK:   Convex Agent Component (@convex-dev/agents)
+WORKFLOW ENGINE:   Convex Workflow Component (@convex-dev/workflow)
+DATABASE:          Convex (built-in, reactive, with vector search)
+AUTH:              Convex Auth (built-in) + Magic Link (Resend)
+FILE STORAGE:      Convex File Storage (built-in)
+REAL-TIME:         Convex Reactive Subscriptions (built-in)
+TOOLS:             MCP (Model Context Protocol) + Custom
+MODELS:            OpenAI, Anthropic, Google, Ollama (via AI SDK)
+CLIENT LIBRARIES:  TypeScript, Python, Swift, Kotlin, Rust
+QUALITY:           Contract-Gated Verification (custom)
+LEARNING:          Flywheel + Gap Detection (custom)
+VOICE:             Ultravox + Llama 3.3 70B (existing)
+KNOWLEDGE:         UltraContext + Knowledge Graph (custom)
+RAG:               Convex Vector Search + custom chunking
+BILLING:           Stripe (subscriptions + usage-based)
+API:               Next.js API Routes (REST, OpenAPI 3.0)
+WEBHOOKS:          Custom webhook system with signature verification
+CLI:               Commander.js (genesis-cli package)
+DEPLOYMENT:        Convex Cloud (managed) or Self-Hosted (open-source)
+MONITORING:        Convex dashboard + custom analytics
+```
+
+---
+
+## 26. Open Questions (Updated)
+
+1. ~~**Multi-tenant isolation**~~: Solved — org-scoped queries, tenant-isolated vector search, RBAC.
+
+2. ~~**Open source scope**~~: Solved — open core model (Section 22).
+
+3. **Stripe vs LemonSqueezy**: Which payment processor? Stripe is more mature but LemonSqueezy handles tax better for global SaaS.
+
+4. **API versioning**: v1 from day one, or start unversioned?
+
+5. **Free tier limits**: 5 sessions/month enough to demonstrate value? Or too generous?
+
+6. **Enterprise pricing**: $10K-50K/year range correct? Need market research.
+
+7. **Skill marketplace launch**: Open with platform launch, or add later?
+
+8. **CLI distribution**: npm package? Homebrew? Both?
 
 ---
 
 *This document is the single source of truth for Genesis V4 architecture.*
 *All other documents (v2 plan, v4 roadmap, vision.md) are superseded by this.*
 *Last updated: 29 April 2026*
+
