@@ -1,146 +1,462 @@
-# Genesis v2 — Task Board & Contribution Guide
-
-## How We Work
-
-- **Main branch** = stable, always deployable
-- **Feature branches** = `feature/<description>` (e.g., `feature/contract-verification`)
-- **Pull requests** = all code goes through PR, Rohith reviews architecture, Sunil reviews UI/UX
-- **Daily updates** = email updates to each other on progress
-- **Weekly update to Srinivas** = milestone summary every Friday
-
-## Branch Naming
-
-```
-feature/contract-verification-engine
-feature/graph-workflow-dag
-feature/ultracontext-output-key
-feature/agent-memory-system
-feature/dag-review-approval-ui
-fix/context-dilution-bug
-refactor/actions-ts-to-agents
-```
+     1|# Genesis V4 — Task Board
+     2|
+     3|**Vision:** Dynamic Autonomous Agent Platform (NOT static pipeline improvement)
+     4|**Architecture:** See `docs/GENESIS_ARCHITECTURE.md` (single source of truth)
+     5|**Repo:** [AI-Centre-of-Excellence/genesis-core](https://github.com/AI-Centre-of-Excellence/genesis-core)
+     6|**Convex:** `dev:clean-bee-428` — [Dashboard](https://dashboard.convex.dev/d/clean-bee-428)
+     7|
+     8|---
+     9|
+    10|## How We Work
+    11|
+    12|- **Main branch** = stable, always deployable
+    13|- **Feature branches** = `feature/<description>` (e.g., `feature/intent-router`)
+    14|- **Pull requests** = all code goes through PR, Rohith reviews architecture, Sunil reviews UI/UX
+    15|- **Daily updates** = email updates to each other on progress
+    16|- **Weekly update to Srinivas** = milestone summary every Friday
+    17|- **Architecture doc** = `docs/GENESIS_ARCHITECTURE.md` is the single source of truth
+    18|
+    19|---
+    20|
+    21|## What We're Building (Not What We Had)
+    22|
+    23|**V3 (Current — Static):**
+    24|```
+    25|Voice → 20 fixed agents (always same 20) → 20 fixed documents → Done
+    26|Same pipeline for healthcare, fintech, software. No memory. No learning.
+    27|```
+    28|
+    29|**V4 (Target — Dynamic):**
+    30|```
+    31|Voice → Intent Router (what domain? what needs?)
+    32|  → DAG Planner (which agents? what skills? what order?)
+    33|    → Dynamic Agent Swarm (spawned by need, with memory + skills + contracts)
+    34|      → Contract Verification → FAIL → retry → PASS → next agent
+    35|      → Gap detected → log → auto-create skill
+    36|      → Human gate → approve/modify
+    37|      → Durable workflow → crash → resume
+    38|    → Domain-specific, quality-verified, traceable artifacts
+    39|  → Flywheel: session makes platform smarter
+    40|```
+    41|
+    42|---
+    43|
+    44|## Phase 1: Dynamic Foundation (Weeks 1-4)
+    45|
+    46|**Goal:** Replace static pipeline with dynamic agent system. Intent Router + DAG Planner + Dynamic Skills + Contract Verification.
+    47|
+    48|### 1.1 Intent Router
+    49|
+    50|| ID | Task | Owner | Status |
+    51||----|------|-------|--------|
+    52|| V4-001 | Build Intent Router agent (domain classification) | Rohith | ✅ |
+    53|| V4-002 | Domain detection: software, healthcare, fintech, marketing, legal, research | Rohith | ✅ |
+    54|| V4-003 | Confidence scoring (0-1) with fallback to generic swarm | Rohith | ✅ |
+    55|| V4-004 | Entity extraction: productName, targetAudience, compliance, cloudProvider | Rohith | ✅ |
+    56|| V4-005 | Domain correction UI (user can override detected domain) | Sunil | ☐ |
+    57|
+    58|### 1.2 DAG Planner
+    59|
+    60|| ID | Task | Owner | Status |
+    61||----|------|-------|--------|
+    62|| V4-006 | DAG Planner agent (compose workflow from intent + available agents) | Rohith | ✅ |
+    63|| V4-007 | Dynamic agent selection per domain (software=20 agents, marketing=7, etc.) | Rohith | ✅ |
+    64|| V4-008 | Gap detection (skills needed but not available) | Rohith | ✅ |
+    65|| V4-009 | DAG Review UI (user approves/modifies DAG before execution) | Sunil | ☐ |
+    66|| V4-010 | DAG rationale explanation (why these agents, this order) | Rohith | ✅ |
+    67|
+    68|### 1.3 Dynamic Skill System
+    69|
+    70|| ID | Task | Owner | Status |
+    71||----|------|-------|--------|
+    72|| V4-011 | Dynamic Skill Loader (load skills at runtime by domain + intent) | Rohith | ☐ |
+    73|| V4-012 | Skill Registry (database of all available skills with metadata) | Rohith | ☐ |
+    74|| V4-013 | Compliance skill loading (HIPAA, PCI-DSS, GDPR based on detected compliance) | Rohith | ☐ |
+    75|| V4-014 | Tenant-specific skill loading (user preferences → relevant skills) | Rohith | ☐ |
+    76|| V4-015 | Skill dependency resolution (skill A requires skill B) | Rohith | ☐ |
+    77|| V4-016 | Skill version management (old sessions use old version, new use new) | Rohith | ☐ |
+    78|
+    79|### 1.4 Contract Verification Engine
+    80|
+    81|| ID | Task | Owner | Status |
+    82||----|------|-------|--------|
+    83|| V4-017 | Requirement Extractor (extract REQ-IDs from problem statement) | Rohith | ✅ |
+    84|| V4-018 | Contract Definition format (YAML: must_address, structure, cross_references) | Rohith | ☐ |
+    85|| V4-019 | Contract Verifier (deterministic PASS/FAIL, no LLM) | Rohith | ☐ |
+    86|| V4-020 | Contract definitions for all 20 agents | Rohith | ☐ |
+    87|| V4-021 | Contract retry loop (max 3 → human gate) | Rohith | ☐ |
+    88|| V4-022 | Self-healing contracts (search agentMemories for past fixes) | Rohith | ☐ |
+    89|| V4-023 | Contract results UI (PASS/FAIL dashboard per artifact) | Sunil | ☐ |
+    90|
+    91|### 1.5 Convex Agent Component Migration
+    92|
+    93|| ID | Task | Owner | Status |
+    94||----|------|-------|--------|
+    95|| V4-024 | Migrate Vision & Strategy agent to Convex Agent Component | Sunil | ☐ |
+    96|| V4-025 | Migrate Use Cases agent | Sunil | ☐ |
+    97|| V4-026 | Migrate User Personas agent | Sunil | ☐ |
+    98|| V4-027 | Migrate BRD agent | Sunil | ☐ |
+    99|| V4-028 | Migrate PRD agent | Sunil | ☐ |
+   100|| V4-029 | Migrate remaining 15 agents | Sunil | ☐ |
+   101|| V4-030 | Agent definition pattern (name, model, instructions, tools) | Sunil | ☐ |
+   102|
+   103|### 1.6 Human Gates
+   104|
+   105|| ID | Task | Owner | Status |
+   106||----|------|-------|--------|
+   107|| V4-031 | DAG Approval Gate (before execution) | Sunil | ☐ |
+   108|| V4-032 | Contract Escalation Gate (after 3 failures) | Sunil | ☐ |
+   109|| V4-033 | Mid-Execution Checkpoint (at phase transitions) | Sunil | ☐ |
+   110|| V4-034 | Human Gate UI (review failures, provide guidance, skip/accept) | Sunil | ☐ |
+   111|
+   112|### 1.7 Graph Workflow Engine
+   113|
+   114|| ID | Task | Owner | Status |
+   115||----|------|-------|--------|
+   116|| V4-035 | Convex Workflow Component setup (@convex-dev/workflow) | Rohith | ☐ |
+   117|| V4-036 | DAG executor (walk DAG, run agents, verify contracts) | Rohith | ☐ |
+   118|| V4-037 | Partial resume (resume from failed node, not restart) | Rohith | ☐ |
+   119|| V4-038 | Parallel execution with dependency resolution | Rohith | ☐ |
+   120|| V4-039 | Conditional routing (domain-specific agent paths) | Rohith | ☐ |
+   121|| V4-040 | Workflow visualization UI (graph view of agent pipeline) | Sunil | ☐ |
+   122|
+   123|**Phase 1 Deliverables:**
+   124|- Intent Router classifies domain from voice/text input
+   125|- DAG Planner composes dynamic workflow per domain
+   126|- Skills load dynamically based on domain + compliance + preferences
+   127|- Every agent output verified by contracts (PASS/FAIL, deterministic)
+   128|- Failed outputs retry with feedback (max 3 → human gate)
+   129|- DAG review UI for human approval before execution
+   130|- Workflow survives crashes, resumes from failures
+   131|
+   132|---
+   133|
+   134|## Phase 2: Agent Intelligence (Weeks 5-8)
+   135|
+   136|**Goal:** Agents that remember, communicate, delegate, and learn.
+   137|
+   138|### 2.1 Agent Memory System
+   139|
+   140|| ID | Task | Owner | Status |
+   141||----|------|-------|--------|
+   142|| V4-041 | Agent Memory schema (session/pattern/feedback/contract-failure types) | Rohith | ☐ |
+   143|| V4-042 | Memory storage per agent per tenant | Rohith | ☐ |
+   144|| V4-043 | Memory search (keyword + semantic via Convex vector search) | Rohith | ☐ |
+   145|| V4-044 | Memory injection into agent prompts | Rohith | ☐ |
+   146|| V4-045 | Memory retention policy (90 days sessions, indefinite patterns) | Rohith | ☐ |
+   147|| V4-046 | PII detection before memory save | Rohith | ☐ |
+   148|
+   149|### 2.2 output_key Pattern
+   150|
+   151|| ID | Task | Owner | Status |
+   152||----|------|-------|--------|
+   153|| V4-047 | output_key declaration per agent | Rohith | ☐ |
+   154|| V4-048 | Auto-save agent output to session state | Rohith | ☐ |
+   155|| V4-049 | Variable reference in downstream agent prompts ({variable_name}) | Rohith | ☐ |
+   156|| V4-050 | State change tracking with delta bundling | Rohith | ☐ |
+   157|
+   158|### 2.3 Agent Delegation
+   159|
+   160|| ID | Task | Owner | Status |
+   161||----|------|-------|--------|
+   162|| V4-051 | Delegation framework (spawn sub-agents via Convex actions) | Rohith | ☐ |
+   163|| V4-052 | Max 2 levels deep (agent → subagent → sub-subagent) | Rohith | ☐ |
+   164|| V4-053 | Tool restriction for sub-agents (limited toolset) | Rohith | ☐ |
+   165|| V4-054 | Delegation result aggregation | Rohith | ☐ |
+   166|
+   167|### 2.4 Inter-Agent Communication
+   168|
+   169|| ID | Task | Owner | Status |
+   170||----|------|-------|--------|
+   171|| V4-055 | Upstream output validation protocol | Rohith | ☐ |
+   172|| V4-056 | Agent-to-agent feedback (reject + request regeneration) | Rohith | ☐ |
+   173|| V4-057 | Quality scoring of upstream output | Rohith | ☐ |
+   174|| V4-058 | Clarification requests (agent asks upstream for more detail) | Rohith | ☐ |
+   175|
+   176|### 2.5 UltraContext 4-Layer
+   177|
+   178|| ID | Task | Owner | Status |
+   179||----|------|-------|--------|
+   180|| V4-059 | Session Context (transcript, artifacts, state dict, decisions) | Rohith | ☐ |
+   181|| V4-060 | Tenant Context (preferences, history, branding, integrations) | Rohith | ☐ |
+   182|| V4-061 | Agent Context (skills, memory, contracts, tools) | Rohith | ☐ |
+   183|| V4-062 | Global Context (vendor catalogues, regulatory KBs, domain knowledge) | Rohith | ☐ |
+   184|| V4-063 | Context-aware agent execution (agents get full 4-layer context) | Rohith | ☐ |
+   185|
+   186|### 2.6 UI & Dashboards
+   187|
+   188|| ID | Task | Owner | Status |
+   189||----|------|-------|--------|
+   190|| V4-064 | Agent execution dashboard (status, timing, memory hits, contracts) | Sunil | ☐ |
+   191|| V4-065 | Memory visualization (what agents remember, per agent) | Sunil | ☐ |
+   192|| V4-066 | Agent trace viewer (full execution trace per agent) | Sunil | ☐ |
+   193|| V4-067 | Delegation tree view (parent → child agent hierarchy) | Sunil | ☐ |
+   194|
+   195|**Phase 2 Deliverables:**
+   196|- Agents remember across sessions (memory search + injection)
+   197|- Agents communicate (validate upstream, request fixes)
+   198|- Agents delegate (spawn sub-agents for parallel work)
+   199|- UltraContext provides full context at every layer
+   200|- Dashboard shows agent behavior, memory, traces
+   201|
+   202|---
+   203|
+   204|## Phase 3: Domain Swarms + Knowledge Graph (Weeks 9-12)
+   205|
+   206|**Goal:** Domain-specific agent swarms, not one-size-fits-all.
+   207|
+   208|### 3.1 Swarm Registry
+   209|
+   210|| ID | Task | Owner | Status |
+   211||----|------|-------|--------|
+   212|| V4-068 | Swarm Registry schema (swarms table in Convex) | Rohith | ☐ |
+   213|| V4-069 | Migrate 20 agents into Software Swarm config | Rohith | ☐ |
+   214|| V4-070 | YAML-based swarm definitions | Rohith | ☐ |
+   215|| V4-071 | Swarm configuration UI (browse, select, customize) | Sunil | ☐ |
+   216|
+   217|### 3.2 Dynamic Agent Spawning
+   218|
+   219|| ID | Task | Owner | Status |
+   220||----|------|-------|--------|
+   221|| V4-072 | Intent Router → Swarm selection logic | Rohith | ☐ |
+   222|| V4-073 | Dynamic agent instantiation from swarm config | Rohith | ☐ |
+   223|| V4-074 | Domain-specific agent injection (HIPAA agent for healthcare, PCI-DSS for fintech) | Rohith | ☐ |
+   224|| V4-075 | Agent parameterization (agents configured per domain) | Rohith | ☐ |
+   225|
+   226|### 3.3 Knowledge Graph
+   227|
+   228|| ID | Task | Owner | Status |
+   229||----|------|-------|--------|
+   230|| V4-076 | techSignals extraction (cloud provider, compliance, scale, integrations) | Rohith | ☐ |
+   231|| V4-077 | techSignals Convex table + UltraContext versioning | Rohith | ☐ |
+   232|| V4-078 | complianceRules Convex table (queryable by compliance × provider) | Rohith | ☐ |
+   233|| V4-079 | Constraint block injection into downstream agent prompts | Rohith | ☐ |
+   234|| V4-080 | Cloud service catalog (BOM-ready provider mappings) | Rohith | ☐ |
+   235|| V4-081 | Tech Signal Review UI (confirm/correct detected setup) | Sunil | ☐ |
+   236|| V4-082 | Stack preview UI (validate mapped stack before generation) | Sunil | ☐ |
+   237|
+   238|### 3.4 Marketing Swarm (First Non-Software Domain)
+   239|
+   240|| ID | Task | Owner | Status |
+   241||----|------|-------|--------|
+   242|| V4-083 | Market Research Agent (tools: web-search, competitor-analysis) | Rohith | ☐ |
+   243|| V4-084 | Audience Analysis Agent | Rohith | ☐ |
+   244|| V4-085 | Brand Strategy Agent | Rohith | ☐ |
+   245|| V4-086 | Content Strategy Agent | Rohith | ☐ |
+   246|| V4-087 | Campaign Planning Agent | Rohith | ☐ |
+   247|| V4-088 | Creative Generation Agent | Rohith | ☐ |
+   248|| V4-089 | Analytics & KPIs Agent | Rohith | ☐ |
+   249|| V4-090 | Marketing swarm skills + contracts | Rohith | ☐ |
+   250|| V4-091 | Marketing swarm UI (domain-specific artifact viewer) | Sunil | ☐ |
+   251|
+   252|### 3.5 Domain-Specific UI
+   253|
+   254|| ID | Task | Owner | Status |
+   255||----|------|-------|--------|
+   256|| V4-092 | Swarm visualization (see which agents are running for this domain) | Sunil | ☐ |
+   257|| V4-093 | Domain selector UI (user can pick domain or trust auto-detection) | Sunil | ☐ |
+   258|| V4-094 | Domain-specific artifact rendering (different layouts per domain) | Sunil | ☐ |
+   259|
+   260|**Phase 3 Deliverables:**
+   261|- Swarm Registry with Software + Marketing swarms
+   262|- Intent Router dynamically selects and spawns domain-specific agents
+   263|- Knowledge Graph extracts tech signals and injects constraints
+   264|- Compliance rules queryable at runtime
+   265|- Tech Signal Review UI for user confirmation
+   266|
+   267|---
+   268|
+   269|## Phase 4: Flywheel + Self-Improvement (Weeks 13-16)
+   270|
+   271|**Goal:** Platform gets smarter from every session.
+   272|
+   273|### 4.1 Gap Detection Engine
+   274|
+   275|| ID | Task | Owner | Status |
+   276||----|------|-------|--------|
+   277|| V4-095 | Gap detection during DAG planning (skills needed but not available) | Rohith | ☐ |
+   278|| V4-096 | Gap detection during execution (agent needs capability it doesn't have) | Rohith | ☐ |
+   279|| V4-097 | Gap logging to gapList Convex table | Rohith | ☐ |
+   280|| V4-098 | Gap categorization (skill, tool, knowledge, integration) | Rohith | ☐ |
+   281|
+   282|### 4.2 Demand Ranking
+   283|
+   284|| ID | Task | Owner | Status |
+   285||----|------|-------|--------|
+   286|| V4-099 | Demand score calculation (hit-count × priority) | Rohith | ☐ |
+   287|| V4-100 | Demand threshold for auto-creation (configurable) | Rohith | ☐ |
+   288|| V4-101 | Demand analytics (which gaps are most common) | Rohith | ☐ |
+   289|
+   290|### 4.3 Auto Skill Creation
+   291|
+   292|| ID | Task | Owner | Status |
+   293||----|------|-------|--------|
+   294|| V4-102 | Skill generation from gap (SKILL.md + template + contracts + refs) | Rohith | ☐ |
+   295|| V4-103 | Skill validation (generated skill must pass quality checks) | Rohith | ☐ |
+   296|| V4-104 | Skill registration (auto-add to skill registry) | Rohith | ☐ |
+   297|| V4-105 | Skill versioning (auto-created skills get version numbers) | Rohith | ☐ |
+   298|
+   299|### 4.4 Memory Consolidation
+   300|
+   301|| ID | Task | Owner | Status |
+   302||----|------|-------|--------|
+   303|| V4-106 | Nightly batch memory consolidation (Srinivas's requirement) | Rohith | ☐ |
+   304|| V4-107 | Pattern extraction from session memories | Rohith | ☐ |
+   305|| V4-108 | Confidence scoring for memories | Rohith | ☐ |
+   306|| V4-109 | Memory decay (old unused memories lose weight) | Rohith | ☐ |
+   307|
+   308|### 4.5 Evaluation Framework
+   309|
+   310|| ID | Task | Owner | Status |
+   311||----|------|-------|--------|
+   312|| V4-110 | Trajectory evaluation (did agents take right steps?) | Rohith | ☐ |
+   313|| V4-111 | Contract pass rate tracking per agent | Rohith | ☐ |
+   314|| V4-112 | Quality score per workflow | Rohith | ☐ |
+   315|| V4-113 | Cost tracking per agent per workflow | Rohith | ☐ |
+   316|
+   317|### 4.6 UI & Dashboards
+   318|
+   319|| ID | Task | Owner | Status |
+   320||----|------|-------|--------|
+   321|| V4-114 | Gap List UI (view, prioritize, manage gaps) | Sunil | ☐ |
+   322|| V4-115 | Skill Marketplace UI (browse, install, rate, version skills) | Sunil | ☐ |
+   323|| V4-116 | Evaluation Dashboard (quality metrics over time) | Sunil | ☐ |
+   324|| V4-117 | Cost Analytics Dashboard (by domain, provider, model) | Sunil | ☐ |
+   325|| V4-118 | Agent Performance Dashboard (duration, success rate, tokens) | Sunil | ☐ |
+   326|
+   327|**Phase 4 Deliverables:**
+   328|- Gap detection identifies missing capabilities automatically
+   329|- High-demand gaps trigger auto skill creation
+   330|- Nightly memory consolidation improves agent performance
+   331|- Evaluation framework tracks quality metrics
+   332|- Skill marketplace for browsing and managing skills
+   333|
+   334|---
+   335|
+   336|## Shared / Cross-Cutting Tasks
+   337|
+   338|| ID | Task | Owner | Status |
+   339||----|------|-------|--------|
+   340|| V4-119 | Testing framework (Vitest + Convex test helpers) | Shared | ☐ |
+   341|| V4-120 | CI/CD pipeline updates (GitHub Actions for V4) | Shared | ☐ |
+   342|| V4-121 | Environment variables update (new API keys, feature flags) | Shared | ☐ |
+   343|| V4-122 | Database migration (new tables: swarms, techSignals, complianceRules, etc.) | Shared | ☐ |
+   344|| V4-123 | Feature flags for gradual rollout | Shared | ☐ |
+   345|| V4-124 | Backward compatibility (no breaking changes to existing API) | Shared | ☐ |
+   346|| V4-125 | API documentation | Shared | ☐ |
+   347|| V4-126 | Performance targets: pipeline <5min, cost <$10, uptime 99.9% | Shared | ☐ |
+   348|
+   349|---
+   350|
+   351|## Performance Targets
+   352|
+   353|| Metric | Current (V3) | Target (V4) |
+   354||--------|-------------|-------------|
+   355|| Pipeline | 5.5 min (20 agents, fixed) | 3-5 min (dynamic, parallel) |
+   356|| Sandbox Startup | 2-5s (WebContainers) | 0s (keep WebContainers for now) |
+   357|| Cost per Workflow | Unknown | <$10 |
+   358|| Supported Domains | 1 (software) | 5+ (software, healthcare, fintech, marketing, legal, research) |
+   359|| Agent Memory | None | Per-agent, per-tenant, persistent |
+   360|| Quality Verification | None | Deterministic PASS/FAIL on every output |
+   361|| Learning | None | Flywheel (gap → skill → better) |
+   362|| Uptime | — | 99.9% (circuit breakers + durability) |
+   363|
+   364|---
+   365|
+   366|## Quick Stats
+   367|
+   368|| Category | Count |
+   369||----------|-------|
+   370|| Phase 1: Dynamic Foundation | 40 tasks |
+   371|| Phase 2: Agent Intelligence | 27 tasks |
+   372|| Phase 3: Domain Swarms + KG | 27 tasks |
+   373|| Phase 4: Flywheel + Self-Improvement | 24 tasks |
+   374|| Shared / Cross-Cutting | 8 tasks |
+   375|| **Total** | **126 tasks** |
+   376|
+   377|---
+   378|
+   379|## Architecture References
+   380|
+   381|- **Single Source of Truth**: `docs/GENESIS_ARCHITECTURE.md`
+   382|- **ADR-001**: Contract-Gated Quality Protocol (Accepted)
+   383|- **ADR-002**: Graph-Based Workflow Engine (Accepted)
+   384|- **ADR-003**: Flywheel Learning System (Accepted)
+   385|- **Knowledge Graph Plan**: `docs/roadmap/knowledge-graph-architecture-plan.md`
+   386|- **V2 Architecture (historical)**: `docs/genesis-architecture-plan-v2.md`
+   387|- **V4 Roadmap (historical)**: `docs/roadmap/v4-todo.md`
+   388|
+   389|> **Note:** The V2 architecture plan and V4 roadmap are historical documents. `GENESIS_ARCHITECTURE.md` is the current single source of truth. The V4 roadmap's 168 requirements have been consolidated into 126 tasks aligned with the dynamic agent architecture.
+   390|
+   391|---
+   392|
+   393|## Key Technical Decisions
+   394|
+   395|1. **Convex Agent Component** as base layer (not raw function calls)
+   396|2. **Convex Workflow Component** for durable DAG execution (not custom scheduler)
+   397|3. **ADK v2 patterns** adopted (graph workflow, loop agent, session.state) — NOT the framework
+   398|4. **Deterministic contracts** over probabilistic LLM scoring
+   399|5. **Dynamic skill loading** over hardcoded skill-to-agent mapping
+   400|6. **UltraContext 4-layer** for context management (session/tenant/agent/global)
+   401|7. **Max 2 delegation levels** to prevent infinite recursion
+   402|8. **Multi-model routing** (fast models for simple tasks, powerful for complex)
+   403|9. **Feature flags** for gradual rollout of each capability
+   404|10. **Backward compatibility** — existing V3 API continues to work
+   405|
+   406|---
+   407|
+   408|## Communication
+   409|
+   410|- **Daily**: Email updates on what we completed / blockers
+   411|- **Weekly**: Friday summary to Srinivas (hi@aicoe.io)
+   412|- **Code**: GitHub PRs with descriptions
+   413|- **Architecture**: All decisions documented in GENESIS_ARCHITECTURE.md + ADRs
+   414|- **Urgent**: Direct message
+   415|
+   416|---
+   417|
+   418|*Last updated: 29 April 2026*
+   419|*Architecture doc: `docs/GENESIS_ARCHITECTURE.md`*
+   420|
 
 ---
 
-## Project Status
+## ✅ Completed (April 29, 2026)
 
-| Item | Status | Details |
-|------|--------|---------|
-| **GitHub Repo** | ✅ Live | [AI-Centre-of-Excellence/genesis-core](https://github.com/AI-Centre-of-Excellence/genesis-core) |
-| **Convex Project** | ✅ Deployed | `dev:clean-bee-428` — [Dashboard](https://dashboard.convex.dev/d/clean-bee-428) |
-| **Convex URL** | ✅ Active | `https://clean-bee-428.eu-west-1.convex.cloud` |
-| **Schema** | ✅ Deployed | 37 tables (33 v1 + 4 v2) |
-| **Functions** | ✅ Working | 170+ Convex functions live |
-| **CI/CD** | ✅ Active | GitHub Actions on PRs |
-| **Stack** | ✅ Locked | Next.js 14 + Convex + TanStack + Tailwind |
+### Architecture Document
+- [x] Cleaned up GENESIS_ARCHITECTURE.md — removed duplicates, fixed numbering
+- [x] Renumbered sections 1-39 (sequential, no gaps)
+- [x] Added 9 new sections (31-39):
+  - Section 31: Cross-Artifact Consistency Engine (Layer E)
+  - Section 32: Debug & Observability Dashboard
+  - Section 33: Real-World Data Grounding
+  - Section 34: Prompt A/B Testing
+  - Section 35: Passive Feedback Collection
+  - Section 36: Regulatory Compliance Self-Reporting
+  - Section 37: Evaluation & Benchmark Framework
+  - Section 38: Wow Factor Features
+  - Section 39: Agent Orchestration Protocol
 
-### .env.local (for all developers)
+### Code — Intent Router (convex/intentRouter/)
+- [x] types.ts — Type definitions (Domain, IntentClassification, ExtractedEntities)
+- [x] domains.ts — 6 domain configs (software, healthcare, fintech, marketing, legal, research)
+- [x] entities.ts — Entity extraction (product name, compliance, tech stack, cloud provider)
+- [x] router.ts — Main classification logic (regex-based + LLM fallback)
+- [x] index.ts — Module exports
 
-```env
-CONVEX_DEPLOYMENT=dev:clean-bee-428
-NEXT_PUBLIC_CONVEX_URL=https://clean-bee-428.eu-west-1.convex.cloud
-NEXT_PUBLIC_CONVEX_SITE_URL=https://clean-bee-428.eu-west-1.convex.site
-```
+### Code — DAG Planner (convex/dagPlanner/)
+- [x] types.ts — Type definitions (DAG, DAGNode, DAGBatch, DAGGap)
+- [x] planner.ts — DAG composition (agent selection, dependency resolution, batch organization)
+- [x] executor.ts — DAG execution (parallel batches, retry logic, contract verification)
+- [x] index.ts — Module exports
 
-> ⚠️ **IMPORTANT:** Everyone uses the SAME Convex project (`clean-bee-428`). Do NOT create separate Convex projects.
+### Code — Cross-Artifact Consistency Engine (convex/consistency/)
+- [x] types.ts — Type definitions (ExtractedEntities, Contradiction, ConsistencyResult)
+- [x] engine.ts — Entity extraction, contradiction detection, consistency scoring
+- [x] index.ts — Module exports
 
----
-
-## PHASE 1: Foundation (Weeks 1-4)
-
-### Rohith's Tasks
-- [ ] P1-R1: Port voice pipeline (Ultravox, UltraContext, Auth, Skills)
-- [ ] P1-R2: Contract verification engine (requirements.yaml, verifier, retry loop)
-- [ ] P1-R3: REQ-ID traceability system
-- [ ] P1-R4: UltraContext output_key pattern per agent
-- [ ] P1-R5: Convex Agent Component integration (first 3 agents)
-- [ ] P1-R6: Two-Zone Doctrine enforcement (planning vs execution)
-
-### Sunil's Tasks
-- [x] P1-S1: Set up Convex dev environment ✅ *Completed Apr 28 — using clean-bee-428*
-- [x] P1-S2: Port existing Convex schema (37 tables) ✅ *Completed Apr 28*
-- [x] P1-S3: Port skill system (20 agent skill folders) ✅ *Completed Apr 28*
-- [ ] **P1-S4: Port validation system (XML, JSON, HTML, Mermaid)** ⬅️ *NEXT — Start immediately*
-- [ ] **P1-S5: Build contract verification status UI (PASS/FAIL dashboard)** ⬅️ *After S4*
-- [ ] **P1-S6: Port demo config and 5-phase conversation system** ⬅️ *After S5*
-
-### Shared Tasks
-- [x] P1-A1: Code review process setup ✅ *PR-based reviews, Rohith reviews architecture*
-- [ ] P1-A2: Testing framework (Vitest + Convex test helpers)
-- [x] P1-A3: CI/CD pipeline (GitHub Actions) ✅ *Active on PRs*
-
----
-
-## PHASE 2: Workflow (Weeks 5-8)
-
-### Rohith's Tasks
-- [ ] P2-R1: Graph-based DAG engine (WorkflowManager, step.runAction)
-- [ ] P2-R2: Conditional routing logic
-- [ ] P2-R3: Partial resume on failure
-- [ ] P2-R4: Parallel execution with dependency resolution
-
-### Sunil's Tasks
-- [ ] P2-S1: DAG review/approval UI (Srinivas requirement)
-- [ ] P2-S2: Workflow visualization (graph view of agent pipeline)
-- [ ] P2-S3: Agent execution dashboard (status, timing, outputs)
-- [ ] P2-S4: Human-in-the-loop approval interface
-
----
-
-## PHASE 3: Intelligence (Weeks 9-12)
-
-### Rohith's Tasks
-- [ ] P3-R1: Agent memory system (session/pattern/feedback types)
-- [ ] P3-R2: Nightly batch memory consolidation
-- [ ] P3-R3: Evaluation framework (trajectory eval)
-- [ ] P3-R4: Flywheel gap detection engine
-- [ ] P3-R5: Automatic skill creation from patterns
-
-### Sunil's Tasks
-- [ ] P3-S1: Memory visualization dashboard
-- [ ] P3-S2: Skill marketplace UI (browse, install, rate)
-- [ ] P3-S3: Gap detection alerts UI
-- [ ] P3-S4: Evaluation results dashboard
-
----
-
-## PHASE 4: Platform (Weeks 13-16)
-
-### Rohith's Tasks
-- [ ] P4-R1: SaaS infrastructure (multi-tenant)
-- [ ] P4-R2: Training pipeline
-- [ ] P4-R3: API design for external integrations
-
-### Sunil's Tasks
-- [ ] P4-S1: Landing page and marketing site
-- [ ] P4-S2: Admin panel
-- [ ] P4-S3: Onboarding flow
-- [ ] P4-S4: Billing/subscription UI
-
----
-
-## Communication
-
-- **Daily**: Email updates on what we completed / blockers
-- **Weekly**: Friday summary to Srinivas (hi@aicoe.io)
-- **Code**: GitHub PRs with descriptions
-- **Urgent**: Direct message
-
-## Key Files to Understand (from v1)
-
-| Priority | File | Purpose |
-|----------|------|---------|
-| 1 | `convex/actions.ts` | 20-agent pipeline (1282 lines) |
-| 2 | `convex/schema.ts` | 37 tables |
-| 3 | `convex/skills/skillLoader.ts` | Dynamic prompt loading |
-| 4 | `convex/lib/uc.ts` | UltraContext helpers |
-| 5 | `convex/lib/constants.ts` | Agent mappings, document titles |
-| 6 | `app/demo-config.ts` | 5-phase conversation, persona adaptation |
-
-## Code Standards
-
-- TypeScript strict mode
-- ESLint + Prettier
-- Meaningful commit messages: `feat:`, `fix:`, `refactor:`, `docs:`
-- All functions documented with JSDoc
-- Tests required for contract verification logic
+### Tests
+- [x] tests/intentRouter.test.ts — 17 tests (domain classification, entity extraction, full intent)
+- [x] tests/dagPlanner.test.ts — 6 tests (DAG composition, batching, gap detection)
+- [x] tests/consistency.test.ts — 11 tests (entity extraction, contradiction detection, scoring)
+- [x] **All 34 tests passing** ✅

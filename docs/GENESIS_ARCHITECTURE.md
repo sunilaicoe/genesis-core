@@ -1,9 +1,9 @@
 # Genesis V4 — Unified Architecture Document
 
-**Version:** 4.0 — Final
+**Version:** 4.1 — Cleaned & Complete
 **Date:** 29 April 2026
 **Authors:** Rohith Bollineni (CTO), Srinivas Karri (CEO)
-**Status:** Approved Architecture — Implementation Starting
+**Status:** Approved Architecture — Implementation In Progress
 
 ---
 
@@ -1428,6 +1428,24 @@ const skills = await ctx.db
 
 ---
 
+### 14.21 Agent Warm-Up Pool
+Pre-initialize frequently used agents to eliminate cold-start latency. Keep warm agents in memory with their context loaded.
+
+### 14.22 Smart Session Resume
+When a user returns within 24 hours, automatically resume from where they left off. Load previous artifacts, context, and decisions.
+
+### 14.23 Artifact Comparison
+Side-by-side comparison of artifacts from different sessions or different versions. Track changes over time.
+
+### 14.24 Company Knowledge Templates
+Pre-built templates for common document types per industry. Healthcare: HIPAA compliance docs. Fintech: PCI-DSS reports. Software: architecture decision records.
+
+### 14.25 Smart Defaults from History
+Learn from past sessions to pre-fill fields. If user always chooses AWS, default to AWS. If user prefers detailed PRDs, generate detailed by default.
+
+### 14.26 Graceful Degradation
+When an agent fails, don't block the entire workflow. Skip the failed agent, note the gap, continue with remaining agents. User can retry the failed agent later.
+
 ## 15. Technology Stack
 
 ```
@@ -1450,7 +1468,7 @@ DEPLOYMENT:        Convex Cloud (managed) or Self-Hosted (open-source)
 
 ---
 
-## 17. Competitive Advantages (What ADK Doesn't Have)
+## 16. Competitive Advantages (What ADK Doesn't Have)
 
 | Capability | Genesis V4 | Google ADK v2 | Industry Standard |
 |-----------|-----------|---------------|-------------------|
@@ -1467,7 +1485,7 @@ DEPLOYMENT:        Convex Cloud (managed) or Self-Hosted (open-source)
 
 ---
 
-## 18. Multi-Tenant Organization Architecture
+## 17. Multi-Tenant Organization Architecture
 
 Genesis is a **multi-tenant platform** where organizations manage teams, control usage, and maintain isolated data.
 
@@ -1637,7 +1655,7 @@ function hasPermission(role: string, permission: string): boolean {
 
 ---
 
-## 19. Internal RAG (Retrieval Augmented Generation)
+## 18. Internal RAG (Retrieval Augmented Generation)
 
 Every organization gets a **Knowledge Base** — a searchable, embeddable store of all their documents, artifacts, and domain knowledge.
 
@@ -1830,7 +1848,7 @@ The search UI shows:
 
 ---
 
-## 20. Billing & Usage Metering
+## 19. Billing & Usage Metering
 
 ### 20.1 Pricing Tiers
 
@@ -2005,7 +2023,7 @@ export const checkSpendingAlerts = cronJob({
 
 ---
 
-## 21. External API & Triggers
+## 20. External API & Triggers
 
 Genesis exposes a **REST API** for external systems to trigger artifact generation programmatically.
 
@@ -2260,242 +2278,7 @@ components:
 
 ---
 
-## 22. Open Source Strategy
-
-Genesis will be **open core** — a powerful open-source foundation with premium enterprise features.
-
-### 22.1 What's Open Source (MIT License)
-
-```
-OPEN SOURCE (genesis-core)
-├── Core Agent Pipeline
-│   ├── Intent Router
-│   ├── DAG Planner
-│   ├── Agent Execution Engine
-│   ├── Contract Verification Engine
-│   ├── Dynamic Skill Loader
-│   └── Agent Memory System
-├── Convex Schema & Functions
-│   ├── All database tables
-│   ├── All queries, mutations, actions
-│   └── Schema migrations
-├── Skill System
-│   ├── Skill SDK
-│   ├── Skill loader
-│   ├── All 20 built-in skills
-│   ├── Skill template generator
-│   └── Autonomous Skill Factory (creator, tester, improver, curator agents)
-├── UltraContext
-│   ├── 4-layer context system
-│   ├── output_key pattern
-│   └── Context versioning
-├── Knowledge Graph
-│   ├── techSignals extraction
-│   ├── Compliance rules engine
-│   └── Constraint injection
-├── Frontend (Next.js)
-│   ├── Dashboard
-│   ├── Session viewer
-│   ├── Artifact viewer
-│   ├── DAG visualization
-│   └── Contract results UI
-├── CLI
-│   ├── `genesis init` — Initialize project
-│   ├── `genesis deploy` — Deploy to Convex
-│   ├── `genesis skill create` — Create new skill
-│   └── `genesis agent run` — Run agent locally
-└── Documentation
-    ├── Getting Started guide
-    ├── Architecture docs
-    ├── API reference
-    └── Skill development guide
-```
-
-### 22.2 What's Proprietary (Enterprise License)
-
-```
-PROPRIETARY (genesis-enterprise)
-├── Multi-Tenant Organization System
-│   ├── Organization management
-│   ├── Team/role management
-│   ├── Company dashboard
-│   └── Audit logging
-├── Billing & Usage Metering
-│   ├── Stripe integration
-│   ├── Usage tracking
-│   ├── Spending limits
-│   └── Invoice generation
-├── External API Gateway
-│   ├── REST API endpoints
-│   ├── Webhook system
-│   ├── Rate limiting
-│   └── API key management
-├── Compliance Mode
-│   ├── SOC2 audit logging
-│   ├── HIPAA PII detection
-│   ├── GDPR data management
-│   └── Encryption at rest
-├── Advanced RAG
-│   ├── Multi-tenant vector search
-│   ├── Document chunking pipeline
-│   ├── Semantic search UI
-│   └── Knowledge base management
-├── Custom Branding
-│   ├── White-label UI
-│   ├── Custom domains
-│   └── Custom email templates
-├── SSO & Enterprise Auth
-│   ├── SAML 2.0
-│   ├── OIDC
-│   └── SCIM provisioning
-├── Advanced Analytics
-│   ├── Cost analytics
-│   ├── Usage trends
-│   ├── Quality metrics
-│   └── Team performance
-└── Priority Support
-    ├── Dedicated account manager
-    ├── SLA guarantees
-    └── Custom integrations
-```
-
-### 22.3 How Companies Self-Host (Open Source)
-
-```bash
-# 1. Clone the repo
-git clone https://github.com/AI-Centre-of-Excellence/genesis-core.git
-cd genesis-core
-
-# 2. Install dependencies
-pnpm install
-
-# 3. Configure environment
-cp .env.example .env.local
-# Edit .env.local with:
-#   - Convex deployment URL
-#   - OpenRouter API key
-#   - Ultravox API key
-#   - Resend API key (for auth emails)
-
-# 4. Deploy Convex backend
-npx convex deploy
-
-# 5. Start the app
-pnpm run dev
-
-# That's it. Genesis is running on your infrastructure.
-```
-
-**Self-hosted users get:**
-- Full agent pipeline (20 agents + dynamic routing)
-- Contract verification
-- Skill system (create, load, verify)
-- UltraContext (4-layer memory)
-- Knowledge Graph
-- Voice intake (Ultravox)
-- All open-source features
-
-**They DON'T get (without enterprise license):**
-- Multi-tenant organizations
-- Billing/usage metering
-- External API gateway
-- Compliance mode
-- Custom branding
-- SSO/SAML
-- Priority support
-
-### 22.4 Revenue Model
-
-```
-REVENUE STREAMS
-├── 1. SaaS Subscriptions (Monthly/Annual)
-│   ├── Free: $0 (lead generation, community building)
-│   ├── Starter: $49/month (small teams)
-│   ├── Growth: $199/month (growing companies)
-│   └── Enterprise: Custom (large organizations)
-│
-├── 2. Pay-As-You-Go (Usage-Based)
-│   ├── Sessions: $2 each
-│   ├── API calls: $0.05 each
-│   ├── Storage: $0.50/GB/month
-│   └── Premium models: +$0.50/session
-│
-├── 3. Enterprise Licenses (Annual)
-│   ├── Self-hosted enterprise: $10K-50K/year
-│   ├── Includes: all proprietary features
-│   ├── Includes: priority support + SLA
-│   └── Includes: custom integrations
-│
-├── 4. Skill Library (Included in Plans)
-│   ├── All skills built by AICOE agents
-│   ├── Included in all plans (free through enterprise)
-│   ├── Differentiator: "100+ AI-built skills, continuously improving"
-│   └── No revenue share needed (our agents, our IP)
-│
-├── 5. Professional Services
-│   ├── Custom skill development: $5K-20K
-│   ├── Custom domain setup: $2K-10K
-│   ├── Training & onboarding: $1K-5K
-│   └── Integration consulting: $200/hour
-│
-└── 6. API Usage (Overage)
-    ├── Plan limit exceeded: per-unit overage
-    └── Premium features: per-use charges
-```
-
-### 22.5 Open Source Community Strategy
-
-**Community Building:**
-- GitHub Discussions for Q&A
-- Discord server for real-time chat
-- Monthly community calls
-- Contributor recognition program
-- "Good first issue" labels for new contributors
-
-**Contributing:**
-- Fork → Branch → PR workflow
-- CLA (Contributor License Agreement) required
-- Code review by AICOE team
-- Tests required for all changes
-- Documentation required for new features
-
-**Governance:**
-- AICOE maintains final decision on core
-- Community RFCs for major changes
-- Transparent roadmap (public GitHub Projects)
-- Regular release cycle (monthly patches, quarterly features)
-
-### 22.6 Competitive Positioning
-
-```
-                    OPEN SOURCE              PROPRIETARY
-                    ───────────              ───────────
-GENESIS             Full agent pipeline      Enterprise features
-                    Contract verification    Multi-tenant orgs
-                    Skill system             Billing & metering
-                    Knowledge Graph          External API
-                    UltraContext             Compliance mode
-                    Voice intake             Custom branding
-
-vs COMPETITORS:
-─────────────
-CrewAI              Agent framework only     No enterprise
-AutoGen             Research framework       No production
-LangChain           Tool orchestration       No agent system
-ADK (Google)        Python-only              No quality system
-```
-
-**Genesis's Moat:**
-1. **Voice-first** — No competitor has voice intake
-2. **Contract verification** — Deterministic quality, not probabilistic
-3. **Knowledge Graph** — Domain-aware, provider-specific
-4. **Flywheel** — Self-improving platform
-5. **Autonomous Skill Factory** — 24/7 agents building and improving skills
-6. **Open core** — Community builds ecosystem, AICOE monetizes enterprise
-
----
-
-## 23. Dependency Map
+## 21. Dependency Map
 
 Understanding what blocks what:
 
@@ -2546,47 +2329,7 @@ PHASE 4: FLYWHEEL + PLATFORM
 
 ---
 
-## 24. Updated Task Board Summary
-
-| Phase | Focus | Tasks |
-|-------|-------|-------|
-| Phase 1 | Dynamic Foundation (Agent System) | 40 |
-| Phase 2 | Agent Intelligence (Memory + RAG) | 27 |
-| Phase 3 | Domain Swarms + Platform (Billing + API) | 35 |
-| Phase 4 | Flywheel + Open Source (CLI + Community) | 28 |
-| **Total** | | **130** |
-
----
-
-## 25. Updated Technology Stack
-
-```
-BACKEND:           Convex (TypeScript, reactive, serverless)
-AGENT FRAMEWORK:   Convex Agent Component (@convex-dev/agents)
-WORKFLOW ENGINE:   Convex Workflow Component (@convex-dev/workflow)
-DATABASE:          Convex (built-in, reactive, with vector search)
-AUTH:              Convex Auth (built-in) + Magic Link (Resend)
-FILE STORAGE:      Convex File Storage (built-in)
-REAL-TIME:         Convex Reactive Subscriptions (built-in)
-TOOLS:             MCP (Model Context Protocol) + Custom
-MODELS:            OpenAI, Anthropic, Google, Ollama (via AI SDK)
-CLIENT LIBRARIES:  TypeScript, Python, Swift, Kotlin, Rust
-QUALITY:           Contract-Gated Verification (custom)
-LEARNING:          Flywheel + Gap Detection (custom)
-VOICE:             Ultravox + Llama 3.3 70B (existing)
-KNOWLEDGE:         UltraContext + Knowledge Graph (custom)
-RAG:               Convex Vector Search + custom chunking
-BILLING:           Stripe (subscriptions + usage-based)
-API:               Next.js API Routes (REST, OpenAPI 3.0)
-WEBHOOKS:          Custom webhook system with signature verification
-CLI:               Commander.js (genesis-cli package)
-DEPLOYMENT:        Convex Cloud (managed) or Self-Hosted (open-source)
-MONITORING:        Convex dashboard + custom analytics
-```
-
----
-
-## 27. Repository Strategy: Open Core + Private Monorepo
+## 22. Repository Strategy: Open Core + Private Monorepo
 
 Genesis uses a **single private monorepo** as the source of truth, with an automated build step that publishes the open source version.
 
@@ -2784,7 +2527,17 @@ v4.1.0-dev (daily)      →       (not published)
 
 ---
 
-## 28. Agent Delegation Architecture: Deep Dive
+### 27.6 Revenue Model
+- **Free**: $0/month — 5 sessions, 1 user, basic features
+- **Starter**: $49/month — 50 sessions, 5 users, all features
+- **Growth**: $199/month — 200 sessions, 20 users, priority support
+- **Enterprise**: Custom — unlimited, SLA, dedicated support
+- **Pay-As-You-Go**: $2/session — no subscription, charged per use
+
+### 27.7 Competitive Positioning
+Genesis is the only platform that combines voice-first intake, dynamic agent orchestration, deterministic quality verification, and self-learning capabilities. Unlike static pipeline tools, Genesis adapts its workflow to each specific problem.
+
+## 23. Agent Delegation Architecture: Deep Dive
 
 Agents can spawn sub-agents, which can spawn sub-sub-agents, with full context sharing and interaction.
 
@@ -3095,69 +2848,7 @@ Delivery
 
 ```typescript
 const DELEGATION_RULES = {
-  maxDepth: 2,                           // Orchestrator → Worker → Sub-Worker
-  maxWorkersPerOrchestrator: 10,          // Max 10 parallel workers
-  maxSubWorkersPerWorker: 5,              // Max 5 sub-workers per worker
-  maxTotalAgents: 50,                     // Max 50 agents per session
-  timeout: {
-    worker: 120_000,                      // 2 minutes per worker
-    subWorker: 60_000,                    // 1 minute per sub-worker
-    orchestrator: 600_000,                // 10 minutes total
-  },
-  tools: {
-    orchestrator: ["all"],                // Full tool access
-    worker: ["search", "read", "write", "delegate"],  // Can delegate
-    subWorker: ["search", "read"],        // Read-only, no delegation
-  },
-  context: {
-    canReadParent: true,                  // Always can read parent context
-    canWriteParent: false,                // Cannot modify parent state
-    canReadSiblings: true,                // Can read sibling results
-    canWriteShared: true,                 // Can modify shared state
-    canDelegate: (depth) => depth < 2,    // Only if depth allows
-  },
-};
-```
-
----
-
-## 29. Additional Suggestions (Final Review)
-
-### 29.1 Agent Warm-Up Pool
-Pre-spawn common agents at system startup to reduce cold-start latency:
-```
-System starts → Pre-warm: Intent Router, Vision Agent, Use Cases Agent
-User starts session → Intent Router already warm → instant response
-```
-
-### 29.2 Smart Session Resume
-If a user closes their browser mid-session:
-- Session state preserved in Convex (durable workflow)
-- User returns → "Resume your session?" → continues from where they left off
-- No work lost, no restart needed
-
-### 29.3 Artifact Comparison
-Users can compare artifacts across sessions:
-- "How does this BRD compare to the one from last month?"
-- Side-by-side diff view
-- Highlight what changed, what's similar
-
-### 29.4 Company Knowledge Templates
-Companies can create reusable templates:
-- "Our BRDs always follow this format"
-- "Our architecture docs always include these sections"
-- Templates injected as skill templates
-- Ensures consistency across all sessions for that company
-
-### 29.5 Smart Defaults from History
-Returning users get smart defaults:
-- "Last time you used AWS for healthcare. Continue?"
-- Pre-fills domain, cloud provider, compliance from past sessions
-- Reduces setup time to zero for repeat users
-
-### 29.6 Cost Transparency
-Before session starts, show estimated cost:
-- "This session will use ~$1.50 of your $49 plan"
+  maxDepth: 2,                           // Orchestrator → Worker n"
 - For PAYG: exact cost estimate
 - No surprises on the bill
 
@@ -3193,7 +2884,7 @@ Every artifact has a feedback mechanism:
 
 ---
 
-## 31. Onboarding Flows — The First Impression
+## 24. Onboarding Flows — The First Impression
 
 Genesis onboarding follows the proven 14-screen psychological framework from top-converting subscription apps (Mob, Headspace, Noom, Duolingo). The key insight: **let users experience the core value before asking them to commit.**
 
@@ -3425,7 +3116,7 @@ ARTIFACT VIEWER
 
 ---
 
-## 32. User Journey Map — Complete Flow
+## 25. User Journey Map — Complete Flow
 
 ### 32.1 First-Time User Journey
 
@@ -3498,7 +3189,7 @@ SEARCHES KNOWLEDGE BASE
 
 ---
 
-## 33. Production Deployment Architecture
+## 26. Production Deployment Architecture
 
 ### 33.1 Infrastructure
 
@@ -3565,7 +3256,7 @@ PRODUCTION
 
 ---
 
-## 34. Error Handling Strategy
+## 27. Error Handling Strategy
 
 ### 34.1 Error Categories & Responses
 
@@ -3634,7 +3325,7 @@ const USER_ERROR_MESSAGES = {
 
 ---
 
-## 35. Monitoring & Alerting
+## 28. Monitoring & Alerting
 
 ### 35.1 What We Monitor
 
@@ -3710,7 +3401,7 @@ MONITORING TOOLS
 
 ---
 
-## 36. GitHub Repository & Access Strategy
+## 29. GitHub Repository & Access Strategy
 
 ### 36.1 Repository Layout
 
@@ -3850,7 +3541,7 @@ SELF-HOSTING GUIDE (genesis-docs)
 
 ---
 
-## 37. Updated Open Questions (Final)
+## 30. Updated Open Questions (Final)
 
 1. ~~**Multi-tenant isolation**~~: Solved ✅
 2. ~~**Open source scope**~~: Solved ✅
@@ -3869,3 +3560,1204 @@ SELF-HOSTING GUIDE (genesis-docs)
 *All other documents (v2 plan, v4 roadmap, vision.md) are superseded by this.*
 *Last updated: 29 April 2026*
 
+
+
+---
+
+## 31. Cross-Artifact Consistency Engine
+
+The Cross-Artifact Consistency Engine is **Layer E** in the Quality Protocol — the fifth verification layer that checks consistency ACROSS all artifacts in a workflow, not just within a single artifact.
+
+### 38.1 The Problem
+
+Individual artifact verification (Layers A-D) catches quality issues within a single document. But contradictions between documents go undetected:
+
+```
+BRD says: "User authentication via OAuth 2.0"
+PRD says: "Users log in with email and password"
+TC-007 says: "Verify JWT token refresh flow"
+
+→ Three different auth approaches in three documents. Nobody caught it.
+```
+
+### 38.2 Architecture
+
+```
+All Artifacts in Workflow
+         ↓
+┌─────────────────────────────────────────┐
+│  ENTITY EXTRACTION (per artifact)       │
+│  Extract: features, requirements,       │
+│  tech stack, compliance rules,          │
+│  user roles, data models                │
+└─────────────────────────────────────────┘
+         ↓
+┌─────────────────────────────────────────┐
+│  CROSS-ARTIFACT MAPPING                 │
+│  Map same entity across artifacts:      │
+│  "auth" in BRD ↔ "auth" in PRD ↔ TC   │
+│  "user" in BRD ↔ "persona" in UC      │
+│  "PostgreSQL" in Arch ↔ "DB" in BRD   │
+└─────────────────────────────────────────┘
+         ↓
+┌─────────────────────────────────────────┐
+│  CONTRADICTION DETECTION                │
+│  Check for:                             │
+│  - Same entity described differently    │
+│  - Requirements mentioned in BRD but    │
+│    missing in PRD                       │
+│  - Tech choices that conflict           │
+│  - Compliance rules applied inconsistently│
+└─────────────────────────────────────────┘
+         ↓
+┌─────────────────────────────────────────┐
+│  CONSISTENCY SCORE (0-100)              │
+│  + Contradiction list with severity     │
+│  + Suggested fixes                      │
+│  + Affected artifact pairs              │
+└─────────────────────────────────────────┘
+```
+
+### 38.3 Entity Types Extracted
+
+```typescript
+interface ExtractedEntities {
+  features: FeatureEntity[];        // Named features with descriptions
+  requirements: RequirementEntity[]; // REQ-IDs with acceptance criteria
+  techStack: TechEntity[];          // Technologies, frameworks, services
+  compliance: ComplianceEntity[];   // Regulatory rules and standards
+  userRoles: RoleEntity[];          // User types and permissions
+  dataModels: DataEntity[];         // Entities, fields, relationships
+  integrations: IntegrationEntity[]; // External systems and APIs
+}
+
+interface FeatureEntity {
+  id: string;
+  name: string;
+  description: string;
+  sourceArtifact: string;
+  synonyms: string[];  // "auth", "authentication", "login" → same feature
+}
+
+interface Contradiction {
+  id: string;
+  severity: "critical" | "warning" | "info";
+  entity: string;
+  artifactA: string;
+  artifactB: string;
+  descriptionA: string;
+  descriptionB: string;
+  suggestedFix: string;
+}
+```
+
+### 38.4 Schema Additions
+
+```typescript
+// convex/schema.ts additions
+consistencyChecks: defineTable({
+  workflowId: v.id("workflows"),
+  artifacts: v.array(v.id("artifacts")),
+  entities: v.any(),           // ExtractedEntities
+  contradictions: v.array(v.any()),
+  consistencyScore: v.number(), // 0-100
+  checkedAt: v.number(),
+  status: v.union(
+    v.literal("pending"),
+    v.literal("running"),
+    v.literal("passed"),
+    v.literal("failed"),
+    v.literal("warning"),
+  ),
+}),
+```
+
+### 38.5 Implementation
+
+```typescript
+// convex/consistency/engine.ts
+
+import type { ExtractedEntities, Contradiction } from "./types";
+
+/**
+ * Extract entities from artifact text using pattern matching + LLM
+ */
+export async function extractEntities(
+  artifactText: string,
+  artifactType: string
+): Promise<ExtractedEntities> {
+  // Use LLM for high-quality entity extraction
+  const prompt = `Extract all entities from this ${artifactType}:
+  
+${artifactText}
+
+Return JSON with:
+- features: [{name, description}]
+- requirements: [{id, description}]
+- techStack: [{name, category}]
+- compliance: [{rule, scope}]
+- userRoles: [{name, permissions}]
+- dataModels: [{entity, fields}]
+- integrations: [{name, type}]`;
+
+  const result = await callLLM(prompt);
+  return JSON.parse(result);
+}
+
+/**
+ * Detect contradictions across artifacts
+ */
+export function detectContradictions(
+  entities: Map<string, ExtractedEntities>
+): Contradiction[] {
+  const contradictions: Contradiction[] = [];
+  
+  // Build entity index: entityName → {artifact, description}
+  const entityIndex = buildEntityIndex(entities);
+  
+  // Check for conflicts
+  for (const [entityName, occurrences] of entityIndex) {
+    if (occurrences.length < 2) continue;
+    
+    // Compare all pairs
+    for (let i = 0; i < occurrences.length; i++) {
+      for (let j = i + 1; j < occurrences.length; j++) {
+        const conflict = checkConflict(
+          entityName,
+          occurrences[i],
+          occurrences[j]
+        );
+        if (conflict) {
+          contradictions.push(conflict);
+        }
+      }
+    }
+  }
+  
+  return contradictions;
+}
+
+/**
+ * Calculate consistency score (0-100)
+ */
+export function calculateConsistencyScore(
+  contradictions: Contradiction[],
+  totalEntities: number
+): number {
+  if (totalEntities === 0) return 100;
+  
+  const criticalWeight = 10;
+  const warningWeight = 3;
+  const infoWeight = 1;
+  
+  const penalty = contradictions.reduce((sum, c) => {
+    switch (c.severity) {
+      case "critical": return sum + criticalWeight;
+      case "warning": return sum + warningWeight;
+      case "info": return sum + infoWeight;
+    }
+  }, 0);
+  
+  const maxPenalty = totalEntities * criticalWeight;
+  const score = Math.max(0, 100 - (penalty / maxPenalty) * 100);
+  return Math.round(score);
+}
+```
+
+### 38.6 Integration Point
+
+Cross-artifact consistency runs AFTER all artifacts are generated but BEFORE the workflow completes:
+
+```
+DAG Execution Complete
+    ↓
+All artifacts generated
+    ↓
+Layer A-D: Individual verification (already done per agent)
+    ↓
+Layer E: Cross-Artifact Consistency ← NEW
+    ↓
+If score < 70 → Flag contradictions → User reviews
+If score >= 70 → Workflow complete → Store in traceability graph
+```
+
+---
+
+## 32. Debug & Observability Dashboard
+
+When a 21-agent DAG fails at agent 14, developers need to understand WHY. The Debug Dashboard provides deep visibility into every agent execution, every contract check, and every decision.
+
+### 39.1 Dashboard Structure
+
+```
+/debug/[workflowId]
+
+┌─────────────────────────────────────────────────────────────┐
+│  WORKFLOW OVERVIEW                                           │
+│  Status: Running | Completed | Failed                       │
+│  Duration: 12m 34s | Cost: $4.27 | Agents: 14/21          │
+├─────────────────────────────────────────────────────────────┤
+│  DAG VISUALIZATION                                           │
+│                                                             │
+│  [Vision] ✓ ──→ [UseCases] ✓ ──→ [BRD] ✓ ──→ [PRD] ⚠    │
+│                      ↓                  ↓          ↓        │
+│                 [Personas] ✓      [Arch] ✓   [Design] ✗    │
+│                                      ↓          ↓           │
+│                              [BOM] ✓ ──→ [Impl] ⏳         │
+│                                                             │
+│  Color: 🟢 PASS  🔴 FAIL  🟡 RUNNING  ⚪ PENDING          │
+├─────────────────────────────────────────────────────────────┤
+│  AGENT DETAILS (click any node)                              │
+│  Agent: PRD Agent (agent-05)                                │
+│  Model: google/gemini-2.5-pro                               │
+│  Duration: 45s | Tokens: 12,340 in / 3,210 out             │
+│  Cost: $0.08 | Retries: 1 | Contract: PASS (2nd attempt)   │
+│                                                             │
+│  INPUT:  {vision_statement: "AI-powered...", ...}           │
+│  OUTPUT: [PRD document - 4,200 words]                       │
+│  CONTRACT: Structural ✓ | Content ✓ | Cross-Ref ✓ | Style ✓│
+│  MEMORY: 2 past sessions referenced                         │
+│  SKILLS: loaded: aicoe-prd-generation, aicoe-business-reqs │
+├─────────────────────────────────────────────────────────────┤
+│  COST BREAKDOWN                                             │
+│  Vision:    $0.02  (gemini-2.0-flash)                       │
+│  UseCases:  $0.05  (gemini-2.5-pro)                         │
+│  BRD:       $0.12  (gemini-2.5-pro)                         │
+│  PRD:       $0.08  (gemini-2.5-pro)                         │
+│  Arch:      $0.31  (claude-sonnet-4)                        │
+│  ...                                                        │
+│  Total:     $4.27                                            │
+├─────────────────────────────────────────────────────────────┤
+│  ERROR LOG                                                  │
+│  [14:23:01] PRD Agent: Contract FAIL (structural)           │
+│  [14:23:01] Missing section: "Non-Functional Requirements"  │
+│  [14:23:02] PRD Agent: Retrying with feedback...            │
+│  [14:23:47] PRD Agent: Contract PASS                        │
+└─────────────────────────────────────────────────────────────┘
+```
+
+### 39.2 Schema Additions
+
+```typescript
+// convex/schema.ts additions
+debugTraces: defineTable({
+  workflowId: v.id("workflows"),
+  agentId: v.string(),
+  nodeId: v.string(),
+  startTime: v.number(),
+  endTime: v.optional(v.number()),
+  status: v.union(
+    v.literal("pending"),
+    v.literal("running"),
+    v.literal("completed"),
+    v.literal("failed"),
+    v.literal("retrying"),
+  ),
+  model: v.string(),
+  inputTokens: v.number(),
+  outputTokens: v.number(),
+  cost: v.number(),
+  input: v.any(),
+  output: v.optional(v.string()),
+  contractResult: v.optional(v.string()),
+  retryCount: v.number(),
+  errors: v.array(v.string()),
+  skillsLoaded: v.array(v.string()),
+  memoryHits: v.number(),
+  delegationDepth: v.number(),
+}),
+```
+
+### 39.3 Replay Feature
+
+Developers can replay a single agent node to debug issues:
+
+```typescript
+// convex/debug/replay.ts
+export const replayAgentNode = action({
+  args: {
+    workflowId: v.id("workflows"),
+    nodeId: v.string(),
+    overrideInput: v.optional(v.any()),
+  },
+  handler: async (ctx, args) => {
+    // 1. Load original input (or use override)
+    const originalTrace = await ctx.runQuery(
+      api.debugTraces.getByNode,
+      { workflowId: args.workflowId, nodeId: args.nodeId }
+    );
+    
+    const input = args.overrideInput || originalTrace.input;
+    
+    // 2. Re-run the agent with same config
+    const result = await runAgent(originalTrace.agentId, input);
+    
+    // 3. Log the replay
+    await ctx.runMutation(api.debugTraces.logReplay, {
+      originalNodeId: args.nodeId,
+      replayResult: result,
+      timestamp: Date.now(),
+    });
+    
+    return result;
+  },
+});
+```
+
+### 39.4 Integration Point
+
+Debug traces are collected passively during DAG execution:
+
+```
+DAG Node Execution
+    ↓
+[Before] Log: start time, model, input, skills loaded
+    ↓
+[During] Stream: tokens, cost, errors
+    ↓
+[After] Log: end time, output, contract result, retry count
+    ↓
+Debug Dashboard reads debugTraces table
+```
+
+---
+
+## 33. Real-World Data Grounding
+
+Genesis agents currently generate in a vacuum — they don't reference real-world data like market statistics, regulatory requirements, or technology benchmarks. This section adds grounded data to improve output quality.
+
+### 40.1 Architecture
+
+```
+Static Knowledge Blocks (Phase 1 — built now)
+├── HIPAA Rules (174 rules, last updated 2024)
+├── PCI-DSS Requirements (12 categories, 300+ controls)
+├── GDPR Articles (99 articles + recitals)
+├── SOC2 Trust Principles (5 principles, 100+ controls)
+├── AWS Service Catalog (200+ services with pricing)
+├── GCP Service Catalog (150+ services with pricing)
+└── Azure Service Catalog (180+ services with pricing)
+
+Live API Data (Phase 2 — future)
+├── Market Statistics (Statista, IBISWorld APIs)
+├── Technology Benchmarks (TiDB, CloudHarmony)
+├── Pricing Data (AWS Calculator, GCP Pricing API)
+└── Compliance Updates (NIST, ISO feeds)
+```
+
+### 40.2 Schema Additions
+
+```typescript
+// convex/schema.ts additions
+knowledgeBlocks: defineTable({
+  blockId: v.string(),           // "hipaa-rule-164.530"
+  domain: v.string(),            // "healthcare"
+  category: v.string(),          // "compliance"
+  title: v.string(),
+  content: v.string(),
+  metadata: v.any(),             // rule number, source, effective date
+  embedding: v.optional(v.array(v.number())), // For vector search
+  lastUpdated: v.number(),
+  source: v.string(),            // "HIPAA Security Rule 2024"
+  version: v.string(),
+}),
+```
+
+### 40.3 How It Works
+
+When an agent generates content for a specific domain, relevant knowledge blocks are injected into the prompt:
+
+```typescript
+// convex/lib/knowledgeLoader.ts
+export async function loadKnowledgeForAgent(
+  agentId: string,
+  domain: string,
+  compliance: string[]
+): Promise<string> {
+  const blocks: string[] = [];
+  
+  // Load domain-specific knowledge
+  const domainBlocks = await queryKnowledgeBlocks(domain);
+  blocks.push(...domainBlocks.map(b => b.content));
+  
+  // Load compliance-specific knowledge
+  for (const standard of compliance) {
+    const complianceBlocks = await queryKnowledgeBlocks(standard);
+    blocks.push(...complianceBlocks.map(b => b.content));
+  }
+  
+  return blocks.join("\n\n");
+}
+```
+
+### 40.4 Grounding in Practice
+
+```
+Without grounding:
+"Implement authentication using industry best practices."
+
+With grounding:
+"Implement authentication using:
+- OAuth 2.0 Authorization Code Flow (RFC 6749, Section 4.1)
+- JWT tokens with RS256 signing (RFC 7515)
+- Token refresh with sliding window (RFC 6749, Section 6)
+- HIPAA §164.312(d) — Person or entity authentication
+- SOC2 CC6.1 — Logical access security"
+```
+
+---
+
+## 34. Prompt A/B Testing
+
+Different prompt versions produce different quality outputs. This section adds systematic A/B testing to find the best prompts for each agent.
+
+### 41.1 Architecture
+
+```
+Agent Prompt Versioning
+├── Version A: "Generate a comprehensive BRD..."
+├── Version B: "Create a detailed BRD covering..."
+└── Version C: "Write a BRD that addresses..."
+
+A/B Test Execution
+├── 50% of sessions use Version A
+├── 50% of sessions use Version B
+└── Track: contract pass rate, user rating, token cost
+
+Statistical Analysis
+├── After 20+ sessions per version
+├── Calculate: pass rate, avg rating, cost
+├── Run: chi-squared test for significance
+└── Promote winner, retire loser
+```
+
+### 41.2 Schema Additions
+
+```typescript
+// convex/schema.ts additions
+promptVersions: defineTable({
+  agentId: v.string(),
+  version: v.string(),            // "v1.0", "v1.1", "v2.0"
+  prompt: v.string(),
+  status: v.union(
+    v.literal("active"),
+    v.literal("testing"),
+    v.literal("winner"),
+    v.literal("retired"),
+  ),
+  metrics: v.object({
+    sessionsUsed: v.number(),
+    contractPassRate: v.number(),
+    avgUserRating: v.number(),
+    avgTokenCost: v.number(),
+    avgLatency: v.number(),
+  }),
+  createdAt: v.number(),
+  retiredAt: v.optional(v.number()),
+}),
+```
+
+### 41.3 Implementation
+
+```typescript
+// convex/prompts/abTesting.ts
+export const selectPromptVersion = query({
+  args: { agentId: v.string() },
+  handler: async (ctx, args) => {
+    const versions = await ctx.db
+      .query("promptVersions")
+      .filter((q) => q.eq(q.field("agentId"), args.agentId))
+      .filter((q) => q.or(
+        q.eq(q.field("status"), "active"),
+        q.eq(q.field("status"), "testing"),
+      ))
+      .collect();
+    
+    if (versions.length <= 1) return versions[0];
+    
+    // Weighted random selection based on session count
+    // Newer versions get slightly more traffic
+    const totalSessions = versions.reduce(
+      (sum, v) => sum + v.metrics.sessionsUsed, 0
+    );
+    
+    // Thompson sampling for exploration vs exploitation
+    const selected = thompsonSample(versions);
+    return selected;
+  },
+});
+```
+
+### 41.4 Evaluation Criteria
+
+```typescript
+interface ABTestResult {
+  versionA: {
+    sessions: number;
+    passRate: number;      // Contract pass rate
+    avgRating: number;     // User satisfaction
+    avgCost: number;       // Token cost
+    avgLatency: number;    // Response time
+  };
+  versionB: { /* same */ };
+  significance: number;    // p-value
+  winner: "A" | "B" | "inconclusive";
+}
+```
+
+---
+
+## 35. Passive Feedback Collection
+
+Beyond contract verification, users provide implicit and explicit feedback that feeds the Flywheel. This section captures that feedback systematically.
+
+### 42.1 Feedback Types
+
+```
+Explicit Feedback
+├── Artifact Rating (1-5 stars)
+├── "Was this useful?" (thumbs up/down)
+├── Free-text comments
+└── Highlight-to-correct (select text → suggest fix)
+
+Implicit Feedback
+├── Time spent reviewing (longer = more engaging)
+├── Export/download (signals value)
+├── Re-run with same input (signals dissatisfaction)
+├── Share with team (signals value)
+└── Edit artifact (signals partial quality)
+```
+
+### 42.2 Schema Additions
+
+```typescript
+// convex/schema.ts additions
+userFeedback: defineTable({
+  workflowId: v.id("workflows"),
+  artifactId: v.id("artifacts"),
+  agentId: v.string(),
+  feedbackType: v.union(
+    v.literal("rating"),           // 1-5 stars
+    v.literal("useful"),           // thumbs up/down
+    v.literal("comment"),          // free text
+    v.literal("correction"),       // highlight-to-correct
+    v.literal("implicit_time"),    // time spent
+    v.literal("implicit_export"),  // downloaded
+    v.literal("implicit_rerun"),   // re-run same input
+    v.literal("implicit_share"),   // shared with team
+  ),
+  value: v.any(),                  // number, boolean, string, or correction data
+  userId: v.string(),
+  timestamp: v.number(),
+}),
+```
+
+### 42.3 How Feedback Feeds the Flywheel
+
+```
+User rates BRD agent 2/5 stars
+    ↓
+Feedback stored in userFeedback table
+    ↓
+Nightly consolidation:
+  - BRD agent avg rating: 3.2 (below 4.0 threshold)
+  - Pattern: users frequently correct "Non-Functional Requirements" section
+    ↓
+Skill Improver Agent triggered:
+  - Analyzes 50 low-rated BRD artifacts
+  - Finds: NFR section is too generic
+  - Proposes: Add domain-specific NFR templates
+    ↓
+A/B test: old prompt vs new prompt
+    ↓
+New prompt wins: avg rating 4.3 (↑ from 3.2)
+    ↓
+Promoted to production
+```
+
+### 42.4 Correction Capture
+
+```typescript
+// When user highlights and corrects text
+export const submitCorrection = mutation({
+  args: {
+    artifactId: v.id("artifacts"),
+    originalText: v.string(),
+    correctedText: v.string(),
+    reason: v.optional(v.string()),
+  },
+  handler: async (ctx, args) => {
+    // Store correction
+    await ctx.db.insert("userFeedback", {
+      workflowId: artifact.workflowId,
+      artifactId: args.artifactId,
+      agentId: artifact.agentId,
+      feedbackType: "correction",
+      value: {
+        original: args.originalText,
+        corrected: args.correctedText,
+        reason: args.reason,
+      },
+      userId: /* current user */,
+      timestamp: Date.now(),
+    });
+    
+    // Update agent memory with correction pattern
+    await updateAgentMemory(artifact.agentId, {
+      type: "user-correction",
+      original: args.originalText,
+      corrected: args.correctedText,
+    });
+  },
+});
+```
+
+---
+
+## 36. Regulatory Compliance Self-Reporting
+
+Every artifact automatically generates a compliance status block showing which regulatory requirements it addresses. This is a key differentiator for enterprise customers.
+
+### 43.1 Compliance Status Block
+
+```markdown
+
+| Standard | Status | Coverage | Notes |
+|----------|--------|----------|-------|
+| GDPR | ✅ Compliant | 94% | Art. 17 (Right to Erasure) addressed |
+| HIPAA | ✅ Compliant | 88% | §164.530 (Admin) covered |
+| SOC2 | ⚠️ Partial | 72% | CC6.1 (Access Control) needs review |
+| ISO 27001 | ❌ Not Applicable | — | — |
+
+Generated: 2026-04-29 | Workflow: WH-2026-04-001
+```
+
+### 43.2 Schema Additions
+
+```typescript
+// convex/schema.ts additions
+complianceReports: defineTable({
+  workflowId: v.id("workflows"),
+  artifactId: v.id("artifacts"),
+  standards: v.array(v.object({
+    standard: v.string(),          // "GDPR", "HIPAA", "SOC2"
+    status: v.union(
+      v.literal("compliant"),
+      v.literal("partial"),
+      v.literal("non_compliant"),
+      v.literal("not_applicable"),
+    ),
+    coverage: v.number(),          // 0-100 percentage
+    addressedRules: v.array(v.string()),
+    missingRules: v.array(v.string()),
+    notes: v.string(),
+  })),
+  overallScore: v.number(),
+  generatedAt: v.number(),
+}),
+```
+
+### 43.3 Auto-Generation
+
+```typescript
+// convex/compliance/reportGenerator.ts
+export async function generateComplianceReport(
+  artifact: Artifact,
+  domain: string,
+  compliance: string[]
+): Promise<ComplianceReport> {
+  const standards: StandardStatus[] = [];
+  
+  for (const standard of compliance) {
+    // Load rules for this standard
+    const rules = await loadComplianceRules(standard, domain);
+    
+    // Check which rules are addressed in the artifact
+    const addressed: string[] = [];
+    const missing: string[] = [];
+    
+    for (const rule of rules) {
+      if (isRuleAddressed(artifact.content, rule)) {
+        addressed.push(rule.id);
+      } else {
+        missing.push(rule.id);
+      }
+    }
+    
+    const coverage = rules.length > 0
+      ? (addressed.length / rules.length) * 100
+      : 0;
+    
+    standards.push({
+      standard,
+      status: coverage >= 90 ? "compliant"
+        : coverage >= 50 ? "partial"
+        : "non_compliant",
+      coverage: Math.round(coverage),
+      addressedRules: addressed,
+      missingRules: missing,
+      notes: missing.length > 0
+        ? `Missing: ${missing.slice(0, 3).join(", ")}${missing.length > 3 ? "..." : ""}`
+        : "All rules addressed",
+    });
+  }
+  
+  return {
+    workflowId: artifact.workflowId,
+    artifactId: artifact._id,
+    standards,
+    overallScore: Math.round(
+      standards.reduce((sum, s) => sum + s.coverage, 0) / standards.length
+    ),
+    generatedAt: Date.now(),
+  };
+}
+```
+
+### 43.4 Audit Trail Export
+
+```typescript
+// Export compliance report as PDF/JSON for auditors
+export const exportComplianceAuditTrail = action({
+  args: {
+    workflowId: v.id("workflows"),
+    format: v.union(v.literal("json"), v.literal("pdf")),
+  },
+  handler: async (ctx, args) => {
+    const report = await ctx.runQuery(
+      api.complianceReports.getByWorkflow,
+      { workflowId: args.workflowId }
+    );
+    
+    if (args.format === "json") {
+      return JSON.stringify(report, null, 2);
+    }
+    
+    // Generate PDF with compliance summary
+    return generatePDF(report);
+  },
+});
+```
+
+---
+
+## 37. Evaluation & Benchmark Framework
+
+Quality must be measured systematically. This framework provides benchmark transcripts, regression testing, and quality tracking over time.
+
+### 44.1 Benchmark Structure
+
+```
+benchmarks/
+├── software/
+│   ├── transcript-001.md          # "Build a task management app"
+│   ├── expected-artifacts/        # What good output looks like
+│   │   ├── brd.md
+│   │   ├── prd.md
+│   │   └── architecture.md
+│   └── expected-features/         # What must be present
+│       ├── auth.md
+│       └── real-time.md
+├── healthcare/
+│   ├── transcript-002.md          # "HIPAA-compliant patient portal"
+│   └── expected-artifacts/
+├── fintech/
+│   ├── transcript-003.md          # "PCI-DSS payment processing"
+│   └── expected-artifacts/
+└── marketing/
+    ├── transcript-004.md          # "SaaS product launch campaign"
+    └── expected-artifacts/
+```
+
+### 44.2 Schema Additions
+
+```typescript
+// convex/schema.ts additions
+benchmarks: defineTable({
+  benchmarkId: v.string(),
+  domain: v.string(),
+  transcript: v.string(),
+  expectedFeatures: v.array(v.string()),
+  expectedQuality: v.number(),     // Minimum quality score
+  lastRunAt: v.optional(v.number()),
+  lastScore: v.optional(v.number()),
+  regressionDetected: v.boolean(),
+}),
+```
+
+### 44.3 Regression Testing
+
+```typescript
+// Run after every deployment
+export const runBenchmarks = action({
+  handler: async (ctx) => {
+    const benchmarks = await ctx.runQuery(api.benchmarks.getAll);
+    const results: BenchmarkResult[] = [];
+    
+    for (const benchmark of benchmarks) {
+      // Run Genesis on the benchmark transcript
+      const output = await runGenesisWorkflow(benchmark.transcript);
+      
+      // Score against expected features
+      const featureScore = scoreFeatures(
+        output.artifacts,
+        benchmark.expectedFeatures
+      );
+      
+      // Score against expected quality
+      const qualityScore = scoreQuality(
+        output.artifacts,
+        benchmark.expectedQuality
+      );
+      
+      const regression = benchmark.lastScore !== undefined
+        ? qualityScore < benchmark.lastScore - 5  // 5% tolerance
+        : false;
+      
+      results.push({
+        benchmarkId: benchmark.benchmarkId,
+        featureScore,
+        qualityScore,
+        regression,
+        previousScore: benchmark.lastScore,
+      });
+      
+      // Update benchmark record
+      await ctx.runMutation(api.benchmarks.updateResult, {
+        benchmarkId: benchmark.benchmarkId,
+        lastScore: qualityScore,
+        regressionDetected: regression,
+      });
+    }
+    
+    return results;
+  },
+});
+```
+
+### 44.4 Quality Score Tracking
+
+```typescript
+// Dashboard: quality trends over time
+export const getQualityTrends = query({
+  args: { domain: v.optional(v.string()), days: v.number() },
+  handler: async (ctx, args) => {
+    const benchmarks = await ctx.runQuery(
+      api.benchmarks.getByDomain,
+      { domain: args.domain }
+    );
+    
+    return {
+      averageScore: average(benchmarks.map(b => b.lastScore)),
+      regressionCount: benchmarks.filter(b => b.regressionDetected).length,
+      totalBenchmarks: benchmarks.length,
+      domainBreakdown: groupByDomain(benchmarks),
+    };
+  },
+});
+```
+
+---
+
+## 38. Wow Factor Features
+
+These are the features that make Genesis the most impressive agent platform in the market. Each one is designed to delight users and demonstrate technical superiority.
+
+### 45.1 Real-Time Streaming Artifact Preview
+
+As agents generate artifacts, users see them appear in real-time — not after the entire workflow completes.
+
+```typescript
+// convex/streaming/preview.ts
+export const streamArtifactPreview = action({
+  args: {
+    workflowId: v.id("workflows"),
+    nodeId: v.string(),
+  },
+  handler: async (ctx, args) => {
+    // Stream agent output token-by-token
+    const stream = await streamAgentOutput(args.nodeId);
+    
+    for await (const chunk of stream) {
+      // Push chunk to UI via Convex reactive subscription
+      await ctx.runMutation(api.streaming.pushChunk, {
+        workflowId: args.workflowId,
+        nodeId: args.nodeId,
+        chunk: chunk.text,
+        tokenCount: chunk.tokens,
+      });
+    }
+  },
+});
+```
+
+### 45.2 AI-Powered Project Timeline
+
+Genesis automatically generates a project timeline based on the artifacts produced:
+
+```
+Generated Timeline for "Healthcare Patient Portal"
+
+Week 1-2:  Foundation
+├── Setup AWS infrastructure (HIPAA-compliant)
+├── Implement OAuth 2.0 authentication
+└── Database schema design (PostgreSQL)
+
+Week 3-4:  Core Features
+├── Patient registration & login
+├── Appointment scheduling
+└── Medical records viewer
+
+Week 5-6:  Integration
+├── HL7/FHIR integration
+├── Email notifications (SES)
+└── SMS alerts (SNS)
+
+Week 7-8:  Compliance & Testing
+├── HIPAA compliance audit
+├── Penetration testing
+└── UAT with stakeholders
+
+Total Estimate: 8 weeks | Team: 4 engineers | Budget: $48,000
+```
+
+### 45.3 Auto-Generated Pitch Deck
+
+From the BRD and PRD, Genesis can auto-generate a pitch deck:
+
+```typescript
+// convex/export/pitchDeck.ts
+export const generatePitchDeck = action({
+  args: { workflowId: v.id("workflows") },
+  handler: async (ctx, args) => {
+    const artifacts = await ctx.runQuery(
+      api.artifacts.getByWorkflow,
+      { workflowId: args.workflowId }
+    );
+    
+    const deck = {
+      slides: [
+        { title: "Problem", content: extractProblem(artifacts.brd) },
+        { title: "Solution", content: extractSolution(artifacts.prd) },
+        { title: "Market", content: extractMarket(artifacts.personas) },
+        { title: "Architecture", content: extractTechStack(artifacts.architecture) },
+        { title: "Timeline", content: extractTimeline(artifacts.implementation) },
+        { title: "Budget", content: extractBudget(artifacts.bom) },
+      ],
+    };
+    
+    return generatePPTX(deck);
+  },
+});
+```
+
+### 45.4 Voice Session Playback
+
+Users can replay their original voice conversation alongside the generated artifacts:
+
+```
+┌─────────────────────────────────────────────────────────────┐
+│  SESSION REPLAY                                              │
+│                                                             │
+│  🎤 [Play/Pause] ████████░░░░░░░░ 2:34 / 5:12              │
+│                                                             │
+│  Transcript:                                                │
+│  "I need a healthcare app that's HIPAA compliant..."        │
+│                                                             │
+│  Generated:                    Timeline:                    │
+│  ├── BRD ✓ (1:02)             ├── Week 1: Foundation        │
+│  ├── PRD ✓ (2:15)             ├── Week 3: Core              │
+│  ├── Architecture ✓ (3:48)    └── Week 5: Compliance        │
+│  └── Implementation Plan ✓                                    │
+└─────────────────────────────────────────────────────────────┘
+```
+
+### 45.5 Developer Console
+
+For technical users who want to see what's happening under the hood:
+
+```
+Developer Console (F12 or /debug)
+
+Agent Pipeline:
+[Intent] → domain: healthcare, confidence: 0.94
+[DAG] → 14 agents selected, 3 parallel batches
+[Batch 1] Vision ✓ (0.8s, $0.02) → UseCases ✓ (1.2s, $0.05)
+[Batch 2] Personas ✓ (0.9s, $0.03) → BRD ✓ (3.4s, $0.12)
+[Contract] Layer A: PASS | Layer B: PASS | Layer C: PASS
+[Memory] 2 past sessions loaded, 3 patterns matched
+[Cost] Total: $2.87 | Budget remaining: $7.13
+```
+
+### 45.6 Predictive Suggestions
+
+Genesis learns from patterns and suggests next steps:
+
+```typescript
+// convex/suggestions/predictive.ts
+export const getSuggestions = query({
+  args: { workflowId: v.id("workflows") },
+  handler: async (ctx, args) => {
+    const workflow = await ctx.runQuery(
+      api.workflows.get,
+      { id: args.workflowId }
+    );
+    
+    const suggestions: string[] = [];
+    
+    // Based on current artifacts
+    if (hasArtifact(workflow, "brd") && !hasArtifact(workflow, "prd")) {
+      suggestions.push("Next: Generate PRD from BRD");
+    }
+    
+    // Based on past patterns
+    if (workflow.domain === "healthcare") {
+      suggestions.push("Consider: Add HIPAA compliance agent");
+    }
+    
+    // Based on quality scores
+    if (workflow.qualityScore < 80) {
+      suggestions.push("Quality below threshold: Review artifacts before proceeding");
+    }
+    
+    // Based on similar sessions
+    const similarSessions = await findSimilarSessions(workflow);
+    if (similarSessions.length > 0) {
+      suggestions.push(
+        `${similarSessions.length} similar sessions found. ` +
+        `Most common next step: ${mostCommonNextStep(similarSessions)}`
+      );
+    }
+    
+    return suggestions;
+  },
+});
+```
+
+---
+
+## 39. Agent Orchestration Protocol
+
+The Agent Orchestration Protocol defines how agents communicate, delegate, and coordinate within the dynamic DAG system.
+
+### 46.1 Orchestration Hierarchy
+
+```
+ORCHESTRATOR (DAG Executor)
+├── Reads: Approved DAG from Planning Zone
+├── Manages: Execution order, parallel batches, error handling
+├── Delegates to: Worker Agents (Level 1)
+│   ├── Worker Agent 1 (e.g., Vision Agent)
+│   │   ├── Can delegate to: Sub-Workers (Level 2)
+│   │   │   ├── Sub-Worker 1.1 (e.g., Research Agent)
+│   │   │   └── Sub-Worker 1.2 (e.g., Analysis Agent)
+│   │   └── Returns: Result to Orchestrator
+│   ├── Worker Agent 2 (e.g., BRD Agent)
+│   │   └── Returns: Result to Orchestrator
+│   └── Worker Agent 3 (e.g., Architecture Agent)
+│       └── Returns: Result to Orchestrator
+└── Orchestrator merges all results
+    └── Returns: Final output
+```
+
+### 46.2 Communication Patterns
+
+```typescript
+// Pattern 1: Sequential (most common)
+// Agent B waits for Agent A to complete
+const sequentialBatch = [visionAgent, useCasesAgent, brdAgent];
+
+// Pattern 2: Parallel (no dependencies)
+// Agents run simultaneously
+const parallelBatch = [personasAgent, marketResearchAgent];
+
+// Pattern 3: Fan-out/Fan-in
+// One agent spawns multiple sub-agents, then merges
+const fanOut = {
+  parent: architectureAgent,
+  children: [cloudResearchAgent, securityResearchAgent],
+  merge: mergeResearchResults,
+};
+
+// Pattern 4: Conditional
+// Agent runs based on previous output
+const conditional = {
+  condition: (output) => output.domain === "healthcare",
+  agent: hipaaComplianceAgent,
+};
+```
+
+### 46.3 Context Passing
+
+```typescript
+// Each agent receives context from upstream agents
+interface AgentContext {
+  // From Orchestrator
+  workflowId: string;
+  domain: string;
+  compliance: string[];
+  
+  // From upstream agents (via output_key)
+  upstreamOutputs: Record<string, string>;
+  
+  // From memory
+  pastLearnings: AgentMemory[];
+  
+  // From skills
+  loadedSkills: Skill[];
+  
+  // From contracts
+  contractDefinition: ContractDefinition;
+}
+
+// Agent writes output to shared state
+const output = await agent.run(context);
+await ctx.runMutation(api.workflows.setOutputKey, {
+  workflowId: context.workflowId,
+  key: agent.outputKey,
+  value: output,
+});
+```
+
+### 46.4 Error Recovery
+
+```typescript
+// Orchestrator handles agent failures
+async function handleAgentFailure(
+  agentId: string,
+  error: Error,
+  retryCount: number
+): Promise<RecoveryAction> {
+  if (retryCount < 3) {
+    // Retry with feedback
+    return {
+      action: "retry",
+      feedback: `Previous attempt failed: ${error.message}. Please address this.`,
+    };
+  }
+  
+  if (retryCount === 3) {
+    // Check memory for similar past fixes
+    const pastFixes = await searchMemories(agentId, error.message);
+    if (pastFixes.length > 0) {
+      return {
+        action: "auto-fix",
+        fix: pastFixes[0].content.fix,
+      };
+    }
+  }
+  
+  // Escalate to human
+  return {
+    action: "escalate",
+    context: {
+      agentId,
+      error: error.message,
+      retryCount,
+      attemptedFixes: [],
+    },
+  };
+}
+```
+
+---
