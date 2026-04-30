@@ -9,7 +9,7 @@
 
 ## 1. What Genesis Is Becoming
 
-Genesis today is a **static 20-agent pipeline** that turns a 5-minute voice conversation into 20 documents. Same pipeline, same agents, same output format — regardless of whether you're building a healthcare app, a fintech platform, or a marketing campaign.
+**Before Genesis Core:** The original system was a static 20-agent pipeline — same agents, same order, same output for every input. Whether healthcare, fintech, or marketing, you got the same 20 documents.
 
 **Genesis is a dynamic autonomous agent platform.** It:
 
@@ -24,9 +24,29 @@ Genesis today is a **static 20-agent pipeline** that turns a 5-minute voice conv
 
 ---
 
+
+## Pipeline Architecture (How It Actually Works)
+
+**There is NO fixed pipeline.** Genesis does not have a hardcoded sequence of agents.
+
+Every session follows this dynamic flow:
+
+```
+User Input (voice/text) → Intent Router (domain classification + confidence scoring) → DAG Planner (selects agents + skills based on domain requirements) → Dynamic Agent Execution (variable count, parallel batches) → Contract Verification at each step → Human Gates where needed → Verified Artifacts
+```
+
+Key points:
+- Software domain may use ~20 agents. Marketing may use 7. Legal may use 12. The count is NOT fixed.
+- Agents are selected dynamically based on what the Intent Router detects.
+- The old `convex/actions.ts` (static 20-agent sequence) is **deprecated**. Active pipeline is `convex/workflow/runner.ts`.
+- The old `convex/queue.ts` (sequential scheduler) is **deprecated**. Active engine is `convex/workflow/engine.ts`.
+- Frontend pages call `api.workflow.runner.runPipeline` — not the old `api.actions.runDiscoveryPipeline`.
+
+**Do NOT build UIs assuming a fixed 20-agent pipeline.** The UI must be domain-agnostic and render whatever agents the workflow engine selects.
+
 ## 2. The 10 Problems We're Solving
 
-From the April 28, 2026 team meeting — these are the fundamental limitations of the current static pipeline:
+From the April 28, 2026 team meeting — these are the fundamental limitations of the old static pipeline (now solved by dynamic engine):
 
 | # | Problem | Impact | Solution |
 |---|---------|--------|-------------|
@@ -600,7 +620,7 @@ Critical phase transitions auto-pause for human review.
 
 Each domain has a pre-configured swarm of agents:
 
-### 9.1 Software Swarm (Current 20 agents, enhanced)
+### 9.1 Software Swarm (20 agents for software domain)
 ```yaml
 name: "Product Development"
 domain: software
@@ -2480,7 +2500,7 @@ export const createOrganization = mutation({
 
 ```
 genesis-core (open source)
-├── Full agent pipeline (20 agents + dynamic routing)
+├── Dynamic agent pipeline (variable agents per domain)
 ├── Intent Router + DAG Planner
 ├── Contract verification engine
 ├── Skill system + Autonomous Skill Factory

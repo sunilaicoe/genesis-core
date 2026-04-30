@@ -58,7 +58,7 @@ export default function UploadPage() {
 
   const createWorkflow = useMutation(api.workflows.createWorkflow);
   const updateUploadedDocument = useMutation(api.workflows.updateUploadedDocument);
-  const runDiscoveryPipeline = useAction(api.actions.runDiscoveryPipeline);
+  const runDiscoveryPipeline = useAction(api.workflow.runner.runPipeline);
 
   // Load PDF.js from CDN on mount
   useEffect(() => {

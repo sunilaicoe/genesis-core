@@ -24,7 +24,7 @@ export default function TextInputPage() {
   const createWorkflow = useMutation(api.workflows.createWorkflow);
   const updateUploadedDocument = useMutation(api.workflows.updateUploadedDocument);
   const updateContextLineage = useMutation(api.workflows.updateContextLineage);
-  const runDiscoveryPipeline = useAction(api.actions.runDiscoveryPipeline);
+  const runDiscoveryPipeline = useAction(api.workflow.runner.runPipeline);
 
   const handleGenerate = async () => {
     const trimmed = text.trim();

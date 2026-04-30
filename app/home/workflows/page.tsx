@@ -419,7 +419,7 @@ export default function WorkflowsPage() {
   );
 
   const deleteWorkflow = useMutation(api.workflows.deleteWorkflow);
-  const runDiscoveryPipeline = useAction(api.actions.runDiscoveryPipeline);
+  const runDiscoveryPipeline = useAction(api.workflow.runner.runPipeline);
 
   const handleOpen = (workflowId: string) => {
     router.push(`/home/workflows/${workflowId}`);

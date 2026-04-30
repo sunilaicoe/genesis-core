@@ -1,3 +1,14 @@
+/**
+ * @deprecated This module implements the OLD static queue scheduler.
+ * It is kept for reference only. The active execution is now convex/workflow/engine.ts
+ * which uses the Graph Workflow Engine with partial resume and parallel batches.
+ *
+ * Do NOT add new features here. All scheduling goes through the Workflow Engine.
+ * This file will be removed once the migration is fully verified in production.
+ *
+ * Replaced by: convex/workflow/engine.ts (executeGraph, resumeFromCheckpoint)
+ */
+
 import { internalMutation } from "./_generated/server";
 import { internal, api } from "./_generated/api";
 import { DEFAULT_PREFERENCES } from "./userPreferences";

@@ -116,7 +116,7 @@ function SessionPageInner() {
   const updateTranscript = useMutation(api.workflows.updateTranscript);
   const updateUploadedDocument = useMutation(api.workflows.updateUploadedDocument);
   const updateContextLineage = useMutation(api.workflows.updateContextLineage);
-  const runDiscoveryPipeline = useAction(api.actions.runDiscoveryPipeline);
+  const runDiscoveryPipeline = useAction(api.workflow.runner.runPipeline);
 
   // ── Broadcast mode to NavigationContext (progress bar etc.) ───────────────
   useEffect(() => {

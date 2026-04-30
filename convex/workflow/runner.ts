@@ -37,13 +37,39 @@ import type { ExecutionGraph } from "./types";
 export const runPipeline = action({
   args: {
     workflowId: v.id("workflows"),
-    transcript: v.string(),
+    transcript: v.optional(v.string()),  // optional — reads from workflow if not provided
+    contextId: v.optional(v.string()),   // backward compat with old pipeline calls
     inputMode: v.optional(v.union(v.literal("voice"), v.literal("text"), v.literal("document"))),
     forceDomain: v.optional(v.string()),
     skipGates: v.optional(v.boolean()),
   },
   handler: async (ctx, args) => {
     const startTime = Date.now();
+
+    // ==========================================
+    // LOAD CONTENT FROM WORKFLOW IF NOT PROVIDED
+    // ==========================================
+    let transcript = args.transcript || "";
+    if (!transcript) {
+      // Read from workflow record (backward compat with old frontend calls)
+      const workflow: any = await ctx.runQuery(api.workflows.getWorkflow, {
+        workflowId: args.workflowId,
+      });
+      if (!workflow) throw new Error("Workflow not found");
+
+      const voiceTranscript = workflow?.transcript || "";
+      const documentText = workflow?.uploadedDocumentText || "";
+      transcript = documentText.length > voiceTranscript.length ? documentText : voiceTranscript;
+
+      if (!transcript || transcript.length < 50) {
+        throw new Error("Insufficient content — need at least 50 characters from voice or document");
+      }
+    }
+
+    // Detect input mode from data source
+    const inputMode = args.inputMode || (
+      transcript.length > 5000 ? "document" : "text"
+    );
 
     // ==========================================
     // PHASE 1: INTENT CLASSIFICATION
@@ -60,7 +86,7 @@ export const runPipeline = action({
           requiredArtifacts: [],
           suggestedSkills: [],
         }
-      : await classifyIntent(args.transcript);
+      : await classifyIntent(transcript);
 
     console.log(`[Genesis] Domain: ${intent.domain} (${Math.round(intent.confidence * 100)}% confidence)`);
 

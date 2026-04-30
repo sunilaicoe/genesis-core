@@ -17,7 +17,7 @@
     "convex:deploy": "convex deploy"
   },
   "dependencies": {
-    "@ai-sdk/openai": "^4.0.0",
+    "@ai-sdk/openai": "^3.0.54",
     "@codesandbox/sdk": "^2.4.2",
     "@convex-dev/agent": "^0.6.1",
     "@convex-dev/workflow": "^0.3.12",

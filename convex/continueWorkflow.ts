@@ -67,7 +67,7 @@ export const continueWithChanges = action({
     // Step 6: Run pipeline to regenerate artifacts with new changes
     console.log(`[continueWithChanges] Step 6: Running pipeline with changes`);
     try {
-      const pipelineResult = await ctx.runAction(api.actions.runDiscoveryPipeline, {
+      const pipelineResult = await ctx.runAction(api.workflow.runner.runPipeline, {
         workflowId: args.workflowId,
       });
       console.log(`[continueWithChanges] Pipeline result:`, pipelineResult);

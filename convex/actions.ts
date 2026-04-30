@@ -1,3 +1,14 @@
+/**
+ * @deprecated This module implements the OLD static 20-agent pipeline.
+ * It is kept for reference only. The active pipeline is now convex/workflow/runner.ts
+ * which uses dynamic DAG execution with Intent Router + Contract Verification.
+ *
+ * Do NOT add new features here. All pipeline work goes through the Workflow Engine.
+ * This file will be removed once the migration is fully verified in production.
+ *
+ * Replaced by: convex/workflow/runner.ts (runPipeline, resumePipeline)
+ */
+
 import { action } from "./_generated/server";
 import { v } from "convex/values";
 import { api, internal } from "./_generated/api";
