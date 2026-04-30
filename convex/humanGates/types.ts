@@ -2,7 +2,7 @@
  * @module humanGates/types
  * @description Type definitions for the Human Gates system
  *
- * V4-031 to V4-034: Three levels of human-in-the-loop:
+ * GEN-031 to GEN-034: Three levels of human-in-the-loop:
  * 1. DAG Approval Gate — before execution starts
  * 2. Contract Escalation Gate — after 3 contract failures
  * 3. Mid-Execution Checkpoint — at phase transitions

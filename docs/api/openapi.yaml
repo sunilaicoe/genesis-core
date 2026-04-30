@@ -2,7 +2,7 @@ openapi: 3.0.3
 info:
   title: Genesis API
   description: |
-    Genesis V4 — Dynamic Autonomous Agent Platform API
+    Genesis Core — Autonomous Agent Platform API
     
     Trigger artifact generation programmatically via REST API.
     Genesis listens to your input, plans a dynamic workflow, executes

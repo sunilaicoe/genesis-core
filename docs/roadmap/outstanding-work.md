@@ -1,8 +1,8 @@
-# Genesis V4 — Outstanding Work Items
+# Genesis — Outstanding Work Items
 
 > Extracted from `vision.md` on 2 March 2026.
-> These are all the **incomplete** items from the Genesis V4 roadmap.
-> The V3 foundation (20-agent pipeline, Ultravox, UltraContext, Convex, WebContainers, auth, dashboard) is complete and in production.
+> These are all the **incomplete** items from the Genesis roadmap.
+> The current foundation (20-agent pipeline, Ultravox, UltraContext, Convex, WebContainers, auth, dashboard) is complete and in production.
 >
 > **Every requirement has a unique ID (GEN4-XXX) for traceability.**
 

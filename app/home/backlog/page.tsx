@@ -674,7 +674,7 @@ export default function BacklogPage() {
               <Layers className="w-4 h-4 text-white" />
             </div>
             <div>
-              <h1 className="text-xl font-semibold text-gray-900">Genesis V4 Backlog</h1>
+              <h1 className="text-xl font-semibold text-gray-900">Genesis Core Backlog</h1>
               <p className="text-sm text-gray-500 mt-0.5">
                 {totalItems} items · {doneItems} done · {totalItems - doneItems} remaining
               </p>

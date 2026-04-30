@@ -2,7 +2,7 @@
  * @module agents/definitions
  * @description Convex Agent Component definitions for all 20 Genesis agents
  *
- * V4-024 to V4-030: All 20 agents defined as Convex Agent Components.
+ * GEN-024 to GEN-030: All 20 agents defined as Convex Agent Components.
  * Lazy-loaded so importing this module never crashes — agents are created
  * only when first used.
  *

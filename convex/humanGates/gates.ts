@@ -2,10 +2,10 @@
  * @module humanGates/gates
  * @description Human Gates — Convex mutations and queries for HITL gates
  *
- * V4-031: DAG Approval Gate (before execution)
- * V4-032: Contract Escalation Gate (after 3 failures)
- * V4-033: Mid-Execution Checkpoint (at phase transitions)
- * V4-034: Gate resolution UI integration
+ * GEN-031: DAG Approval Gate (before execution)
+ * GEN-032: Contract Escalation Gate (after 3 failures)
+ * GEN-033: Mid-Execution Checkpoint (at phase transitions)
+ * GEN-034: Gate resolution UI integration
  */
 
 import { mutation, query, action } from "../_generated/server";

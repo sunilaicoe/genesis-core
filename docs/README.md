@@ -1,4 +1,4 @@
-# Genesis V4 — Platform Documentation
+# Genesis Core — Platform Documentation
 
 **Version:** 4.0.0  
 **Status:** Production-Ready  
@@ -22,7 +22,7 @@
 
 ## Overview
 
-Genesis V4 is a **dynamic autonomous agent platform** that transforms voice/text input into production-ready documentation through intelligent agent orchestration.
+Genesis Core is a **dynamic autonomous agent platform** that transforms voice/text input into production-ready documentation through intelligent agent orchestration.
 
 **Key Features:**
 - 🧠 **Intent Router** — Classifies domain and entities from user input

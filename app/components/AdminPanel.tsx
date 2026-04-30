@@ -72,7 +72,7 @@ export default function AdminPanel({ isOpen, onClose }: AdminPanelProps) {
     },
     {
       label: "Backlog",
-      description: "Genesis V4 outstanding work items",
+      description: "Genesis Core outstanding work items",
       icon: Layers,
       href: "/home/backlog",
       color: "text-violet-600 bg-violet-50",

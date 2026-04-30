@@ -6,7 +6,7 @@ Accepted
 
 ## Context
 
-Genesis V3 uses a static 20-agent pipeline that runs the same agents in the same order for every input, regardless of domain, compliance requirements, or user preferences. This means:
+current Genesis uses a static 20-agent pipeline that runs the same agents in the same order for every input, regardless of domain, compliance requirements, or user preferences. This means:
 
 - A healthcare app gets the same pipeline as a fintech platform
 - No domain-specific agents (HIPAA, PCI-DSS) are ever added

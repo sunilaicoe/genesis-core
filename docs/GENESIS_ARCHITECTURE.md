@@ -1,6 +1,6 @@
-# Genesis V4 — Unified Architecture Document
+# Genesis Core — Unified Architecture Document
 
-**Version:** 4.1 — Cleaned & Complete
+**Version:** 1.0 — Consolidated
 **Date:** 29 April 2026
 **Authors:** Rohith Bollineni (CTO), Srinivas Karri (CEO)
 **Status:** Approved Architecture — Implementation In Progress
@@ -11,7 +11,7 @@
 
 Genesis today is a **static 20-agent pipeline** that turns a 5-minute voice conversation into 20 documents. Same pipeline, same agents, same output format — regardless of whether you're building a healthcare app, a fintech platform, or a marketing campaign.
 
-**Genesis V4 is a dynamic autonomous agent platform.** It:
+**Genesis is a dynamic autonomous agent platform.** It:
 
 1. **Listens** to the user (voice or text)
 2. **Understands** what domain, what problem, what artifacts are needed
@@ -26,9 +26,9 @@ Genesis today is a **static 20-agent pipeline** that turns a 5-minute voice conv
 
 ## 2. The 10 Problems We're Solving
 
-From the April 28, 2026 team meeting — these are the fundamental limitations of Genesis V3:
+From the April 28, 2026 team meeting — these are the fundamental limitations of the current static pipeline:
 
-| # | Problem | Impact | V4 Solution |
+| # | Problem | Impact | Solution |
 |---|---------|--------|-------------|
 | 1 | **No agent memory** | BRD agent makes same mistakes every session | Agent Memory System (session/pattern/feedback/contract-failure) |
 | 2 | **No quality verification** | Garbage output goes undetected | Contract-Gated Quality Protocol (deterministic PASS/FAIL) |
@@ -1470,7 +1470,7 @@ DEPLOYMENT:        Convex Cloud (managed) or Self-Hosted (open-source)
 
 ## 16. Competitive Advantages (What ADK Doesn't Have)
 
-| Capability | Genesis V4 | Google ADK v2 | Industry Standard |
+| Capability | Genesis Core | Google ADK v2 | Industry Standard |
 |-----------|-----------|---------------|-------------------|
 | Agent Orchestration | Graph DAG + Convex Workflow | Graph DAG (Python) | Linear pipelines |
 | Quality Verification | Deterministic contracts | Probabilistic trajectory eval | LLM-as-judge |
@@ -2441,7 +2441,7 @@ cd genesis-core-oss
 git init
 git remote add origin https://github.com/AI-Centre-of-Excellence/genesis.git
 git add -A
-git commit -m "Genesis v4.0.0 — Open Source Release"
+git commit -m "Genesis 1.0.0 — Open Source Release"
 git push -f origin main
 ```
 
@@ -3556,7 +3556,7 @@ SELF-HOSTING GUIDE (genesis-docs)
 
 ---
 
-*This document is the single source of truth for Genesis V4 architecture.*
+*This document is the single source of truth for Genesis Core architecture.*
 *All other documents (v2 plan, v4 roadmap, vision.md) are superseded by this.*
 *Last updated: 29 April 2026*
 

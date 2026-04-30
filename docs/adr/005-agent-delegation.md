@@ -6,7 +6,7 @@ Accepted
 
 ## Context
 
-Genesis V3 agents are isolated function calls. They cannot:
+Genesis agents are isolated function calls. They cannot:
 - Spawn sub-agents for parallel work
 - Validate upstream agent output
 - Request regeneration from upstream agents

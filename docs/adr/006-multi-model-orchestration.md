@@ -6,7 +6,7 @@ Accepted
 
 ## Context
 
-Genesis V3 uses a single LLM (OpenRouter / Gemini Flash) for all 20 agents. This means:
+current Genesis uses a single LLM (OpenRouter / Gemini Flash) for all 20 agents. This means:
 - Simple classification tasks use the same expensive model as complex reasoning
 - No cost optimization based on task complexity
 - No fallback when primary model is unavailable

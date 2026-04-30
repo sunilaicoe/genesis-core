@@ -680,7 +680,7 @@ export default defineSchema({
     .index("by_status", ["status"]),
 
   // ============================================
-  // V4 NEW TABLES
+  // NEW TABLES
   // ============================================
 
   skills: defineTable({
@@ -760,7 +760,7 @@ export default defineSchema({
     .index("by_artifact", ["artifactId"]),
 
   // ============================================
-  // V4: HUMAN GATES & WORKFLOW ENGINE
+  // HUMAN GATES & WORKFLOW ENGINE
   // ============================================
 
   // Human Gates — HITL approval system

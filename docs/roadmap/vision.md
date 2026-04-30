@@ -28,7 +28,7 @@ This roadmap outlines the evolution of Genesis from a **software product documen
 
 ## 1. Current State Analysis
 
-### Genesis V3 (Current)
+### Current State
 
 **Architecture:**
 ```
@@ -62,7 +62,7 @@ WebContainer Sandbox (2-5s startup)
 
 ## 2. Vision: Universal Autonomous Platform
 
-### Genesis V4: Autonomous Agent Platform
+### Genesis Core: Autonomous Agent Platform
 
 **New Architecture:**
 ```
@@ -2854,7 +2854,7 @@ export const getCostAnalytics = query({
 
 ### What We're Building
 
-**Genesis V4** is a universal autonomous AI agent platform that combines:
+**Genesis Core** is a universal autonomous AI agent platform that combines:
 
 1. **Suna's Architecture**: Autonomous agents, tool system, dynamic execution
 2. **Genesis's Strengths**: Voice interface, UltraContext, Convex backend

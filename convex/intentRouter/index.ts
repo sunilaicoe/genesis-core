@@ -1,6 +1,6 @@
 /**
  * @module intentRouter
- * @description Intent Router — the brain of Genesis V4
+ * @description Intent Router — the brain of Genesis Core
  * 
  * Classifies user intent from voice/text input and determines:
  * - Which domain to use (software, healthcare, fintech, etc.)

@@ -399,7 +399,7 @@ const ADMIN_CARDS = [
     href: "/home/backlog",
     icon: Layers,
     title: "Backlog",
-    description: "Browse and filter V4 feature backlog across all phases.",
+    description: "Browse and filter feature backlog.",
     iconColor: "text-orange-600",
     iconBg: "bg-orange-50",
     statKey: null,
