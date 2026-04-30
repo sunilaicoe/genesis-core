@@ -3,7 +3,7 @@
  * @description Workflow Engine — DAG planning, execution, and pipeline runner
  */
 export { composeDAG, composeDAGAction, getDAG } from "./planner";
-export { executeDAG, executeDAGAction } from "./dagExecutor";
+// dagExecutor.ts removed — engine.ts is the canonical executor
 export { createExecutionGraph, executeGraph, resumeFromCheckpoint } from "./engine";
 export { saveCheckpoint, getLatestCheckpoint, getCheckpointsByWorkflow } from "./checkpoints";
 export { runPipeline, resumePipeline } from "./runner";

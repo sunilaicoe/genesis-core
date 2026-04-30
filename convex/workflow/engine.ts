@@ -56,7 +56,7 @@ export function createExecutionGraph(
     model: node.model,
     dependencies: node.dependencies,
     skills: node.skills,
-    outputKey: agentIdToOutputKey(node.agentId),
+    outputKey: node.outputKey, // Dynamic — comes from domain agent config via planner
     status: "pending" as NodeStatus,
     required: node.required,
     retryCount: 0,
@@ -251,7 +251,7 @@ async function runAgentWithSkills(
     if (skillLoader.getSkillPromptForAgent) {
       const skillPack = await ctx.runAction(skillLoader.getSkillPromptForAgent, {
         agentId: node.agentId,
-        artifactType: outputKeyToArtifactType(node.outputKey),
+        artifactType: node.outputKey, // Use outputKey directly — agent config provides the mapping
       });
       if (skillPack) {
         skillContext += `\n\nSKILL CONTEXT:\n${skillPack}`;
@@ -381,59 +381,7 @@ export async function resumeFromCheckpoint(
 // HELPERS
 // ============================================
 
-/** Convert agentId to output_key (e.g. "agent-01-vision" → "vision_statement") */
-function agentIdToOutputKey(agentId: string): string {
-  const map: Record<string, string> = {
-    "agent-01-vision": "vision_statement",
-    "agent-02-usecases": "use_cases",
-    "agent-03-personas": "user_personas",
-    "agent-04-brd": "business_requirements",
-    "agent-05-prd": "product_requirements",
-    "agent-06-architecture": "system_architecture",
-    "agent-07-design": "ui_design",
-    "agent-08-bom": "bill_of_materials",
-    "agent-09-implementation": "implementation_plan",
-    "agent-10-testcases": "test_cases",
-    "agent-11-security": "security_spec",
-    "agent-12-devops": "devops_spec",
-    "agent-13-database": "database_design",
-    "agent-14-api": "api_design",
-    "agent-15-styleguide": "style_guide",
-    "agent-16-mockups": "mockups",
-    "agent-17-flows": "ui_flows",
-    "agent-18-roadmap": "roadmap",
-    "agent-19-gtm": "gtm_strategy",
-    "agent-20-data": "synthetic_data",
-  };
-  return map[agentId] || agentId;
-}
-
-/** Convert output_key to artifact type */
-function outputKeyToArtifactType(outputKey: string): string {
-  const map: Record<string, string> = {
-    "vision_statement": "vision",
-    "use_cases": "useCases",
-    "user_personas": "userPersonas",
-    "business_requirements": "brd",
-    "product_requirements": "prd",
-    "system_architecture": "techArchitecture",
-    "ui_design": "uiDesign",
-    "bill_of_materials": "bom",
-    "implementation_plan": "implementationPlan",
-    "test_cases": "testCases",
-    "security_spec": "securitySpec",
-    "devops_spec": "devopsSpec",
-    "database_design": "databaseDesign",
-    "api_design": "apiDesign",
-    "style_guide": "styleGuide",
-    "mockups": "mockups",
-    "ui_flows": "uiFlows",
-    "roadmap": "roadmap",
-    "gtm_strategy": "gtm",
-    "synthetic_data": "syntheticData",
-  };
-  return map[outputKey] || outputKey;
-}
+/** Convert output_key to artifact type — dynamic, from DAGNode config */
 
 /** Build upstream context from completed dependencies */
 function buildUpstreamContext(

@@ -819,4 +819,24 @@ export default defineSchema({
   })
     .index("by_workflow", ["workflowId"]),
 
+  // Execution Graphs — persisted DAG state for partial resume
+  executionGraphs: defineTable({
+    graphId: v.string(),
+    workflowId: v.id("workflows"),
+    dagId: v.string(),
+    nodes: v.any(),           // ExecutionNode[]
+    edges: v.any(),           // ExecutionEdge[]
+    batches: v.any(),         // ExecutionBatch[]
+    state: v.any(),           // Record<string, string> — output_key → output
+    status: v.string(),       // WorkflowStatus
+    currentBatchIndex: v.number(),
+    rationale: v.optional(v.string()),
+    totalCost: v.number(),
+    totalTokens: v.any(),     // { input: number, output: number }
+    startedAt: v.number(),
+    completedAt: v.optional(v.number()),
+  })
+    .index("by_graphId", ["graphId"])
+    .index("by_workflow", ["workflowId"]),
+
 });

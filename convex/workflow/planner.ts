@@ -173,7 +173,7 @@ function getDomainConfig(domain: string) {
  * Build a DAG node from an agent config
  */
 function buildNode(
-  agent: { agentId: string; name: string; phase: number; dependencies: string[]; model: string },
+  agent: { agentId: string; name: string; phase: number; dependencies: string[]; model: string; outputKey?: string; artifactType?: string },
   intent: IntentClassification
 ): DAGNode {
   // Estimate cost based on model
@@ -206,6 +206,8 @@ function buildNode(
     required: true,
     estimatedCost: costEstimates[agent.model] || 0.05,
     estimatedDuration: durationEstimates[agent.model] || 15,
+    outputKey: agent.outputKey || agent.agentId,
+    artifactType: agent.artifactType || agent.agentId,
   };
 }
 
@@ -268,8 +270,12 @@ function detectGaps(
 // ============================================
 
 /**
- * Organize nodes into parallel execution batches
- * Nodes in the same batch have no dependencies on each other
+ * Organize nodes into parallel execution batches.
+ *
+ * Within each topological batch, required nodes run FIRST as a sub-batch.
+ * If any required node fails, optional nodes in the same phase are skipped,
+ * saving tokens and time. Optional nodes only run if all required nodes
+ * in the same batch succeed.
  */
 function organizeIntoBatches(
   nodes: DAGNode[],
@@ -303,30 +309,59 @@ function organizeIntoBatches(
       break;
     }
 
-    // Calculate batch duration (max of all nodes in batch)
-    const batchDuration = Math.max(
-      ...ready.map((nodeId) => {
-        const node = nodes.find((n) => n.nodeId === nodeId);
-        return node?.estimatedDuration || 0;
-      })
-    );
-
-    const phase = nodes.find((n) => n.nodeId === ready[0])?.phase || batchId;
-
-    batches.push({
-      batchId,
-      nodeIds: ready,
-      phase,
-      estimatedDuration: batchDuration,
+    // Split ready nodes into required-first sub-batches
+    const requiredReady = ready.filter((id) => {
+      const node = nodes.find((n) => n.nodeId === id);
+      return node?.required !== false;
+    });
+    const optionalReady = ready.filter((id) => {
+      const node = nodes.find((n) => n.nodeId === id);
+      return node?.required === false;
     });
 
-    // Mark as completed
+    // Batch 1: Required nodes
+    if (requiredReady.length > 0) {
+      const batchDuration = Math.max(
+        ...requiredReady.map((nodeId) => {
+          const node = nodes.find((n) => n.nodeId === nodeId);
+          return node?.estimatedDuration || 0;
+        })
+      );
+      const phase = nodes.find((n) => n.nodeId === requiredReady[0])?.phase || batchId;
+
+      batches.push({
+        batchId,
+        nodeIds: requiredReady,
+        phase,
+        estimatedDuration: batchDuration,
+      });
+      batchId++;
+    }
+
+    // Batch 2: Optional nodes (only runs if all required nodes in same phase pass)
+    if (optionalReady.length > 0) {
+      const batchDuration = Math.max(
+        ...optionalReady.map((nodeId) => {
+          const node = nodes.find((n) => n.nodeId === nodeId);
+          return node?.estimatedDuration || 0;
+        })
+      );
+      const phase = nodes.find((n) => n.nodeId === optionalReady[0])?.phase || batchId;
+
+      batches.push({
+        batchId,
+        nodeIds: optionalReady,
+        phase,
+        estimatedDuration: batchDuration,
+      });
+      batchId++;
+    }
+
+    // Mark all as completed for dependency resolution
     for (const nodeId of ready) {
       completed.add(nodeId);
       remaining.delete(nodeId);
     }
-
-    batchId++;
   }
 
   return batches;

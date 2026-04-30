@@ -180,6 +180,10 @@ export interface DAGNode {
   required: boolean;
   estimatedCost: number;
   estimatedDuration: number;
+  /** Output key derived from domain agent config (e.g. "vision_statement", "use_cases") */
+  outputKey: string;
+  /** Artifact type derived from domain agent config (e.g. "vision", "brd") */
+  artifactType: string;
 }
 
 /** The complete DAG */

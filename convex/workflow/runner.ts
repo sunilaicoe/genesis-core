@@ -157,6 +157,12 @@ export const runPipeline = action({
     console.log(`[Genesis] Artifacts: ${Object.keys(result.state).length}`);
     console.log(`[Genesis] Cost: $${result.totalCost.toFixed(2)}`);
 
+    // Persist the execution graph for partial resume
+    // @ts-ignore — generated after npx convex dev
+    await ctx.runMutation(internal.workflow.runner.storeExecutionGraph, {
+      graph: result,
+    });
+
     // Store results
     // @ts-ignore — generated after npx convex dev
     await ctx.runMutation(internal.workflow.runner.storeResults, {
@@ -282,5 +288,66 @@ export const storeResults = mutation({
       completedAt: Date.now(),
       artifactCount: Object.keys(args.graph.state).length,
     } as any);
+  },
+});
+
+/**
+ * Persist execution graph for partial resume
+ */
+export const storeExecutionGraph = mutation({
+  args: {
+    graph: v.any(),
+  },
+  handler: async (ctx, args) => {
+    const g = args.graph;
+    // Upsert: if graph with this graphId exists, update; otherwise insert
+    const existing = await ctx.db
+      .query("executionGraphs")
+      .filter((q) => q.eq(q.field("graphId"), g.graphId))
+      .first();
+
+    if (existing) {
+      await ctx.db.patch(existing._id, {
+        nodes: g.nodes,
+        edges: g.edges,
+        batches: g.batches,
+        state: g.state,
+        status: g.status,
+        currentBatchIndex: g.currentBatchIndex,
+        totalCost: g.totalCost,
+        totalTokens: g.totalTokens,
+        completedAt: g.completedAt,
+      });
+    } else {
+      await ctx.db.insert("executionGraphs", {
+        graphId: g.graphId,
+        workflowId: g.workflowId,
+        dagId: g.dagId,
+        nodes: g.nodes,
+        edges: g.edges,
+        batches: g.batches,
+        state: g.state,
+        status: g.status,
+        currentBatchIndex: g.currentBatchIndex,
+        rationale: g.rationale,
+        totalCost: g.totalCost,
+        totalTokens: g.totalTokens,
+        startedAt: g.startedAt,
+        completedAt: g.completedAt,
+      });
+    }
+  },
+});
+
+/**
+ * Get execution graph by workflowId
+ */
+export const getExecutionGraph = query({
+  args: { workflowId: v.id("workflows") },
+  handler: async (ctx, args) => {
+    return await ctx.db
+      .query("executionGraphs")
+      .filter((q) => q.eq(q.field("workflowId"), args.workflowId))
+      .first();
   },
 });

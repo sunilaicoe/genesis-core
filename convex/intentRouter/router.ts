@@ -183,11 +183,16 @@ export const analyzeIntent = action({
     // Classify intent
     const classification = classifyIntent(args.transcript);
 
-    // If confidence is low, we could optionally call LLM for better classification
-    // For now, return regex-based result
+    // If confidence is low, use LLM fallback for better classification
     if (classification.confidence < FALLBACK_CONFIDENCE_THRESHOLD) {
-      // TODO: LLM fallback for low-confidence classifications
-      // For now, default to software domain
+      // TODO (Phase 2): Call LLM for domain classification when regex confidence is low.
+      // Implementation plan:
+      //   1. Send transcript to LLM with domain list + descriptions as system prompt
+      //   2. Ask: "Classify this transcript into one of: software, healthcare, fintech, marketing, legal, research"
+      //   3. Also extract problem type and entities
+      //   4. Return structured IntentClassification
+      // For now, default to software domain with lowered confidence
+      console.warn(`[IntentRouter] Low confidence (${Math.round(classification.confidence * 100)}%) — defaulting to software. LLM fallback not yet implemented.`);
       const fallbackConfig = DOMAIN_CONFIGS.software;
       return {
         ...classification,

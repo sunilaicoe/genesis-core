@@ -70,6 +70,10 @@ export interface DomainAgent {
   dependencies: string[];
   model: string;
   required: boolean;
+  /** Unique key for this agent's output (e.g. "vision_statement", "use_cases") */
+  outputKey: string;
+  /** Artifact type this agent produces (e.g. "vision", "brd", "architecture") */
+  artifactType: string;
 }
 
 /** Keyword patterns for domain detection */
