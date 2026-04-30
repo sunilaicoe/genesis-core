@@ -130,6 +130,13 @@ const DOMAIN_PATTERNS: Record<
     ],
     category: "INTEGRATION",
   },
+  product: {
+    keywords: [
+      "vision", "mission", "goal", "strategy", "objective", "roadmap",
+      "product", "feature", "requirement", "stakeholder", "user story",
+    ],
+    category: "PRODUCT",
+  },
 };
 
 // ============================================

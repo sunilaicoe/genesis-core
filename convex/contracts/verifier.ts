@@ -58,12 +58,21 @@ function verifyStructure(
   const checks: CheckResult[] = [];
   const outputLower = output.toLowerCase();
 
-  // Check required sections
+  // Check required sections (handles numbered headings like "## 1. Executive Summary")
+  const headingPattern = /^#+\s+(?:\d+\.?\s*)?/gm;
+  const headings: string[] = [];
+  let headingMatch: RegExpExecArray | null;
+  while ((headingMatch = headingPattern.exec(outputLower)) !== null) {
+    const lineEnd = outputLower.indexOf("\n", headingMatch.index);
+    headings.push(outputLower.substring(headingMatch.index, lineEnd === -1 ? undefined : lineEnd).trim());
+  }
+
   for (const section of contract.structure.mustHaveSections) {
     const sectionLower = section.toLowerCase();
+    // Match section in headings (with optional numbering), bold, or colon format
+    const foundInHeading = headings.some(h => h.includes(sectionLower));
     const found =
-      outputLower.includes(`## ${sectionLower}`) ||
-      outputLower.includes(`# ${sectionLower}`) ||
+      foundInHeading ||
       outputLower.includes(`**${section}**`) ||
       outputLower.includes(`${section}:`);
 

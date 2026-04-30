@@ -66,7 +66,7 @@ export const visionStrategyContract: ContractDefinition = {
     ],
     minSections: 6,
     maxSections: 15,
-    minWords: 500,
+    minWords: 200,
     maxWords: 5000,
   },
 

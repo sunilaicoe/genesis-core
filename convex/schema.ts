@@ -759,4 +759,64 @@ export default defineSchema({
     .index("by_workflow", ["workflowId"])
     .index("by_artifact", ["artifactId"]),
 
+  // ============================================
+  // V4: HUMAN GATES & WORKFLOW ENGINE
+  // ============================================
+
+  // Human Gates — HITL approval system
+  humanGates: defineTable({
+    gateId: v.string(),
+    workflowId: v.string(),
+    graphId: v.string(),
+    gateType: v.union(
+      v.literal("dag_approval"),
+      v.literal("contract_escalation"),
+      v.literal("mid_checkpoint")
+    ),
+    nodeId: v.optional(v.string()),
+    agentId: v.optional(v.string()),
+    reason: v.string(),
+    context: v.any(),
+    status: v.union(
+      v.literal("pending"),
+      v.literal("approved"),
+      v.literal("rejected"),
+      v.literal("skipped")
+    ),
+    createdAt: v.number(),
+    resolvedAt: v.optional(v.number()),
+    resolvedBy: v.optional(v.string()),
+    resolution: v.optional(v.string()),
+    userGuidance: v.optional(v.string()),
+  })
+    .index("by_workflow", ["workflowId"])
+    .index("by_gateId", ["gateId"])
+    .index("by_status", ["status"]),
+
+  // Workflow Checkpoints — partial resume support
+  workflowCheckpoints: defineTable({
+    checkpointId: v.string(),
+    workflowId: v.string(),
+    graphId: v.string(),
+    batchIndex: v.number(),
+    nodeStates: v.any(),
+    state: v.any(),
+    completedNodes: v.array(v.string()),
+    failedNodes: v.array(v.string()),
+    createdAt: v.number(),
+  })
+    .index("by_workflow", ["workflowId"])
+    .index("by_checkpointId", ["checkpointId"]),
+
+  // Pending Executions — paused at human gate
+  pendingExecutions: defineTable({
+    workflowId: v.id("workflows"),
+    intent: v.any(),
+    dagResult: v.any(),
+    transcript: v.string(),
+    gateId: v.string(),
+    createdAt: v.number(),
+  })
+    .index("by_workflow", ["workflowId"]),
+
 });
