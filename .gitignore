@@ -24,7 +24,10 @@ build/
 *.swp
 *.swo
 
-# OS
+# build artifacts
+tsconfig.tsbuildinfo
+
+# misc
 .DS_Store
 Thumbs.db
 
