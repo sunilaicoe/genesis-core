@@ -1,10 +1,12 @@
 /**
  * @module workflow
- * @description Graph Workflow Engine — exports
+ * @description Workflow Engine — DAG planning, execution, and pipeline runner
  */
+export { composeDAG, composeDAGAction, getDAG } from "./planner";
+export { executeDAG, executeDAGAction } from "./dagExecutor";
 export { createExecutionGraph, executeGraph, resumeFromCheckpoint } from "./engine";
 export { saveCheckpoint, getLatestCheckpoint, getCheckpointsByWorkflow } from "./checkpoints";
-export { runV4Pipeline, resumeV4Pipeline } from "./v4Runner";
+export { runPipeline, resumePipeline } from "./runner";
 export type {
   ExecutionGraph,
   ExecutionNode,
@@ -15,4 +17,11 @@ export type {
   NodeStatus,
   WorkflowResult,
   WorkflowCheckpoint,
+  DAG,
+  DAGNode,
+  DAGEdge,
+  DAGBatch,
+  DAGGap,
+  DAGNodeStatus,
+  DAGCompositionResult,
 } from "./types";

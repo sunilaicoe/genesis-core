@@ -1,6 +1,6 @@
 /**
- * @module workflow/v4Runner
- * @description V4 Pipeline Runner — The new entry point for Genesis V4
+ * @module workflow/runner
+ * @description Pipeline Runner — The new entry point for Genesis
  *
  * Replaces the old flat pipeline (actions.ts) with dynamic DAG execution:
  * 1. Intent Router → classify domain + entities
@@ -9,7 +9,7 @@
  * 4. Graph Engine → execute with contract verification
  * 5. Checkpoint → partial resume on failure
  *
- * Falls back to old pipeline if V4 features are disabled.
+ * Falls back to old pipeline if features are disabled.
  */
 
 import { action, mutation, query } from "../_generated/server";
@@ -17,24 +17,24 @@ import { v } from "convex/values";
 import { api, internal } from "../_generated/api";
 // Note: api.humanGates, internal.workflow, api.skills.skillLoader types
 // generated after `npx convex dev`. Use @ts-ignore for now.
-import { composeDAG } from "../dagPlanner/planner";
+import { composeDAG } from "./planner";
 import { classifyIntent } from "../intentRouter/router";
 import { createExecutionGraph, executeGraph, resumeFromCheckpoint } from "./engine";
 import type { IntentClassification } from "../intentRouter/types";
 import type { ExecutionGraph } from "./types";
 
 // ============================================
-// MAIN ENTRY: Run V4 Pipeline
+// MAIN ENTRY: Run Pipeline
 // ============================================
 
 /**
- * Run the full V4 pipeline from transcript to artifacts
+ * Run the full pipeline from transcript to artifacts
  *
  * This is the new entry point that replaces the old 20-agent flat pipeline.
  * It dynamically selects agents based on domain, runs them in a DAG with
  * contract verification, and supports human gates and partial resume.
  */
-export const runV4Pipeline = action({
+export const runPipeline = action({
   args: {
     workflowId: v.id("workflows"),
     transcript: v.string(),
@@ -48,7 +48,7 @@ export const runV4Pipeline = action({
     // ==========================================
     // PHASE 1: INTENT CLASSIFICATION
     // ==========================================
-    console.log("[V4] Phase 1: Classifying intent...");
+    console.log("[Genesis] Phase 1: Classifying intent...");
 
     const intent: IntentClassification = args.forceDomain
       ? {
@@ -62,26 +62,26 @@ export const runV4Pipeline = action({
         }
       : await classifyIntent(args.transcript);
 
-    console.log(`[V4] Domain: ${intent.domain} (${Math.round(intent.confidence * 100)}% confidence)`);
+    console.log(`[Genesis] Domain: ${intent.domain} (${Math.round(intent.confidence * 100)}% confidence)`);
 
     // ==========================================
     // PHASE 2: DAG COMPOSITION
     // ==========================================
-    console.log("[V4] Phase 2: Composing DAG...");
+    console.log("[Genesis] Phase 2: Composing DAG...");
 
     // @ts-ignore — generated after npx convex dev
     const availableSkills = await ctx.runQuery(api.skills?.skillLoader?.listAvailableSkills ?? (() => []));
     const dagResult = composeDAG(intent, availableSkills || []);
 
-    console.log(`[V4] DAG: ${dagResult.dag.nodes.length} agents, ${dagResult.dag.batches.length} batches`);
-    console.log(`[V4] Gaps: ${dagResult.gaps.length}`);
-    console.log(`[V4] Est. cost: $${dagResult.dag.totalEstimatedCost.toFixed(2)}, Est. time: ${Math.round(dagResult.dag.totalEstimatedDuration / 60)}min`);
+    console.log(`[Genesis] DAG: ${dagResult.dag.nodes.length} agents, ${dagResult.dag.batches.length} batches`);
+    console.log(`[Genesis] Gaps: ${dagResult.gaps.length}`);
+    console.log(`[Genesis] Est. cost: $${dagResult.dag.totalEstimatedCost.toFixed(2)}, Est. time: ${Math.round(dagResult.dag.totalEstimatedDuration / 60)}min`);
 
     // ==========================================
     // PHASE 3: HUMAN GATE — DAG Approval
     // ==========================================
     if (!args.skipGates) {
-      console.log("[V4] Phase 3: Creating DAG approval gate...");
+      console.log("[Genesis] Phase 3: Creating DAG approval gate...");
 
       // @ts-ignore — generated after npx convex dev
       const gateId = await ctx.runMutation(api.humanGates.gates.createDAGApprovalGate, {
@@ -94,12 +94,12 @@ export const runV4Pipeline = action({
         gaps: dagResult.gaps,
       });
 
-      console.log(`[V4] DAG approval gate created: ${gateId}`);
-      console.log("[V4] Workflow paused — waiting for human approval");
+      console.log(`[Genesis] DAG approval gate created: ${gateId}`);
+      console.log("[Genesis] Workflow paused — waiting for human approval");
 
       // Store intent + DAG for resume after approval
       // @ts-ignore — generated after npx convex dev
-      await ctx.runMutation(internal.workflow.v4Runner.storePendingExecution, {
+      await ctx.runMutation(internal.workflow.runner.storePendingExecution, {
         workflowId: args.workflowId,
         intent,
         dagResult,
@@ -120,20 +120,20 @@ export const runV4Pipeline = action({
     // ==========================================
     // PHASE 4: EXECUTE DAG
     // ==========================================
-    console.log("[V4] Phase 4: Executing DAG...");
+    console.log("[Genesis] Phase 4: Executing DAG...");
 
     const graph = createExecutionGraph(dagResult, args.workflowId);
     const result = await executeGraph(graph, args.transcript, ctx);
 
     const duration = Date.now() - startTime;
 
-    console.log(`[V4] Pipeline ${result.status} in ${Math.round(duration / 1000)}s`);
-    console.log(`[V4] Artifacts: ${Object.keys(result.state).length}`);
-    console.log(`[V4] Cost: $${result.totalCost.toFixed(2)}`);
+    console.log(`[Genesis] Pipeline ${result.status} in ${Math.round(duration / 1000)}s`);
+    console.log(`[Genesis] Artifacts: ${Object.keys(result.state).length}`);
+    console.log(`[Genesis] Cost: $${result.totalCost.toFixed(2)}`);
 
     // Store results
     // @ts-ignore — generated after npx convex dev
-    await ctx.runMutation(internal.workflow.v4Runner.storeResults, {
+    await ctx.runMutation(internal.workflow.runner.storeResults, {
       workflowId: args.workflowId,
       graph: result,
       duration,
@@ -164,18 +164,18 @@ export const runV4Pipeline = action({
 /**
  * Resume pipeline after human gate approval
  */
-export const resumeV4Pipeline = action({
+export const resumePipeline = action({
   args: {
     workflowId: v.id("workflows"),
     gateId: v.string(),
     guidance: v.optional(v.string()),
   },
   handler: async (ctx, args) => {
-    console.log(`[V4] Resuming pipeline after gate ${args.gateId}`);
+    console.log(`[Genesis] Resuming pipeline after gate ${args.gateId}`);
 
     // Load pending execution
     // @ts-ignore — generated after npx convex dev
-    const pending = await ctx.runQuery(internal.workflow.v4Runner.getPendingExecution, {
+    const pending = await ctx.runQuery(internal.workflow.runner.getPendingExecution, {
       workflowId: args.workflowId,
     });
 
@@ -191,7 +191,7 @@ export const resumeV4Pipeline = action({
 
     if (checkpoint) {
       // Resume from checkpoint
-      console.log(`[V4] Resuming from checkpoint (batch ${checkpoint.batchIndex})`);
+      console.log(`[Genesis] Resuming from checkpoint (batch ${checkpoint.batchIndex})`);
       const result = await resumeFromCheckpoint(checkpoint, ctx);
       return { status: result.status, artifacts: result.state };
     }

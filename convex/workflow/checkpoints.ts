@@ -2,7 +2,7 @@
  * @module workflow/checkpoints
  * @description Checkpoint system for partial resume
  *
- * V4-037: Partial resume — resume from failed node, not restart
+ * Partial resume — resume from failed node, not restart
  * Saves execution state at each batch completion and on failure.
  */
 

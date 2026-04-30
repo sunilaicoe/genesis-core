@@ -1,5 +1,5 @@
 /**
- * @module dagPlanner/executor
+ * @module workflow/dagExecutor
  * @description DAG Executor — runs the composed workflow
  * 
  * Executes the DAG by:
@@ -147,14 +147,7 @@ async function runAgent(
   context: Record<string, string>
 ): Promise<string> {
   // TODO: Integrate with Convex Agent Component
-  // This is a placeholder that returns mock output
   console.log(`Running agent: ${node.agentId} (${node.model})`);
-  
-  // In production, this would call:
-  // const agent = new Agent(components.agent, { ... });
-  // const result = await agent.run(context);
-  // return result;
-  
   return `[Output from ${node.agentName}]`;
 }
 
@@ -166,7 +159,6 @@ async function verifyContract(
   output: string
 ): Promise<{ status: "PASS" | "FAIL"; failures: string[] }> {
   // TODO: Integrate with contracts/verifier.ts
-  // For now, pass all outputs
   return { status: "PASS", failures: [] };
 }
 
@@ -178,7 +170,6 @@ async function retryAgent(
   context: Record<string, string>,
   previousFailures: string[]
 ): Promise<string> {
-  // Add failure feedback to context
   const retryContext = {
     ...context,
     _retryFeedback: `Previous attempt failed: ${previousFailures.join("; ")}`,
@@ -200,12 +191,8 @@ export const executeDAGAction = action({
     dagId: v.string(),
   },
   handler: async (ctx, args) => {
-    // Load DAG from database
-    // TODO: Query dagWorkflows table
-    
-    // Execute
     const state = await executeDAG(
-      { dagId: args.dagId, workflowId: args.workflowId } as DAG,
+      { dagId: args.dagId, workflowId: args.workflowId } as unknown as DAG,
       (nodeId, status) => {
         console.log(`Node ${nodeId}: ${status}`);
       }

@@ -2,8 +2,11 @@
  * @module workflow/types
  * @description Type definitions for the Graph Workflow Engine
  *
- * V4-035 to V4-040: DAG execution with partial resume, parallel batches,
+ * DAG execution with partial resume, parallel batches,
  * conditional routing, and contract verification loops.
+ *
+ * Includes both high-level DAG planning types (DAGNode, DAG, DAGCompositionResult)
+ * and low-level execution types (ExecutionNode, ExecutionGraph, etc).
  */
 
 // ============================================
@@ -148,4 +151,87 @@ export interface WorkflowResult {
   totalDuration: number;
   totalTokens: { input: number; output: number };
   checkpoints: WorkflowCheckpoint[];
+}
+
+// ============================================
+// DAG PLANNING TYPES
+// ============================================
+
+/** Node execution status */
+export type DAGNodeStatus =
+  | "pending"
+  | "ready"
+  | "running"
+  | "completed"
+  | "failed"
+  | "retrying"
+  | "skipped";
+
+/** A single node in the DAG */
+export interface DAGNode {
+  nodeId: string;
+  agentId: string;
+  agentName: string;
+  phase: number;
+  dependencies: string[];
+  model: string;
+  skills: string[];
+  status: DAGNodeStatus;
+  required: boolean;
+  estimatedCost: number;
+  estimatedDuration: number;
+}
+
+/** The complete DAG */
+export interface DAG {
+  dagId: string;
+  workflowId: string;
+  nodes: DAGNode[];
+  edges: DAGEdge[];
+  batches: DAGBatch[];
+  totalEstimatedCost: number;
+  totalEstimatedDuration: number;
+  rationale: string;
+}
+
+/** An edge connecting two DAG nodes */
+export interface DAGEdge {
+  from: string;
+  to: string;
+  type: "dependency" | "data-flow";
+}
+
+/** A batch of DAG nodes that can run in parallel */
+export interface DAGBatch {
+  batchId: number;
+  nodeIds: string[];
+  phase: number;
+  estimatedDuration: number;
+}
+
+/** Gap detection result */
+export interface DAGGap {
+  skillId: string;
+  description: string;
+  severity: "critical" | "warning" | "info";
+  suggestedFix: string;
+}
+
+/** DAG composition result */
+export interface DAGCompositionResult {
+  dag: DAG;
+  gaps: DAGGap[];
+  rationale: string;
+}
+
+/** DAG workflow execution state */
+export interface WorkflowState {
+  workflowId: string;
+  dagId: string;
+  currentNodeIndex: number;
+  completedNodes: string[];
+  failedNodes: string[];
+  artifacts: Record<string, string>;
+  startTime: number;
+  status: "running" | "completed" | "failed" | "paused";
 }

@@ -1,61 +1,55 @@
 /**
- * Contract Verification Types
- * Genesis Core — Contract-Gated Quality Protocol
+ * @module contracts/types
+ * @description Contract Verification — Type definitions
+ *
+ * Five verification layers:
+ * A. Structural — Required sections, section count, word count
+ * B. Content — Keyword matching per requirement
+ * C. Cross-Reference — Upstream agent output references
+ * D. Style — No placeholders, markdown structure, format
+ * E. Domain — Domain-specific rules (healthcare, fintech, etc.)
  */
 
-/** A single requirement extracted from input */
+// ============================================
+// REQUIREMENT TYPES
+// ============================================
+
+/** A requirement extracted from input or defined in a contract */
 export interface Requirement {
   reqId: string;
   description: string;
   keywords: string[];
-  source: string; // Which upstream agent or input produced this
+  source: string;
+  minOccurrences?: number;
+  required?: boolean;
 }
 
-/** A contract check result for a single requirement */
-export interface CheckResult {
-  reqId: string;
-  checkName: string;
-  expected: string;
-  actual: string;
-  status: "PASS" | "FAIL";
-  detail: string;
-}
+// ============================================
+// CONTRACT DEFINITION
+// ============================================
 
-/** Traceability entry mapping REQ-ID to artefact section */
-export interface TraceabilityEntry {
-  reqId: string;
-  artefactSection: string;
-  sourceAgent: string;
-  status: string;
-}
-
-/** Full contract verification result */
-export interface ContractResult {
+/** Full contract definition for an agent */
+export interface ContractDefinition {
   agentId: string;
-  status: "PASS" | "FAIL";
-  retryCount: number;
-  checks: CheckResult[];
-  traceability: TraceabilityEntry[];
-  failures: string[]; // Human-readable failure summaries for retry feedback
-  timestamp: number;
+  agentName: string;
+  version?: string;
+  mustAddress: Requirement[];
+  structure: StructureCheck;
+  crossReferences: CrossReferenceCheck[];
+  styleChecks: StyleCheck[];
+  domainRules?: DomainRule[];
 }
 
-/** Structural check definition */
-export interface StructuralCheck {
-  name: string;
-  description: string;
-  validate: (output: string) => { passed: boolean; detail: string };
+export interface StructureCheck {
+  mustHaveSections: string[];
+  minSections: number;
+  maxSections: number;
+  minWords: number;
+  maxWords: number;
+  minParagraphs?: number;
+  requiredHeadings?: string[];
 }
 
-/** Content check definition */
-export interface ContentCheck {
-  reqId: string;
-  keywords: string[];
-  description: string;
-  minMatches: number;
-}
-
-/** Cross-reference check definition */
 export interface CrossReferenceCheck {
   reqId: string;
   upstreamAgentId: string;
@@ -63,25 +57,64 @@ export interface CrossReferenceCheck {
   description: string;
 }
 
-/** Style check definition */
 export interface StyleCheck {
   name: string;
   description: string;
   validate: (output: string) => { passed: boolean; detail: string };
 }
 
-/** Full contract definition for an agent */
-export interface ContractDefinition {
+export interface DomainRule {
+  domain: string;
+  rules: string[];
+  requiredKeywords: string[];
+  forbiddenPatterns: string[];
+}
+
+// ============================================
+// VERIFICATION RESULT
+// ============================================
+
+/** Full contract verification result */
+export interface ContractResult {
   agentId: string;
-  agentName: string;
-  mustAddress: ContentCheck[];
-  structure: {
-    mustHaveSections: string[];
-    minSections: number;
-    maxSections: number;
-    minWords: number;
-    maxWords: number;
-  };
-  crossReferences: CrossReferenceCheck[];
-  styleChecks: StyleCheck[];
+  status: "PASS" | "FAIL";
+  score: number; // 0-100
+  retryCount: number;
+  checks: CheckResult[];
+  traceability: TraceabilityEntry[];
+  failures: string[];
+  selfHealAttempted: boolean;
+  selfHealResult?: string;
+  timestamp: number;
+}
+
+/** A single check result */
+export interface CheckResult {
+  checkName: string;
+  category: "structural" | "content" | "cross-reference" | "style" | "domain";
+  status: "PASS" | "FAIL" | "WARN";
+  detail: string;
+  reqId?: string;
+  expected?: string;
+  actual?: string;
+}
+
+/** Traceability entry mapping requirement to artifact section */
+export interface TraceabilityEntry {
+  reqId: string;
+  artifactSection: string;
+  sourceAgent: string;
+  status: string;
+}
+
+// ============================================
+// RETRY
+// ============================================
+
+export interface ContractRetryState {
+  attempt: number;
+  maxAttempts: number;
+  feedback: string[];
+  lastFailure: string;
+  escalatedToHuman: boolean;
 }

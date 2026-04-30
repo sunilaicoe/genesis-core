@@ -3,7 +3,7 @@
  * @description Graph Workflow Engine — DAG execution with partial resume,
  * parallel batches, conditional routing, contract verification loops.
  *
- * V4-035 to V4-040:
+ * DAG pipeline:
  * - Convex Workflow Component for durable execution
  * - DAG executor walks graph in topological order
  * - Partial resume from failed nodes (not restart)
@@ -17,9 +17,9 @@ import { v } from "convex/values";
 import { api, internal } from "../_generated/api";
 // @ts-ignore — generated after npx convex dev
 import { getAgentConfig, getAgentInstructions } from "../agents/definitions";
-import { verifyContractV2 } from "../contractsV2/verifier";
+import { verifyContract } from "../contracts/verifier";
 import type { IntentClassification } from "../intentRouter/types";
-import type { DAGCompositionResult } from "../dagPlanner/types";
+import type { DAGCompositionResult } from "./types";
 import type {
   ExecutionGraph,
   ExecutionNode,
@@ -335,7 +335,7 @@ async function verifyNodeContract(
     };
   }
 
-  const result = verifyContractV2(contract, output, upstreamContext);
+  const result = verifyContract(contract, output, undefined, upstreamContext);
 
   return {
     agentId: node.agentId,
@@ -461,7 +461,7 @@ async function callOpenRouter(prompt: string, model: string): Promise<string> {
       Authorization: `Bearer ${apiKey}`,
       "Content-Type": "application/json",
       "HTTP-Referer": "https://aicoe.io",
-      "X-Title": "Genesis V4",
+      "X-Title": "Genesis",
     },
     body: JSON.stringify({
       model,
@@ -496,7 +496,7 @@ function estimateCost(model: string, outputLength: number): number {
 /** Get contract definition for an agent */
 function getContractForAgent(agentId: string) {
   try {
-    const { getContractDefinition } = require("../contractsV2/definitions");
+    const { getContractDefinition } = require("../contracts/definitions");
     return getContractDefinition(agentId);
   } catch {
     return null;

@@ -4,7 +4,7 @@
  */
 
 import { describe, it, expect } from "vitest";
-import { composeDAG } from "../convex/dagPlanner/planner";
+import { composeDAG } from "../convex/workflow/planner";
 import { classifyIntent } from "../convex/intentRouter";
 import type { IntentClassification } from "../convex/intentRouter/types";
 

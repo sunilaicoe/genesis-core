@@ -1,5 +1,5 @@
 /**
- * @module dagPlanner/planner
+ * @module workflow/planner
  * @description DAG Planner — composes dynamic workflows from intent classification
  * 
  * Takes the Intent Classification from the Intent Router and builds a DAG:
@@ -12,6 +12,7 @@
  */
 
 import { action, query } from "../_generated/server";
+import { api } from "../_generated/api";
 import { v } from "convex/values";
 import { DOMAIN_CONFIGS } from "../intentRouter/domains";
 import type { IntentClassification } from "../intentRouter/types";
@@ -384,7 +385,7 @@ export const composeDAGAction = action({
     const result = composeDAG(intent, args.availableSkills || []);
 
     // Store DAG in database
-    const dagId = await ctx.runMutation(api.dagPlanner.storeDAG, {
+    const dagId = await ctx.runMutation(api.workflow.planner.storeDAG, {
       dag: result.dag,
       rationale: result.rationale,
     });
