@@ -79,7 +79,49 @@ const visionStrategyContract: ContractDefinition = {
 // ============================================
 
 export const AGENT_CONTRACTS: Record<string, ContractDefinition> = {
-  // Backward-compatible alias
+  // Backward-compatible aliases (short IDs used by tests and old code)
+  "agent-01": { agentId: "agent-01", agentName: "Vision & Strategy", version: "1.0",
+    mustAddress: [
+      { reqId: "REQ-VISION", description: "Clear vision and mission statements", keywords: ["vision", "mission", "strategic", "direction", "north star"], source: "test" },
+      { reqId: "REQ-PROBLEM", description: "Problem statement", keywords: ["problem", "pain point", "challenge", "gap", "need"], source: "test" },
+      { reqId: "REQ-VALUE", description: "Value proposition", keywords: ["value proposition", "differentiator", "unique", "advantage", "competitive", "benefit"], source: "test" },
+      { reqId: "REQ-MARKET", description: "Target market", keywords: ["target market", "audience", "user", "customer", "segment", "persona", "demographic"], source: "test" },
+      { reqId: "REQ-METRICS", description: "Success metrics", keywords: ["metric", "kpi", "measure", "success", "goal", "target", "objective", "okr"], source: "test" },
+    ],
+    structure: { mustHaveSections: ["Executive Summary", "Vision", "Mission", "Problem Statement", "Value Proposition", "Target Market", "Success Metrics"], minSections: 6, maxSections: 15, minWords: 200, maxWords: 5000 },
+    crossReferences: [],
+    styleChecks: [
+      { name: "no_placeholder_text", description: "No placeholder text like [TBD], [TODO], FIXME", validate: (output: string) => {
+        const placeholders = ["[tbd]", "[todo]", "fixme", "[insert", "[your]"];
+        const found = placeholders.filter((p) => output.toLowerCase().includes(p));
+        return { passed: found.length === 0, detail: found.length === 0 ? "No placeholder text found" : `Found placeholder text: ${found.join(", ")}` };
+      }},
+      { name: "has_markdown_structure", description: "Uses proper markdown headings", validate: (output: string) => {
+        const hasHeadings = /^#+\s/gm.test(output);
+        return { passed: hasHeadings, detail: hasHeadings ? "Output uses markdown headings" : "Output lacks markdown heading structure" };
+      }},
+    ],
+  },
+  "agent-02": { agentId: "agent-02", agentName: "User Personas", version: "1.0",
+    mustAddress: [
+      { reqId: "REQ-PERSONA", description: "User personas", keywords: ["persona", "user type", "role", "demographic"], source: "test" },
+      { reqId: "REQ-NEEDS", description: "User needs", keywords: ["need", "goal", "motivation", "pain"], source: "test" },
+    ],
+    structure: { mustHaveSections: ["Personas"], minSections: 3, maxSections: 20, minWords: 300, maxWords: 10000 },
+    crossReferences: [],
+    styleChecks: [],
+  },
+  "agent-03": { agentId: "agent-03", agentName: "Use Cases", version: "1.0",
+    mustAddress: [
+      { reqId: "REQ-UC", description: "Use case definitions", keywords: ["use case", "scenario", "user story"], source: "test" },
+      { reqId: "REQ-ACTOR", description: "Actor definitions", keywords: ["actor", "user", "system", "admin"], source: "test" },
+    ],
+    structure: { mustHaveSections: ["Use Cases"], minSections: 3, maxSections: 20, minWords: 300, maxWords: 10000 },
+    crossReferences: [],
+    styleChecks: [],
+  },
+
+  // Backward-compatible full contract
   "vision-strategy": visionStrategyContract,
 
   "agent-01-vision": {
@@ -309,16 +351,16 @@ export const AGENT_CONTRACTS: Record<string, ContractDefinition> = {
 // ============================================
 
 /** Get contract by agent ID or alias */
-export function getContract(agentId: string): ContractDefinition | null {
-  return AGENT_CONTRACTS[agentId] || null;
+export function getContract(agentId: string): ContractDefinition | undefined {
+  return AGENT_CONTRACTS[agentId];
 }
 
 /** Alias for getContract (backward compat) */
 export const getContractForAgent = getContract;
 
 /** Get contract definition for a specific agent */
-export function getContractDefinition(agentId: string): ContractDefinition | null {
-  return AGENT_CONTRACTS[agentId] || null;
+export function getContractDefinition(agentId: string): ContractDefinition | undefined {
+  return AGENT_CONTRACTS[agentId];
 }
 
 /** Get all registered contracts */

@@ -97,7 +97,8 @@ export function extractRequirements(
 }
 
 /**
- * Merge requirements from multiple sources, deduplicating by keyword overlap
+ * Merge requirements from multiple sources, deduplicating by reqId.
+ * First occurrence wins when duplicates are found.
  */
 export function mergeRequirements(
   ...requirementSets: Requirement[][]
@@ -107,9 +108,8 @@ export function mergeRequirements(
 
   for (const reqs of requirementSets) {
     for (const req of reqs) {
-      const key = req.keywords.sort().join(",");
-      if (!seen.has(key)) {
-        seen.add(key);
+      if (!seen.has(req.reqId)) {
+        seen.add(req.reqId);
         merged.push(req);
       }
     }

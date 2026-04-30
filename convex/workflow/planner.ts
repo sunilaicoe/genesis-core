@@ -33,7 +33,7 @@ import type {
  * Compose a DAG from intent classification
  */
 export function composeDAG(
-  intent: IntentClassification,
+  intent: IntentClassification & { filteredAgents?: any[] },
   availableSkills: string[] = []
 ): DAGCompositionResult {
   const config = DOMAIN_CONFIGS[intent.domain];
@@ -41,8 +41,10 @@ export function composeDAG(
     throw new Error(`Unknown domain: ${intent.domain}`);
   }
 
-  // Step 1: Select agents
-  const agents = selectAgents(intent, config);
+  // Step 1: Select agents (use filtered agents if provided by artifact selection)
+  const agents = intent.filteredAgents
+    ? intent.filteredAgents
+    : selectAgents(intent, config);
 
   // Step 2: Build nodes
   const nodes = agents.map((agent) => buildNode(agent, intent));
@@ -291,7 +293,7 @@ function organizeIntoBatches(
     // Find nodes whose dependencies are all completed
     const ready: string[] = [];
 
-    for (const nodeId of remaining) {
+    for (const nodeId of Array.from(remaining)) {
       const node = nodes.find((n) => n.nodeId === nodeId);
       if (!node) continue;
 

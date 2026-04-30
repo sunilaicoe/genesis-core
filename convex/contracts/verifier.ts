@@ -104,6 +104,7 @@ function verifyStructure(
     checks.push({
       checkName: `section-${section.toLowerCase().replace(/\s+/g, "-")}`,
       category: "structural",
+      reqId: "STRUCT",
       status: found ? "PASS" : "FAIL",
       detail: found
         ? `Section "${section}" found`
@@ -116,6 +117,7 @@ function verifyStructure(
   checks.push({
     checkName: "section-count",
     category: "structural",
+    reqId: "STRUCT",
     status:
       sectionCount >= structure.minSections &&
       sectionCount <= structure.maxSections
@@ -127,8 +129,9 @@ function verifyStructure(
   // Check word count
   const wordCount = output.split(/\s+/).filter((w) => w.length > 0).length;
   checks.push({
-    checkName: "word-count",
+    checkName: "word_count",
     category: "structural",
+    reqId: "STRUCT",
     status:
       wordCount >= structure.minWords && wordCount <= structure.maxWords
         ? "PASS"
@@ -220,15 +223,31 @@ function verifyCrossReferences(
 
 function verifyStyle(
   output: string,
-  _contract: ContractDefinition
+  contract: ContractDefinition
 ): CheckResult[] {
   const checks: CheckResult[] = [];
 
-  // Check for placeholders
+  // Run contract-defined style checks (custom validators)
+  if (contract.styleChecks && contract.styleChecks.length > 0) {
+    for (const styleCheck of contract.styleChecks) {
+      const result = styleCheck.validate(output);
+      checks.push({
+        checkName: `style:${styleCheck.name}`,
+        category: "style",
+        reqId: "STYLE",
+        status: result.passed ? "PASS" : "FAIL",
+        detail: result.detail,
+      });
+    }
+  }
+
+  // Default style checks (always run)
+  // Check for placeholders (using a broader pattern than the custom check)
   const placeholders = output.match(/\{\{.*?\}\}|\[INSERT\]|TODO|PLACEHOLDER/gi);
   checks.push({
     checkName: "no-placeholders",
     category: "style",
+    reqId: "STYLE",
     status: !placeholders ? "PASS" : "FAIL",
     detail: placeholders
       ? `Found placeholders: ${placeholders.join(", ")}`
@@ -241,6 +260,7 @@ function verifyStyle(
   checks.push({
     checkName: "markdown-structure",
     category: "style",
+    reqId: "STYLE",
     status: hasHeadings && hasLists ? "PASS" : "WARN",
     detail: `Headings: ${hasHeadings ? "yes" : "no"}, Lists: ${hasLists ? "yes" : "no"}`,
   });

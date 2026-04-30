@@ -32,6 +32,7 @@ export const createWorkflow = mutation({
   args: {
     userId: v.string(),
     userEmail: v.optional(v.string()),
+    organizationId: v.optional(v.id("organizations")), // Multi-tenant org tracking
     workflowName: v.string(),
     productName: v.optional(v.string()),
     contextId: v.optional(v.string()),
@@ -97,6 +98,7 @@ export const createWorkflow = mutation({
     const workflowId = await ctx.db.insert("workflows", {
       userId: args.userId,
       userEmail: args.userEmail,
+      organizationId: args.organizationId,
       workflowName: args.workflowName,
       productName: args.productName,
       status: "pending",

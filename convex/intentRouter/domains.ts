@@ -54,7 +54,7 @@ export const DOMAIN_CONFIGS: Record<string, DomainConfig> = {
       { agentId: "agent-16-mockups", name: "Mockup Generation", phase: 5, dependencies: ["agent-07-design", "agent-15-styleguide"], model: "google/gemini-2.5-pro", required: false, outputKey: "mockups", artifactType: "mockups" },
       { agentId: "agent-17-flows", name: "UI Flows", phase: 5, dependencies: ["agent-07-design"], model: "google/gemini-2.5-pro", required: false, outputKey: "ui_flows", artifactType: "uiFlows" },
       { agentId: "agent-18-roadmap", name: "Roadmap", phase: 7, dependencies: ["agent-09-implementation"], model: "google/gemini-2.5-pro", required: false, outputKey: "roadmap", artifactType: "roadmap" },
-      { agentId: "agent-19-gtm", name: "Go-to-Market", phase: 7, dependencies: ["agent-04-brd", "agent-03-personas"], model: "google/gemini-2.5-pro", required: false, outputKey: "gtm_strategy", artifactType: "gtm" },
+      { agentId: "agent-19-gtm", name: "Go-to-Market", phase: 7, dependencies: ["agent-04-brd", "agent-03-personas"], model: "google/gemini-2.5-pro", required: false, outputKey: "gtm", artifactType: "gtm" },
       { agentId: "agent-20-data", name: "Synthetic Data", phase: 6, dependencies: ["agent-13-database"], model: "google/gemini-2.5-pro", required: false, outputKey: "synthetic_data", artifactType: "syntheticData" },
     ],
     skills: [

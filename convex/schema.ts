@@ -5,6 +5,7 @@ export default defineSchema({
   workflows: defineTable({
     userId: v.optional(v.string()),
     userEmail: v.optional(v.string()),
+    organizationId: v.optional(v.id("organizations")), // Multi-tenant org tracking
     workflowName: v.string(),
     description: v.optional(v.string()),
     status: v.union(
@@ -33,7 +34,8 @@ export default defineSchema({
   }).index("by_user", ["userId"])
     .index("by_user_email", ["userEmail"])
     .index("by_status", ["status"])
-    .index("by_session", ["sessionId"]),
+    .index("by_session", ["sessionId"])
+    .index("by_organization", ["organizationId"]),
 
   artifacts: defineTable({
     workflowId: v.id("workflows"),
@@ -171,6 +173,39 @@ export default defineSchema({
     bio: v.optional(v.string()),
   }).index("by_email", ["email"])
     .index("by_role", ["role"]),
+
+  // Organizations — multi-tenancy support
+  organizations: defineTable({
+    name: v.string(),
+    slug: v.string(),                    // URL-safe identifier
+    ownerId: v.string(),                 // userId of the org creator
+    plan: v.optional(v.union(
+      v.literal("free"),
+      v.literal("pro"),
+      v.literal("enterprise"),
+    )),
+    memberCount: v.optional(v.number()),
+    settings: v.optional(v.any()),       // Org-level settings (domain defaults, etc.)
+    createdAt: v.number(),
+    updatedAt: v.number(),
+  }).index("by_slug", ["slug"])
+    .index("by_owner", ["ownerId"]),
+
+  // Organization membership — links users to orgs
+  orgMemberships: defineTable({
+    organizationId: v.id("organizations"),
+    userId: v.string(),                  // matches users.userId / auth userId
+    userEmail: v.optional(v.string()),
+    role: v.union(
+      v.literal("owner"),
+      v.literal("admin"),
+      v.literal("member"),
+      v.literal("viewer"),
+    ),
+    joinedAt: v.number(),
+  }).index("by_org_user", ["organizationId", "userId"])
+    .index("by_user", ["userId"])
+    .index("by_org", ["organizationId"]),
 
   comments: defineTable({
     artifactId: v.id("artifacts"),
@@ -815,6 +850,7 @@ export default defineSchema({
     dagResult: v.any(),
     transcript: v.string(),
     gateId: v.string(),
+    organizationId: v.optional(v.id("organizations")), // Propagate org through gate flow
     createdAt: v.number(),
   })
     .index("by_workflow", ["workflowId"]),
@@ -824,6 +860,7 @@ export default defineSchema({
     graphId: v.string(),
     workflowId: v.id("workflows"),
     dagId: v.string(),
+    organizationId: v.optional(v.id("organizations")), // Multi-tenant tracking
     nodes: v.any(),           // ExecutionNode[]
     edges: v.any(),           // ExecutionEdge[]
     batches: v.any(),         // ExecutionBatch[]
@@ -837,6 +874,38 @@ export default defineSchema({
     completedAt: v.optional(v.number()),
   })
     .index("by_graphId", ["graphId"])
-    .index("by_workflow", ["workflowId"]),
+    .index("by_workflow", ["workflowId"])
+    .index("by_organization", ["organizationId"]),
+
+  // Artifact Plans — persisted document selection plans
+  // Created before DAG execution so users can select which documents to produce.
+  // Survives page refreshes and can be referenced for audit trails.
+  artifactPlans: defineTable({
+    planId: v.string(),                // Unique plan ID
+    workflowId: v.optional(v.id("workflows")),
+    userId: v.optional(v.string()),
+    organizationId: v.optional(v.id("organizations")),
+    domain: v.string(),
+    problemType: v.string(),
+    confidence: v.number(),
+    transcript: v.string(),            // Original transcript used for classification
+    required: v.any(),                 // ArtifactOption[]
+    suggested: v.any(),                // ArtifactOption[]
+    reference: v.any(),                // ArtifactOption[]
+    selectedKeys: v.optional(v.array(v.string())), // User's final selection
+    selectionMode: v.optional(v.string()),          // "selected" | "recommended" | "all"
+    status: v.union(
+      v.literal("pending"),            // Awaiting user selection
+      v.literal("approved"),           // User approved, pipeline running
+      v.literal("expired"),            // Stale — plan too old
+    ),
+    createdAt: v.number(),
+    updatedAt: v.number(),
+  })
+    .index("by_planId", ["planId"])
+    .index("by_workflow", ["workflowId"])
+    .index("by_user", ["userId"])
+    .index("by_organization", ["organizationId"])
+    .index("by_status", ["status"]),
 
 });

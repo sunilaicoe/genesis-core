@@ -6,7 +6,9 @@ export { composeDAG, composeDAGAction, getDAG } from "./planner";
 // dagExecutor.ts removed — engine.ts is the canonical executor
 export { createExecutionGraph, executeGraph, resumeFromCheckpoint } from "./engine";
 export { saveCheckpoint, getLatestCheckpoint, getCheckpointsByWorkflow } from "./checkpoints";
-export { runPipeline, resumePipeline } from "./runner";
+export { runPipeline, resumePipeline, planArtifacts, runPipelineWithSelection } from "./runner";
+export { createArtifactPlan, filterAgentsBySelection } from "./artifactPlan";
+export type { ArtifactPlan, ArtifactOption, ArtifactCategory } from "./artifactPlan";
 export type {
   ExecutionGraph,
   ExecutionNode,

@@ -160,7 +160,7 @@ function extractCompliance(text: string): string[] {
     }
   }
 
-  return [...new Set(found)];
+  return Array.from(new Set(found));
 }
 
 // ============================================
@@ -202,7 +202,7 @@ function extractTechStack(text: string): string[] {
     }
   }
 
-  return [...new Set(found)];
+  return Array.from(new Set(found));
 }
 
 // ============================================
@@ -227,7 +227,7 @@ function extractConstraints(text: string): string[] {
     }
   }
 
-  return [...new Set(constraints)];
+  return Array.from(new Set(constraints));
 }
 
 // ============================================
@@ -253,5 +253,5 @@ function extractIntegrations(text: string): string[] {
     }
   }
 
-  return [...new Set(integrations)];
+  return Array.from(new Set(integrations));
 }
